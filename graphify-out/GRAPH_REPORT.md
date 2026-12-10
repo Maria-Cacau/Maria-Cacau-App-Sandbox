@@ -1,295 +1,484 @@
-# Graph Report - Maria-Cacau-App  (2026-08-24)
+# Graph Report - Maria-Cacau-App-Sandbox  (2026-12-10)
 
 ## Corpus Check
-- 175 files · ~18,448 words
+- 197 files · ~15,969 words
 - Verdict: corpus is large enough that graph structure adds value.
+- Unclassified: 9 file(s) not represented in the graph (top: (none) 7, .icns 1, .ico 1)
 
 ## Summary
-- 870 nodes · 1503 edges · 39 communities detected
-- Extraction: 70% EXTRACTED · 30% INFERRED · 0% AMBIGUOUS · INFERRED: 449 edges (avg confidence: 0.72)
+- 1938 nodes · 3582 edges · 171 communities (74 shown, 97 thin omitted)
+- Extraction: 87% EXTRACTED · 13% INFERRED · 0% AMBIGUOUS · INFERRED: 482 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
+## Graph Freshness
+- Built from commit: `6285cd9a`
+- Run `git rev-parse HEAD` and compare to check if the graph is stale.
+- Run `graphify update .` after code changes (no API cost).
+
 ## Community Hubs (Navigation)
-- [[_COMMUNITY_Community 0|Community 0]]
-- [[_COMMUNITY_Community 1|Community 1]]
-- [[_COMMUNITY_Community 2|Community 2]]
-- [[_COMMUNITY_Community 3|Community 3]]
-- [[_COMMUNITY_Community 4|Community 4]]
-- [[_COMMUNITY_Community 5|Community 5]]
-- [[_COMMUNITY_Community 6|Community 6]]
-- [[_COMMUNITY_Community 7|Community 7]]
-- [[_COMMUNITY_Community 8|Community 8]]
-- [[_COMMUNITY_Community 9|Community 9]]
-- [[_COMMUNITY_Community 10|Community 10]]
-- [[_COMMUNITY_Community 11|Community 11]]
-- [[_COMMUNITY_Community 12|Community 12]]
-- [[_COMMUNITY_Community 13|Community 13]]
-- [[_COMMUNITY_Community 14|Community 14]]
-- [[_COMMUNITY_Community 15|Community 15]]
-- [[_COMMUNITY_Community 16|Community 16]]
-- [[_COMMUNITY_Community 17|Community 17]]
-- [[_COMMUNITY_Community 18|Community 18]]
-- [[_COMMUNITY_Community 19|Community 19]]
-- [[_COMMUNITY_Community 20|Community 20]]
-- [[_COMMUNITY_Community 21|Community 21]]
-- [[_COMMUNITY_Community 22|Community 22]]
-- [[_COMMUNITY_Community 31|Community 31]]
-- [[_COMMUNITY_Community 44|Community 44]]
-- [[_COMMUNITY_Community 45|Community 45]]
-- [[_COMMUNITY_Community 48|Community 48]]
-- [[_COMMUNITY_Community 49|Community 49]]
-- [[_COMMUNITY_Community 51|Community 51]]
-- [[_COMMUNITY_Community 52|Community 52]]
-- [[_COMMUNITY_Community 56|Community 56]]
-- [[_COMMUNITY_Community 57|Community 57]]
-- [[_COMMUNITY_Community 58|Community 58]]
-- [[_COMMUNITY_Community 59|Community 59]]
-- [[_COMMUNITY_Community 60|Community 60]]
-- [[_COMMUNITY_Community 61|Community 61]]
-- [[_COMMUNITY_Community 62|Community 62]]
-- [[_COMMUNITY_Community 63|Community 63]]
-- [[_COMMUNITY_Community 64|Community 64]]
+- Maria-Cacau-Contagem/maria_cacau/backend/data_source/errors/_errors.py
+- Maria-Cacau-Contagem/maria_cacau/features/cpf_validation/presentation/controller.py
+- BackendError
+- AuthController
+- Maria-Cacau-Contagem/maria_cacau/core/network/api.py
+- call
+- API
+- .log
+- DSButton
+- Maria-Cacau-Contagem/maria_cacau/backend/features/orders/shared/models.py
+- DataSourceProtocol
+- StatusBarController
+- AppCoordinator
+- Enum
+- SheetCreateView
+- DSChart
+- .get_by_period
+- Maria-Cacau-Contagem/maria_cacau/core/error/errors.py
+- SecurityStorage
+- AppSession
+- Maria-Cacau-Contagem/maria_cacau/backend/utils/numbers.py
+- maria_cacau/features/home/sub_features/delivery/data/repository.py
+- dataclasses
+- StatusBarController
+- CpfValidationController
+- properties
+- SheetsController
+- maria_cacau/design_system/components/__init__.py
+- pyqt6_qtwidgets
+- OrderMapper
+- SheetModel
+- maria_cacau/backend/data_source/__init__.py
+- deliveries/response/schema.json
+- maria_cacau/backend/features/orders/subfeatures/payments/service.py
+- API
+- DSChart
+- maria_cacau/features/home/sub_features/summary/data/repository.py
+- Maria-Cacau-Contagem/maria_cacau/features/home/sub_features/summary/domain/models.py
+- maria_cacau/features/auth/presentation/controller.py
+- summary/service.py
+- HTTPResponseError
+- clear-cache
+- bump
+- unexpected_error
+- clear-cache
+- maria_cacau/app/coordinator.py
+- AuthRepository
+- .pre_login
+- Maria-Cacau-Contagem/maria_cacau/features/home/sub_features/delivery/domain/models.py
+- DataSourceError
+- DSButton
+- ErrorModel
+- DataSourceProtocol
+- SheetsRepository
+- Maria-Cacau-Contagem/maria_cacau/backend/data_source/sheet_mapper.py
+- attributes
+- GoogleSheetsDataSource
+- maria_cacau/features/home/sub_features/summary/presentation/viewmodel.py
+- maria_cacau/backend/data_source/errors/_errors.py
+- from_response
+- StorageHandler
+- HTTPResponse
+- DeliveryView
+- SummaryController
+- maria_cacau/backend/_server.py
+- SummaryView
+- code-standardize.yml
+- DeliveryView
+- _utils.py
+- maria_cacau/core/error/__init__.py
+- _SheetsViewModel
+- Maria-Cacau-Contagem/maria_cacau/backend/data_source/_normalizer.py
+- _SheetsGuard
+- payments/response/schema.json
+- Maria-Cacau-Contagem/maria_cacau/core/network/_errors.py
+- Maria-Cacau-Contagem/maria_cacau/backend/features/orders/subfeatures/deliveries/service.py
+- maria_cacau/features/auth/data/repository.py
+- maria_cacau/core/network/__init__.py
+- SecurityStorage
+- Maria-Cacau-Contagem/maria_cacau/backend/features/orders/subfeatures/payments/service.py
+- CpfValidationView
+- DSDialog
+- _handler.py
+- .get_by_date
+- utils/__init__.py
+- AuthUseCase
+- Maria-Cacau-Contagem/maria_cacau/core/network/_config.py
+- SummaryView
+- CacheStorage
+- Maria-Cacau-Contagem/maria_cacau/core/network/_observability.py
+- GoogleSheetsDataSource
+- bus.py
+- Maria-Cacau-Contagem/maria_cacau/backend/features/orders/subfeatures/payments/repository.py
+- Maria-Cacau-Contagem/maria_cacau/core/storage/handler.py
+- connect
+- to_response
+- CacheStorage
+- Maria-Cacau-Contagem/maria_cacau/features/status_bar/domain/state.py
+- Backend
+- maria_cacau/core/network/_observability.py
+- _SheetsViewModel
+- DSTextInput
+- DSLabel
+- DSTextView
+- Maria Cacau — App
+- DSComboBox
+- DSGroupBox
+- AppInitUseCase
+- deliveries/response/example.json
+- Summary
+- Maria-Cacau-Contagem/maria_cacau/design_system/components/buttons/states.py
+- payments/response/example.json
+- maria_cacau/features/home/sub_features/summary/domain/signals.py
+- HomeFeaturesModel
+- maria-cacau
 
 ## God Nodes (most connected - your core abstractions)
-1. `DataSourceError` - 20 edges
-2. `connect()` - 20 edges
-3. `SheetsController` - 19 edges
-4. `DSChart` - 15 edges
-5. `call()` - 14 edges
-6. `from_response()` - 14 edges
-7. `SummaryView` - 14 edges
-8. `DeliveryView` - 13 edges
-9. `StatusBarController` - 12 edges
-10. `OrderMapper` - 12 edges
+1. `SheetModel` - 29 edges
+2. `ErrorModel` - 27 edges
+3. `DataSourceError` - 24 edges
+4. `OrderMapper` - 24 edges
+5. `HTTPResponse` - 24 edges
+6. `SheetsController` - 23 edges
+7. `API` - 21 edges
+8. `DSChart` - 20 edges
+9. `DataSourceError` - 20 edges
+10. `SummaryView` - 19 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `HTTPResponse` --uses--> `Contrato que qualquer client precisa cumprir.`  [INFERRED]
-  /Users/kings/Documents/GitHub/Maria-Cacau-Contagem/maria_cacau/core/network/_response.py → core/network/_client.py
-- `HTTPResponse` --uses--> `Roteia requests para o backend local (in-process).     Nenhuma rede envolvida —`  [INFERRED]
-  /Users/kings/Documents/GitHub/Maria-Cacau-Contagem/maria_cacau/core/network/_response.py → core/network/_client.py
-- `HTTPRequest` --uses--> `Contrato que qualquer client precisa cumprir.`  [INFERRED]
-  /Users/kings/Documents/GitHub/Maria-Cacau-Contagem/maria_cacau/core/network/_request.py → core/network/_client.py
-- `HTTPRequest` --uses--> `Roteia requests para o backend local (in-process).     Nenhuma rede envolvida —`  [INFERRED]
-  /Users/kings/Documents/GitHub/Maria-Cacau-Contagem/maria_cacau/core/network/_request.py → core/network/_client.py
-- `FeatureEvents` --uses--> `SheetsController`  [INFERRED]
-  /Users/kings/Documents/GitHub/Maria-Cacau-Contagem/maria_cacau/features/cpf_validation/domain/events.py → features/sheets/presentation/controller.py
+- `main()` --calls--> `AppCoordinator`  [INFERRED]
+  maria_cacau/__main__.py → /Users/kings/Documents/GitHub/Maria-Cacau-Contagem/maria_cacau/app/coordinator.py
+- `Responsabilidade das classes` --references--> `ErrorModel`  [INFERRED]
+  maria_cacau/features/home/sub_features/delivery/README.md → maria_cacau/core/error/models.py
+- `Responsabilidade das classes` --references--> `ErrorModel`  [INFERRED]
+  maria_cacau/features/home/sub_features/summary/README.md → maria_cacau/core/error/models.py
+- `Responsabilidade das classes` --references--> `DeliveryView`  [INFERRED]
+  maria_cacau/features/home/sub_features/delivery/README.md → maria_cacau/features/home/sub_features/delivery/presentation/view.py
+- `Responsabilidade das classes` --references--> `OrdersSummaryAPI`  [INFERRED]
+  maria_cacau/features/home/sub_features/summary/README.md → maria_cacau/features/home/sub_features/summary/data/apis.py
 
-## Communities
+## Import Cycles
+- 2-file cycle: `maria_cacau/core/network/__init__.py -> maria_cacau/core/network/_client.py -> maria_cacau/core/network/__init__.py`
+- 2-file cycle: `maria_cacau/backend/data_source/__init__.py -> maria_cacau/backend/data_source/_google_sheets.py -> maria_cacau/backend/data_source/__init__.py`
+- 3-file cycle: `maria_cacau/backend/data_source/__init__.py -> maria_cacau/backend/data_source/_google_sheets.py -> maria_cacau/backend/data_source/_viewmodel.py -> maria_cacau/backend/data_source/__init__.py`
+- 3-file cycle: `/Users/kings/Documents/GitHub/Maria-Cacau-Contagem/maria_cacau/backend/data_source/__init__.py -> /Users/kings/Documents/GitHub/Maria-Cacau-Contagem/maria_cacau/backend/data_source/_google_sheets.py -> /Users/kings/Documents/GitHub/Maria-Cacau-Contagem/maria_cacau/backend/data_source/_viewmodel.py -> /Users/kings/Documents/GitHub/Maria-Cacau-Contagem/maria_cacau/backend/data_source/__init__.py`
 
-### Community 0 - "Community 0"
-Cohesion: 0.03
-Nodes (59): GoogleSheetsDataSource, Implementação de DataSourceProtocol para Google Sheets via gspread., _fix_prod4(), normalize(), Normaliza headers inconsistentes da planilha para os valores canônicos dos enums, Traduz headers reais da planilha para os nomes canônicos definidos nos enums., _rename_at(), _rename_keys() (+51 more)
+## Communities (171 total, 97 thin omitted)
 
-### Community 1 - "Community 1"
-Cohesion: 0.04
-Nodes (28): _EventBus, CpfValidationResult, DeliveriesSummary, DeliveryCount, DeliveryModel, DeliveryViewData, PendentOrder, Models utilizados no módulo (+20 more)
+### Community 0 - "Maria-Cacau-Contagem/maria_cacau/backend/data_source/errors/_errors.py"
+Cohesion: 0.10
+Nodes (19): ApiQuotaExceededError, ApiUnexpectedResponseError, CredentialsFileCorruptedError, CredentialsFileNotFoundError, CredentialsFormatError, CredentialsSaveError, DataSourceError, DataSourceNotReadyError (+11 more)
 
-### Community 2 - "Community 2"
-Cohesion: 0.04
-Nodes (42): BackendServer, handle_backend_error(), handle_data_source_error(), handle_unexpected_error(), Retorna pedidos da data informada (DD/MM/YYYY)., DeliveriesSummary, DeliveryTypeCount, Models de domínio da feature de entregas. (+34 more)
-
-### Community 3 - "Community 3"
-Cohesion: 0.05
-Nodes (15): MenuHandler, connect(), AuthUseCase, Lê o arquivo JSON, salva em storage seguro e autentica o backend., Remove credenciais do storage e desautentica o backend., Erro genérico para exceções não tratadas., unexpected_error(), AuthController (+7 more)
-
-### Community 4 - "Community 4"
-Cohesion: 0.05
-Nodes (39): ABC, API, entity(), Comunicação alto nivel para chamadas de api, HTTPClientContract, LocalClient, Realiza as request de fato, Contrato que qualquer client precisa cumprir. (+31 more)
-
-### Community 5 - "Community 5"
-Cohesion: 0.06
-Nodes (19): API, ConnectAuthAPI, DisconnectAuthAPI, RemoveSheetAPI, SelectSheetAPI, AuthRepository, _extract_sheet_id(), Lê o JSON do caminho, envia ao backend e persiste apenas se der sucesso. (+11 more)
-
-### Community 6 - "Community 6"
-Cohesion: 0.06
-Nodes (28): DeliveriesAPI, OrdersSummaryAPI, path(), PaymentsPendentAPI, Endpoints do backend consumidos pela feature Auth., DeliveriesMapper, ErrorMapper, from_response() (+20 more)
-
-### Community 7 - "Community 7"
-Cohesion: 0.06
-Nodes (11): DSDialog, DSDialogIcon, DSDialogModel, DSComboBox, DeliveryController, Inicia a consulta: trava a view, dispara o ViewModel e registra o timestamp para, Recebe o resultado do ViewModel, atualiza a view e loga a duração da consulta., SummaryController (+3 more)
-
-### Community 8 - "Community 8"
-Cohesion: 0.07
-Nodes (12): DSButton, DSGroupBox, DSLoadingHandler, DSLoadingHandler, Deve ser chamado no __init__ do componente, após o super().__init__()., Implementar no componente: o que fazer com cada frame do spinner., Mixin que adiciona comportamento de loading animado a qualquer componente QObjec, DeliveryView (+4 more)
-
-### Community 9 - "Community 9"
-Cohesion: 0.21
-Nodes (31): asset(), Metadados centralizados do pacote maria-cacau., Resolve um path relativo à pasta assets, funciona em dev e no .exe compilado., _customer(), _customization(), _delivery(), _financial(), _merge_products_note() (+23 more)
-
-### Community 10 - "Community 10"
-Cohesion: 0.06
-Nodes (15): Rotas de autenticação, AuthService, Service de autenticação — gerencia o estado de conexão do DataSource., DataSourceProtocol, Autentica com o dict da service account e guarda o client em memória., Remove o client autenticado da memória. Mantém o sheet_id., Remove a planilha ativa da memória. Mantém as credenciais., Define a planilha ativa e dispara prewarm em background. (+7 more)
-
-### Community 11 - "Community 11"
-Cohesion: 0.1
-Nodes (6): StatusBarState, DSLabel, StatusBarController, StatusBarView, QLabel, QStatusBar
-
-### Community 12 - "Community 12"
-Cohesion: 0.1
-Nodes (9): AppCoordinator, MainWindow, main(), Entry point da aplicação. Execute com: python -m maria_cacau, QMainWindow, QWidget, HomeController, HomeFeaturesModel (+1 more)
-
-### Community 13 - "Community 13"
-Cohesion: 0.13
-Nodes (11): DSButtonState, AppEvent, _Observability, Observabilidade centralizada do app., Services, FeatureEvents, Eventos de observabilidade da feature CPF Validation., Enum (+3 more)
-
-### Community 14 - "Community 14"
+### Community 1 - "Maria-Cacau-Contagem/maria_cacau/features/cpf_validation/presentation/controller.py"
 Cohesion: 0.12
-Nodes (6): DSDateInput, DSTextInput, QDateEdit, QDialog, QLineEdit, SheetCreateView
+Nodes (7): CpfValidationResult, CpfValidationSignals, DeliverySignals, SummarySignals, CpfValidationUseCase, _is_valid_cpf(), CpfValidationViewModel
 
-### Community 15 - "Community 15"
-Cohesion: 0.21
-Nodes (4): DSChartType, DSChart, Widget de gráfico reutilizável (barras ou pizza) usando seaborn + matplotlib., _short_label()
+### Community 2 - "BackendError"
+Cohesion: 0.26
+Nodes (6): handle_backend_error(), handle_data_source_error(), handle_unexpected_error(), BackendError, generic_mapper(), translate()
 
-### Community 16 - "Community 16"
-Cohesion: 0.16
-Nodes (12): _cast_numeric(), OrdersSummaryRepository, Repositório de pedidos por período — busca e prepara dados da planilha para o Or, Acessa o data source e entrega um DataFrame tipado para o OrdersService.      Ún, Retorna todos os pedidos de um período com colunas numéricas convertidas para fl, _to_dataframe(), OrdersMapper, OrdersService (+4 more)
-
-### Community 17 - "Community 17"
+### Community 3 - "AuthController"
 Cohesion: 0.17
-Nodes (12): AppError, certificado_limpo(), certificado_ok(), planilha_conectada(), planilha_ok(), Códigos de erro da aplicação com estrutura AppError., Confirmação de certificado configurado com sucesso., Confirmação de credenciais removidas com sucesso. (+4 more)
+Nodes (3): AuthController, AuthView, AuthViewModel
 
-### Community 18 - "Community 18"
-Cohesion: 0.31
-Nodes (2): Backend de armazenamento seguro via arquivo protegido no diretório do usuário., SecurityStorage
+### Community 4 - "Maria-Cacau-Contagem/maria_cacau/core/network/api.py"
+Cohesion: 0.19
+Nodes (3): API, HTTPMethod, HTTPRequest
 
-### Community 19 - "Community 19"
-Cohesion: 0.5
-Nodes (1): AppSession
+### Community 5 - "call"
+Cohesion: 0.15
+Nodes (8): RemoveSheetAPI, SelectSheetAPI, _extract_sheet_id(), SheetsRepository, SheetModel, call(), entity(), HTTPResponse
 
-### Community 20 - "Community 20"
-Cohesion: 0.5
-Nodes (3): normalize_decimal(), Utilitários de formatação numérica., Converte número no formato brasileiro para o formato inglês.      Remove o separ
+### Community 6 - "API"
+Cohesion: 0.12
+Nodes (6): DeliveriesAPI, OrdersSummaryAPI, path(), PaymentsPendentAPI, OrdersRepository, SummaryRepository
 
-### Community 21 - "Community 21"
-Cohesion: 1.0
-Nodes (1): r"""Indica se a resposta foi bem sucedida (status code 2xx).
+### Community 9 - "Maria-Cacau-Contagem/maria_cacau/backend/features/orders/shared/models.py"
+Cohesion: 0.17
+Nodes (10): Address, Customer, Customization, Delivery, Event, Financial, Order, PaymentItem (+2 more)
 
-### Community 22 - "Community 22"
-Cohesion: 1.0
-Nodes (1): O tipo precisa aceitar **kwargs (dataclass ou similar).
+### Community 10 - "DataSourceProtocol"
+Cohesion: 0.07
+Nodes (5): AuthService, DataSourceProtocol, remove_sheet(), select_sheet(), SheetService
 
-### Community 31 - "Community 31"
-Cohesion: 1.0
-Nodes (1): Lê o JSON do backend; cai em http_error genérico se o corpo não for JSON válido.
+### Community 12 - "AppCoordinator"
+Cohesion: 0.17
+Nodes (3): AppCoordinator, MainWindow, BackendServer
 
-### Community 44 - "Community 44"
-Cohesion: 1.0
-Nodes (1): Renomeia a coluna que segue prod3 para prod4, independente do header atual.
+### Community 13 - "Enum"
+Cohesion: 0.27
+Nodes (4): DSDialogIcon, DSDialogModel, Services, FeatureEvents
 
-### Community 45 - "Community 45"
-Cohesion: 1.0
-Nodes (1): Busca pedidos por datas usando dois passes para minimizar chamadas à API.
+### Community 15 - "DSChart"
+Cohesion: 0.21
+Nodes (3): DSChartType, DSChart, _short_label()
 
-### Community 48 - "Community 48"
-Cohesion: 1.0
-Nodes (1): Converte list[dict] em DataFrame com cast numérico de todas as colunas de valor.
+### Community 16 - ".get_by_period"
+Cohesion: 0.24
+Nodes (3): _cast_numeric(), OrdersSummaryRepository, _to_dataframe()
 
-### Community 49 - "Community 49"
-Cohesion: 1.0
-Nodes (1): Faz cast numérico de uma coluna se ela existir no DataFrame.
+### Community 17 - "Maria-Cacau-Contagem/maria_cacau/core/error/errors.py"
+Cohesion: 0.17
+Nodes (5): AppError, certificado_limpo(), certificado_ok(), planilha_conectada(), planilha_ok()
 
-### Community 51 - "Community 51"
-Cohesion: 1.0
-Nodes (1): Converte list[dict] em DataFrame com cast numérico de todas as colunas de valor.
+### Community 32 - "maria_cacau/features/home/sub_features/delivery/data/repository.py"
+Cohesion: 0.06
+Nodes (22): Services, DeliveriesAPI, PaymentsPendentAPI, DeliveriesMapper, ErrorMapper, PaymentsMapper, OrdersRepository, FeatureEvents (+14 more)
 
-### Community 52 - "Community 52"
-Cohesion: 1.0
-Nodes (1): Faz cast numérico de uma coluna se ela existir no DataFrame.
+### Community 41 - "dataclasses"
+Cohesion: 0.06
+Nodes (12): connect(), disconnect(), AuthService, DeliveriesSummary, DeliveryTypeCount, DeliveriesRepository, get_deliveries(), DeliveriesMapper (+4 more)
 
-### Community 56 - "Community 56"
-Cohesion: 1.0
-Nodes (1): Converte uma linha do DataFrame (vinda do SheetsRepository) em um Order.
+### Community 55 - "StatusBarController"
+Cohesion: 0.08
+Nodes (7): MenuHandler, MainWindow, HomeController, HomeFeaturesModel, HomeView, StatusBarController, StatusBarView
 
-### Community 57 - "Community 57"
-Cohesion: 1.0
-Nodes (1): Monta um Order completo a partir de uma linha do DataFrame.
+### Community 65 - "CpfValidationController"
+Cohesion: 0.08
+Nodes (13): FeatureEvents, CpfValidationResult, CpfValidationSignals, CpfValidationUseCase, _is_valid_cpf(), CpfValidationController, CpfValidationView, CpfValidationViewModel (+5 more)
 
-### Community 58 - "Community 58"
-Cohesion: 1.0
-Nodes (1): Normaliza uma data para DD/MM/YYYY aceitando os formatos DD/MM/YY e DD/MM/YYYY.
+### Community 66 - "properties"
+Cohesion: 0.06
+Nodes (34): $ref, $ref, $ref, $ref, $ref, type, items, minItems (+26 more)
 
-### Community 59 - "Community 59"
-Cohesion: 1.0
-Nodes (1): Converte linhas da planilha em lista de dicts usando o cabeçalho como chaves (lo
+### Community 67 - "SheetsController"
+Cohesion: 0.09
+Nodes (3): SheetsController, SheetCreateView, SheetsMenuView
 
-### Community 60 - "Community 60"
-Cohesion: 1.0
-Nodes (1): Agrupa números de linha consecutivos em ranges A1 notation e divide em batches d
+### Community 68 - "maria_cacau/design_system/components/__init__.py"
+Cohesion: 0.10
+Nodes (8): DSDialog, DSDialogIcon, DSDialogModel, DSComboBox, DSGroupBox, DSLabel, DSTextView, asset()
 
-### Community 61 - "Community 61"
-Cohesion: 1.0
-Nodes (1): Retorna o conjunto de todas as datas (DD/MM/YYYY) entre start e end, inclusive.
+### Community 69 - "pyqt6_qtwidgets"
+Cohesion: 0.13
+Nodes (4): DSDateInput, DSTextInput, FeatureEvents, SheetsSignals
 
-### Community 62 - "Community 62"
-Cohesion: 1.0
-Nodes (1): Serializa o resultado do OrdersService para dict JSON-ready.
+### Community 70 - "OrderMapper"
+Cohesion: 0.23
+Nodes (11): OrderMapper, Address, Customer, Customization, Delivery, Event, Financial, Order (+3 more)
 
-### Community 63 - "Community 63"
-Cohesion: 1.0
-Nodes (1): Busca e monta os pedidos de um período.
+### Community 71 - "SheetModel"
+Cohesion: 0.15
+Nodes (4): unexpected_error(), SheetModel, SheetsUseCase, SheetsViewModel
 
-### Community 64 - "Community 64"
-Cohesion: 1.0
-Nodes (1): Retorna todos os pedidos do período informado.
+### Community 72 - "maria_cacau/backend/data_source/__init__.py"
+Cohesion: 0.15
+Nodes (4): PaymentCols, ProductCols, SheetCols, SheetTabs
+
+### Community 73 - "deliveries/response/schema.json"
+Cohesion: 0.08
+Nodes (23): minimum, type, items, type, properties, required, type, properties (+15 more)
+
+### Community 74 - "maria_cacau/backend/features/orders/subfeatures/payments/service.py"
+Cohesion: 0.12
+Nodes (4): PaymentsRepository, get_payments_pendent(), PaymentsMapper, PaymentsService
+
+### Community 75 - "API"
+Cohesion: 0.14
+Nodes (4): API, HTTPMethod, DisconnectAuthAPI, RemoveSheetAPI
+
+### Community 76 - "DSChart"
+Cohesion: 0.16
+Nodes (3): DSChartType, DSChart, _short_label()
+
+### Community 77 - "maria_cacau/features/home/sub_features/summary/data/repository.py"
+Cohesion: 0.19
+Nodes (7): OrdersSummaryAPI, ErrorMapper, OrdersSummaryMapper, SummaryRepository, OrderDetail, ProductCount, _to_sorted_counts()
+
+### Community 78 - "Maria-Cacau-Contagem/maria_cacau/features/home/sub_features/summary/domain/models.py"
+Cohesion: 0.13
+Nodes (7): DaySummary, ProductCount, ProductsSummary, ProductsViewData, view_title(), _products_lines(), SummaryViewModel
+
+### Community 79 - "maria_cacau/features/auth/presentation/controller.py"
+Cohesion: 0.12
+Nodes (4): FeatureEvents, AuthSignals, AuthController, AuthView
+
+### Community 80 - "summary/service.py"
+Cohesion: 0.13
+Nodes (4): OrdersSummaryRepository, get_orders(), OrdersMapper, OrdersService
+
+### Community 81 - "HTTPResponseError"
+Cohesion: 0.11
+Nodes (6): get_client(), ErrorMessages, HTTPRequestError, HTTPResponseError, NetworkError, NetworkNotConfiguredError
+
+### Community 82 - "clear-cache"
+Cohesion: 0.09
+Nodes (21): uses, with, default, description, required, type, clear-cache, jobs (+13 more)
+
+### Community 83 - "bump"
+Cohesion: 0.09
+Nodes (21): description, options, required, type, bump, jobs, pr-release, name (+13 more)
+
+### Community 84 - "unexpected_error"
+Cohesion: 0.12
+Nodes (3): SheetsUseCase, unexpected_error(), SheetsViewModel
+
+### Community 85 - "clear-cache"
+Cohesion: 0.10
+Nodes (20): uses, with, default, description, required, type, clear-cache, jobs (+12 more)
+
+### Community 86 - "maria_cacau/app/coordinator.py"
+Cohesion: 0.14
+Nodes (4): AppCoordinator, AppEvent, _Observability, main()
+
+### Community 87 - "AuthRepository"
+Cohesion: 0.13
+Nodes (3): AuthRepository, AuthUseCase, AuthViewModel
+
+### Community 88 - ".pre_login"
+Cohesion: 0.14
+Nodes (4): ConnectAuthAPI, DisconnectAuthAPI, AuthRepository, AppInitUseCase
+
+### Community 89 - "Maria-Cacau-Contagem/maria_cacau/features/home/sub_features/delivery/domain/models.py"
+Cohesion: 0.15
+Nodes (6): DeliveriesSummary, DeliveryCount, DeliveryModel, DeliveryViewData, DeliveryUseCase, DeliveryViewModel
+
+### Community 90 - "DataSourceError"
+Cohesion: 0.15
+Nodes (12): ApiQuotaExceededError, ApiUnexpectedResponseError, DataSourceError, NetworkTimeoutError, PrewarmFailedError, SheetAccessDeniedError, SheetNotFoundError, TokenExpiredError (+4 more)
+
+### Community 91 - "DSButton"
+Cohesion: 0.15
+Nodes (3): DSButton, DSButtonState, DSLoadingHandler
+
+### Community 92 - "ErrorModel"
+Cohesion: 0.15
+Nodes (3): http_error(), ErrorModel, NoCachedCredentialsError
+
+### Community 94 - "SheetsRepository"
+Cohesion: 0.23
+Nodes (4): AppSession, SelectSheetAPI, _extract_sheet_id(), SheetsRepository
+
+### Community 95 - "Maria-Cacau-Contagem/maria_cacau/backend/data_source/sheet_mapper.py"
+Cohesion: 0.15
+Nodes (5): PaymentCols, ProductCols, SheetCols, SheetTabs, ErrorMessages
+
+### Community 96 - "attributes"
+Cohesion: 0.12
+Nodes (16): description, label, options, placeholder, value, body, attributes, id (+8 more)
+
+### Community 98 - "maria_cacau/features/home/sub_features/summary/presentation/viewmodel.py"
+Cohesion: 0.26
+Nodes (7): DaySummary, ProductsSummary, ProductsViewData, SummaryUseCase, _products_lines(), SummaryViewModel, Responsabilidade das classes
+
+### Community 99 - "maria_cacau/backend/data_source/errors/_errors.py"
+Cohesion: 0.17
+Nodes (6): CredentialsFileCorruptedError, CredentialsFormatError, DataSourceNotReadyError, InvalidCredentialsError, NetworkUnavailableError, check_connection()
+
+### Community 100 - "from_response"
+Cohesion: 0.15
+Nodes (9): DeliveriesMapper, ErrorMapper, from_response(), OrdersSummaryMapper, PaymentsMapper, NoCachedCredentialsError, OrderDetail, PendentOrder (+1 more)
+
+### Community 102 - "HTTPResponse"
+Cohesion: 0.23
+Nodes (6): Como funciona, BackendServer, HTTPClientContract, LocalClient, HTTPRequest, HTTPResponse
+
+### Community 105 - "maria_cacau/backend/_server.py"
+Cohesion: 0.29
+Nodes (6): BackendError, generic_mapper(), translate(), handle_backend_error(), handle_data_source_error(), handle_unexpected_error()
+
+### Community 107 - "code-standardize.yml"
+Cohesion: 0.14
+Nodes (13): jobs, standardize, name, on, push, workflow_dispatch, permissions, contents (+5 more)
+
+### Community 109 - "_utils.py"
+Cohesion: 0.19
+Nodes (5): date_range(), DateFormat, to_datetime(), to_dicts(), to_ranges()
+
+### Community 110 - "maria_cacau/core/error/__init__.py"
+Cohesion: 0.25
+Nodes (5): AppError, certificado_limpo(), certificado_ok(), planilha_conectada(), planilha_ok()
+
+### Community 112 - "Maria-Cacau-Contagem/maria_cacau/backend/data_source/_normalizer.py"
+Cohesion: 0.21
+Nodes (7): _fix_prod4(), normalize(), _rename_at(), _rename_keys(), SheetNormalizer, fetch(), UnexpectedSheetStructureError
+
+### Community 113 - "_SheetsGuard"
+Cohesion: 0.15
+Nodes (5): CredentialsFileNotFoundError, CredentialsSaveError, InvalidDateFormatError, SheetIdInvalidError, _SheetsGuard
+
+### Community 114 - "payments/response/schema.json"
+Cohesion: 0.15
+Nodes (12): $ref, items, type, properties, orders, total, required, $schema (+4 more)
+
+### Community 115 - "Maria-Cacau-Contagem/maria_cacau/core/network/_errors.py"
+Cohesion: 0.22
+Nodes (4): HTTPRequestError, HTTPResponseError, NetworkError, NetworkNotConfiguredError
+
+### Community 116 - "Maria-Cacau-Contagem/maria_cacau/backend/features/orders/subfeatures/deliveries/service.py"
+Cohesion: 0.20
+Nodes (4): DeliveriesSummary, DeliveryTypeCount, DeliveriesMapper, DeliveriesService
+
+### Community 118 - "maria_cacau/core/network/__init__.py"
+Cohesion: 0.24
+Nodes (3): clear_override(), configure(), override()
+
+### Community 120 - "Maria-Cacau-Contagem/maria_cacau/backend/features/orders/subfeatures/payments/service.py"
+Cohesion: 0.18
+Nodes (3): get_payments_pendent(), PaymentsMapper, PaymentsService
+
+### Community 123 - "_handler.py"
+Cohesion: 0.20
+Nodes (3): InvalidDateRangeError, _is_valid_date(), normalize_date()
+
+### Community 125 - "utils/__init__.py"
+Cohesion: 0.27
+Nodes (3): DateFormat, to_datetime(), normalize_decimal()
+
+### Community 127 - "Maria-Cacau-Contagem/maria_cacau/core/network/_config.py"
+Cohesion: 0.20
+Nodes (4): clear_override(), configure(), get_client(), override()
+
+### Community 130 - "Maria-Cacau-Contagem/maria_cacau/core/network/_observability.py"
+Cohesion: 0.22
+Nodes (4): AppEvent, _Observability, NetworkEvent, track()
+
+### Community 133 - "Maria-Cacau-Contagem/maria_cacau/backend/features/orders/subfeatures/payments/repository.py"
+Cohesion: 0.28
+Nodes (3): _cast_numeric(), PaymentsRepository, _to_dataframe()
+
+### Community 136 - "to_response"
+Cohesion: 0.29
+Nodes (3): get_deliveries(), to_response(), get_orders()
+
+### Community 139 - "Backend"
+Cohesion: 0.29
+Nodes (6): Auth — `/auth`, Backend, Erros, Orders — `/orders`, Rotas disponíveis, Sheet — `/sheet`
+
+### Community 145 - "Maria Cacau — App"
+Cohesion: 0.33
+Nodes (5): Autor, Como rodar, Gerar executável, Maria Cacau — App, Plataforma e Requisitos
+
+### Community 149 - "deliveries/response/example.json"
+Cohesion: 0.40
+Nodes (4): deliveries, $schema, total, unique
+
+### Community 150 - "Summary"
+Cohesion: 0.40
+Nodes (4): Arquitetura, Fluxo de erro, Fluxo principal, Summary
+
+### Community 152 - "payments/response/example.json"
+Cohesion: 0.50
+Nodes (3): orders, $schema, total
 
 ## Knowledge Gaps
-- **115 isolated node(s):** `Metadados centralizados do pacote maria-cacau.`, `Resolve um path relativo à pasta assets, funciona em dev e no .exe compilado.`, `Entry point da aplicação. Execute com: python -m maria_cacau`, `Observabilidade centralizada do app.`, `Erros mapeados usados no módulo` (+110 more)
-  These have ≤1 connection - possible missing edges or undocumented components.
-- **Thin community `Community 18`** (9 nodes): `Backend de armazenamento seguro via arquivo protegido no diretório do usuário.`, `SecurityStorage`, `.clean_all()`, `.delete()`, `.__init__()`, `._path()`, `.retrieve()`, `.save()`, `security.py`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 19`** (4 nodes): `AppSession`, `.__init__()`, `__init__.py`, `session.py`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 21`** (1 nodes): `r"""Indica se a resposta foi bem sucedida (status code 2xx).`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 22`** (1 nodes): `O tipo precisa aceitar **kwargs (dataclass ou similar).`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 31`** (1 nodes): `Lê o JSON do backend; cai em http_error genérico se o corpo não for JSON válido.`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 44`** (1 nodes): `Renomeia a coluna que segue prod3 para prod4, independente do header atual.`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 45`** (1 nodes): `Busca pedidos por datas usando dois passes para minimizar chamadas à API.`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 48`** (1 nodes): `Converte list[dict] em DataFrame com cast numérico de todas as colunas de valor.`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 49`** (1 nodes): `Faz cast numérico de uma coluna se ela existir no DataFrame.`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 51`** (1 nodes): `Converte list[dict] em DataFrame com cast numérico de todas as colunas de valor.`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 52`** (1 nodes): `Faz cast numérico de uma coluna se ela existir no DataFrame.`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 56`** (1 nodes): `Converte uma linha do DataFrame (vinda do SheetsRepository) em um Order.`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 57`** (1 nodes): `Monta um Order completo a partir de uma linha do DataFrame.`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 58`** (1 nodes): `Normaliza uma data para DD/MM/YYYY aceitando os formatos DD/MM/YY e DD/MM/YYYY.`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 59`** (1 nodes): `Converte linhas da planilha em lista de dicts usando o cabeçalho como chaves (lo`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 60`** (1 nodes): `Agrupa números de linha consecutivos em ranges A1 notation e divide em batches d`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 61`** (1 nodes): `Retorna o conjunto de todas as datas (DD/MM/YYYY) entre start e end, inclusive.`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 62`** (1 nodes): `Serializa o resultado do OrdersService para dict JSON-ready.`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 63`** (1 nodes): `Busca e monta os pedidos de um período.`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 64`** (1 nodes): `Retorna todos os pedidos do período informado.`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **1 isolated node(s):** `maria-cacau`
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 640 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **97 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `connect()` connect `Community 3` to `Community 1`, `Community 7`, `Community 8`, `Community 10`, `Community 11`, `Community 12`, `Community 14`?**
-  _High betweenness centrality (0.100) - this node is a cross-community bridge._
-- **Why does `from_response()` connect `Community 6` to `Community 9`, `Community 2`, `Community 4`, `Community 1`?**
-  _High betweenness centrality (0.100) - this node is a cross-community bridge._
-- **Why does `SheetsController` connect `Community 3` to `Community 1`, `Community 5`, `Community 7`, `Community 10`, `Community 13`?**
-  _High betweenness centrality (0.098) - this node is a cross-community bridge._
-- **Are the 19 inferred relationships involving `connect()` (e.g. with `.__init__()` and `._create_features_menu()`) actually correct?**
-  _`connect()` has 19 INFERRED edges - model-reasoned connections that need verification._
-- **Are the 4 inferred relationships involving `SheetsController` (e.g. with `FeatureEvents` and `SheetModel`) actually correct?**
-  _`SheetsController` has 4 INFERRED edges - model-reasoned connections that need verification._
-- **Are the 2 inferred relationships involving `DSChart` (e.g. with `._setup_components()` and `._setup_components()`) actually correct?**
-  _`DSChart` has 2 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `Metadados centralizados do pacote maria-cacau.`, `Resolve um path relativo à pasta assets, funciona em dev e no .exe compilado.`, `Entry point da aplicação. Execute com: python -m maria_cacau` to the rest of the system?**
-  _115 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Why does `DSDialog` connect `DSDialog` to `SummaryView`, `AuthController`, `DeliveryView`, `Enum`?**
+  _High betweenness centrality (0.034) - this node is a cross-community bridge._
+- **Are the 4 inferred relationships involving `SheetModel` (e.g. with `SheetsRepository` and `SheetsUseCase`) actually correct?**
+  _`SheetModel` has 4 INFERRED edges - model-reasoned connections that need verification._
+- **What connects `maria-cacau` to the rest of the system?**
+  _1 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `Maria-Cacau-Contagem/maria_cacau/backend/data_source/errors/_errors.py` be split into smaller, more focused modules?**
+  _Cohesion score 0.10099573257467995 - nodes in this community are weakly interconnected._
+- **Why does `call()` connect `call` to `Maria-Cacau-Contagem/maria_cacau/core/network/api.py`, `API`, `Maria-Cacau-Contagem/maria_cacau/core/network/_errors.py`, `.pre_login`, `Maria-Cacau-Contagem/maria_cacau/core/network/_config.py`?**
+  _High betweenness centrality (0.033) - this node is a cross-community bridge._
+- **Are the 2 inferred relationships involving `ErrorModel` (e.g. with `Responsabilidade das classes` and `Responsabilidade das classes`) actually correct?**
+  _`ErrorModel` has 2 INFERRED edges - model-reasoned connections that need verification._
+- **Should `Maria-Cacau-Contagem/maria_cacau/features/cpf_validation/presentation/controller.py` be split into smaller, more focused modules?**
+  _Cohesion score 0.11857707509881422 - nodes in this community are weakly interconnected._
