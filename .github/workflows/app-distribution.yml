@@ -2,6 +2,9 @@ name: app-distribution
 
 on:
   push:
+    branches: [test/kings-actions]
+    paths: ['.github/workflows/app-distribution.yml']
+  push:
     branches: [main]
     paths: ['pyproject.toml']
   workflow_dispatch:

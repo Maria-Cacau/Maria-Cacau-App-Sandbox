@@ -1,6 +1,9 @@
 name: app-snapshot
 
 on:
+  push:
+    branches: [test/kings-actions]
+    paths: ['.github/workflows/app-snapshot.yml']
   workflow_dispatch:
     inputs:
       clear-cache:
@@ -17,4 +20,4 @@ jobs:
   app-snapshot:
     uses: Maria-Cacau/Maria-Cacau-Actions/.github/workflows/app-snapshot.yml@feature/kings-actions
     with:
-      clear-cache: ${{ inputs.clear-cache }}
+      clear-cache: ${{ inputs.clear-cache || false }}
