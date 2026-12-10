@@ -11,6 +11,6 @@ permissions:
 
 jobs:
   standardize:
-    uses: Maria-Cacau/Maria-Cacau-Actions/.github/workflows/code-standardize.yml@v1
+    uses: Maria-Cacau/Maria-Cacau-Actions/.github/workflows/code-standardize.yml@feature/kings-actions
     with:
       path: '.'
