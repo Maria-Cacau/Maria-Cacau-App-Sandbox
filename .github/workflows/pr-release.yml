@@ -23,5 +23,5 @@ jobs:
   pr-release:
     uses: Maria-Cacau/Maria-Cacau-Actions/.github/workflows/pr-release.yml@feature/kings-actions
     with:
-      branch: develop
+      branch: test/kings-actions
       bump: ${{ inputs.bump || 'patch' }}
