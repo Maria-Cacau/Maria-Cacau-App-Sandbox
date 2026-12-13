@@ -51,6 +51,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: msix-probe-${{ matrix.target }}
-          path: |
-            report
-            C:\Users\Public\mcprobe
+          path: report
