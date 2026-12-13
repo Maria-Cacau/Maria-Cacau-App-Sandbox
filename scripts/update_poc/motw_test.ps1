@@ -7,16 +7,15 @@ $results = [ordered]@{}
 function Get-Streams($file) { @(Get-Item $file -Stream * | ForEach-Object { "$($_.Stream) ($($_.Length) bytes)" }) }
 function Try-Run($label, $file, [bool]$shell) {
     $target = Join-Path $work "target-$label"
-    $psi = New-Object System.Diagnostics.ProcessStartInfo $file
-    $psi.Arguments = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$target`""
-    $psi.UseShellExecute = $shell
-    $proc = [System.Diagnostics.Process]::Start($psi)
-    $exited = $proc.WaitForExit(45000)
+    $resultFile = Join-Path $work "$label.exit"
+    Remove-Item $resultFile -ErrorAction SilentlyContinue
+    $helper = Start-Process pwsh -ArgumentList '-File', "$PSScriptRoot\launch.ps1", '-File', $file, '-Target', $target, '-Shell', "`$$shell", '-Result', $resultFile -PassThru
+    $exited = $helper.WaitForExit(45000)
     $windows = @(Get-Process | Where-Object { $_.MainWindowTitle } | ForEach-Object { "$($_.Name): $($_.MainWindowTitle)" })
     if (-not $exited) {
         $shot = Start-Process pwsh -ArgumentList '-File', "$PSScriptRoot\screenshot.ps1", '-Path', "$Report\motw-$label-blocked.png" -PassThru
         if (-not $shot.WaitForExit(30000)) { $shot.Kill() }
-        $proc.Kill()
+        $helper.Kill()
     }
     Start-Sleep 2
     Get-Process McUpdatePoc -ErrorAction SilentlyContinue | Stop-Process -Force   # the relaunched app holds the mutex
@@ -24,7 +23,7 @@ function Try-Run($label, $file, [bool]$shell) {
         api = if ($shell) { 'ShellExecuteEx (Explorer-like, Start-Process default)' } else { 'CreateProcess (what an updater subprocess uses)' }
         streams = Get-Streams $file
         exited_within_45s = $exited
-        exit_code = if ($exited) { $proc.ExitCode } else { $null }
+        exit_code = if (Test-Path $resultFile) { (Get-Content $resultFile) } else { $null }
         installed = Test-Path "$target\McUpdatePoc.exe"
         visible_windows_during_run = $windows
     }
