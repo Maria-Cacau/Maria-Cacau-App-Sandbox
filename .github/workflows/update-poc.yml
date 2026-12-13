@@ -1,0 +1,45 @@
+name: update-poc
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [test/update-poc]
+
+permissions:
+  contents: write
+
+jobs:
+  poc:
+    runs-on: windows-2025
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        shell: pwsh
+        run: scripts/update_poc/install_deps.ps1
+
+      - name: Build v1 and v2 (Nuitka) and the Inno installers
+        shell: pwsh
+        run: scripts/update_poc/build_all.ps1 -Out "$env:RUNNER_TEMP\poc"
+
+      - name: Publish the v2 installer as a prerelease asset
+        id: release
+        shell: pwsh
+        run: scripts/update_poc/publish_release.ps1 -Installers "$env:RUNNER_TEMP\poc\installers" -Tag "update-poc-${{ github.run_id }}-${{ github.run_attempt }}"
+
+      - name: Run the update POC
+        shell: pwsh
+        run: scripts/update_poc/run_poc.ps1 -Installers "$env:RUNNER_TEMP\poc\installers" -ReleaseUrl "${{ steps.release.outputs.url }}" -Report "$env:GITHUB_WORKSPACE\report"
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: update-poc-report
+          path: report
