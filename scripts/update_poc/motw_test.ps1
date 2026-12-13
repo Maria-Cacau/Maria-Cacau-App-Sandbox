@@ -5,13 +5,6 @@ New-Item -ItemType Directory -Force $work | Out-Null
 $results = [ordered]@{}
 
 function Get-Streams($file) { @(Get-Item $file -Stream * | ForEach-Object { "$($_.Stream) ($($_.Length) bytes)" }) }
-function Save-Screenshot($path) {
-    Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-    $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
-    $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
-    [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
-    $bmp.Save($path)
-}
 function Try-Run($label, $file, [bool]$shell) {
     $target = Join-Path $work "target-$label"
     $psi = New-Object System.Diagnostics.ProcessStartInfo $file
@@ -20,7 +13,11 @@ function Try-Run($label, $file, [bool]$shell) {
     $proc = [System.Diagnostics.Process]::Start($psi)
     $exited = $proc.WaitForExit(45000)
     $windows = @(Get-Process | Where-Object { $_.MainWindowTitle } | ForEach-Object { "$($_.Name): $($_.MainWindowTitle)" })
-    if (-not $exited) { Save-Screenshot "$Report\motw-$label-blocked.png"; $proc.Kill() }
+    if (-not $exited) {
+        $shot = Start-Process pwsh -ArgumentList '-File', "$PSScriptRoot\screenshot.ps1", '-Path', "$Report\motw-$label-blocked.png" -PassThru
+        if (-not $shot.WaitForExit(30000)) { $shot.Kill() }
+        $proc.Kill()
+    }
     Start-Sleep 2
     Get-Process McUpdatePoc -ErrorAction SilentlyContinue | Stop-Process -Force   # the relaunched app holds the mutex
     $results[$label] = [ordered]@{

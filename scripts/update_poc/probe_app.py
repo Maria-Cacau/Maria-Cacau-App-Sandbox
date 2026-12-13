@@ -45,12 +45,12 @@ def zone_identifier(path):
         return None
 
 
-def qt_get(url, dest=None):
+def qt_get(url, dest=None, accept=b"application/octet-stream"):
     nam = QNetworkAccessManager()
     request = QNetworkRequest(QUrl(url))
     request.setAttribute(QNetworkRequest.Attribute.RedirectPolicyAttribute, QNetworkRequest.RedirectPolicy.NoLessSafeRedirectPolicy)
     request.setRawHeader(b"User-Agent", f"McUpdatePoc/{VERSION}".encode())
-    request.setRawHeader(b"Accept", b"application/octet-stream")
+    request.setRawHeader(b"Accept", accept)
     reply = nam.get(request)
     digest, size = hashlib.sha256(), 0
     out = open(dest, "wb") if dest else None
@@ -97,7 +97,7 @@ def ssl_info():
 
 def net_test(url):
     log("net_test_start", ssl=ssl_info())
-    for name, fn in (("qt_api", lambda: qt_get("https://api.github.com/zen")), ("qt_asset", lambda: qt_get(url)), ("requests_asset", lambda: requests_get(url))):
+    for name, fn in (("qt_api", lambda: qt_get("https://api.github.com/zen", accept=b"*/*")), ("qt_asset", lambda: qt_get(url)), ("requests_asset", lambda: requests_get(url))):
         try:
             log("net_test", name=name, **fn())
         except Exception as exc:  # noqa: BLE001 - the POC records every failure

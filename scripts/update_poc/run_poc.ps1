@@ -25,7 +25,8 @@ function Reset-State($tag) {
     Get-Process McUpdatePoc -ErrorAction SilentlyContinue | Stop-Process -Force
     Start-Sleep 1
     Remove-Item "$pub\events.jsonl" -ErrorAction SilentlyContinue
-    $p = Start-Process "$Installers\McUpdatePoc-Setup-1.0.0.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=$pub\setup-v1-$tag.log" -Wait -PassThru
+    $p = Start-Process "$Installers\McUpdatePoc-Setup-1.0.0.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=$pub\setup-v1-$tag.log" -PassThru
+    $p.WaitForExit()   # not -Wait: that would also wait for the app the installer relaunches
     Copy-Item "$pub\setup-v1-$tag.log" $Report -ErrorAction SilentlyContinue
     "install v1 ($tag): exit $($p.ExitCode), version $(Get-InstalledVersion)"
 }
@@ -77,7 +78,7 @@ Note 'install_footprint' ([ordered]@{
 
 # Point 2: HTTPS from the compiled build
 Remove-Item "$pub\events.jsonl" -ErrorAction SilentlyContinue
-Start-Process $exe -ArgumentList '--net-test', $ReleaseUrl -Wait
+(Start-Process $exe -ArgumentList '--net-test', $ReleaseUrl -PassThru).WaitForExit()
 $net = Get-Events
 $net | ForEach-Object { $_ | ConvertTo-Json -Compress } | Set-Content "$Report\events-net-test.jsonl"
 Note 'net_test' @($net | Where-Object { $_.event -like 'net_test*' })
