@@ -16,7 +16,7 @@ common = [
     sys.executable, "-m", "nuitka", "--standalone", "--assume-yes-for-downloads", "--show-progress",
     "--enable-plugin=pyqt6", "--windows-console-mode=disable", "--include-package-data=tzdata",
     # Console is disabled, so route stderr to a path outside the package to read it afterwards.
-    "--force-stderr-spec=C:/Users/Public/mcprobe/{PROGRAM_BASE}-stderr-{PID}.txt",
+    "--force-stderr-spec=C:/Users/Public/mcprobe/stderr-{PID}.txt",
     f"--output-dir={out}",
 ]
 
