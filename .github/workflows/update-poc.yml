@@ -34,6 +34,7 @@ jobs:
         run: scripts/update_poc/publish_release.ps1 -Installers "$env:RUNNER_TEMP\poc\installers" -Tag "update-poc-${{ github.run_id }}-${{ github.run_attempt }}"
 
       - name: Run the update POC
+        timeout-minutes: 15
         shell: pwsh
         run: scripts/update_poc/run_poc.ps1 -Installers "$env:RUNNER_TEMP\poc\installers" -ReleaseUrl "${{ steps.release.outputs.url }}" -Report "$env:GITHUB_WORKSPACE\report"
 

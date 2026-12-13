@@ -28,6 +28,7 @@ function Try-Run($label, $file, [bool]$shell) {
         installed = Test-Path "$target\McUpdatePoc.exe"
         visible_windows_during_run = $windows
     }
+    $results | ConvertTo-Json -Depth 6 | Set-Content "$Report\motw.json"
     "== $label`n$($results[$label] | ConvertTo-Json -Depth 4)"
 }
 
