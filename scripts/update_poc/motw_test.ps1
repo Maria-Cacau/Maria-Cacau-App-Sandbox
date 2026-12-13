@@ -3,13 +3,14 @@ $ErrorActionPreference = 'Continue'
 $work = Join-Path $env:RUNNER_TEMP 'motw'
 New-Item -ItemType Directory -Force $work | Out-Null
 $results = [ordered]@{}
+Get-Process McUpdatePoc -ErrorAction SilentlyContinue | Stop-Process -Force
 
 function Get-Streams($file) { @(Get-Item $file -Stream * | ForEach-Object { "$($_.Stream) ($($_.Length) bytes)" }) }
 function Try-Run($label, $file, [bool]$shell) {
     $target = Join-Path $work "target-$label"
     $resultFile = Join-Path $work "$label.exit"
     Remove-Item $resultFile -ErrorAction SilentlyContinue
-    $helper = Start-Process pwsh -ArgumentList '-File', "$PSScriptRoot\launch.ps1", '-File', $file, '-Target', $target, '-Shell', "`$$shell", '-Result', $resultFile -PassThru
+    $helper = Start-Process pwsh -ArgumentList '-File', "$PSScriptRoot\launch.ps1", '-File', $file, '-Target', $target, '-Shell', "$("$shell".ToLower())", '-Result', $resultFile -PassThru
     $exited = $helper.WaitForExit(45000)
     $windows = @(Get-Process | Where-Object { $_.MainWindowTitle } | ForEach-Object { "$($_.Name): $($_.MainWindowTitle)" })
     if (-not $exited) {

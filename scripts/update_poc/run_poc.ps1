@@ -27,6 +27,8 @@ function Reset-State($tag) {
     Remove-Item "$pub\events.jsonl" -ErrorAction SilentlyContinue
     $p = Start-Process "$Installers\McUpdatePoc-Setup-1.0.0.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=$pub\setup-v1-$tag.log" -PassThru
     $p.WaitForExit()   # not -Wait: that would also wait for the app the installer relaunches
+    Start-Sleep 3
+    Get-Process McUpdatePoc -ErrorAction SilentlyContinue | Stop-Process -Force   # the relaunched v1 would hold the mutex
     Copy-Item "$pub\setup-v1-$tag.log" $Report -ErrorAction SilentlyContinue
     "install v1 ($tag): exit $($p.ExitCode), version $(Get-InstalledVersion)"
 }
