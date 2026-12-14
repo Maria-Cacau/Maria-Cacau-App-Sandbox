@@ -132,7 +132,7 @@ def setup() -> None:
         global main_window
         for w in Desktop(backend='uia').windows():
             if w.element_info.process_id == proc.pid and w.window_text():
-                main_window = w
+                main_window = Desktop(backend='uia').window(handle=w.handle)
                 return True
         return False
 
