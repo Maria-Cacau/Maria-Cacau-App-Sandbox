@@ -45,6 +45,7 @@ testpaths = ["tests"]
 pythonpath = ["."]
 qt_api = "pyqt6"
 timeout = 60
+addopts = "--no-cov"
 markers = ["scenario(id): id do cenário aprovado que o teste automatizado cobre"]
 
 [tool.maria-cacau]
