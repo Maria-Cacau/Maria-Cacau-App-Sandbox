@@ -1,0 +1,56 @@
+name: Regression-B
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: PR number
+        required: false
+concurrency:
+  group: regression-b-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: .github/scripts/step.sh build
+  installer:
+    name: Installer
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: .github/scripts/step.sh installer
+  scenarios:
+    name: Scenarios
+    needs: installer
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: .github/scripts/step.sh scenarios
+  validate:
+    name: Validate
+    needs: scenarios
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: .github/scripts/step.sh validate
+  approval:
+    name: Approval
+    needs: validate
+    runs-on: ubuntu-latest
+    environment: release-evidence-test
+    steps:
+      - uses: actions/checkout@v4
+      - run: .github/scripts/step.sh approved
+  result:
+    name: Regression-B Result
+    needs: [approval]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: .github/scripts/aggregate.sh "${{ needs.approval.result }}"

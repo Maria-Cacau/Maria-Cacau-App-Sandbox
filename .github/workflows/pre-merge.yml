@@ -1,0 +1,61 @@
+name: Pre-merge
+on:
+  pull_request:
+    branches: [test/reg-base]
+concurrency:
+  group: premerge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: Verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: .github/scripts/step.sh verify
+  ci:
+    name: CI
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: .github/scripts/step.sh ci
+  result:
+    name: Pre-merge Result
+    needs: ci
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: .github/scripts/aggregate.sh "${{ needs.ci.result }}"
+  dispatch:
+    name: Dispatch Regression
+    needs: result
+    if: github.head_ref == 'release/99.0.0-test'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - run: .github/scripts/dispatch-regression.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          HEAD_REF: ${{ github.head_ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+  not-release:
+    name: Regression-B not applicable
+    needs: result
+    if: github.head_ref != 'release/99.0.0-test'
+    runs-on: ubuntu-latest
+    permissions:
+      statuses: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - run: .github/scripts/post-status.sh "${{ github.event.pull_request.head.sha }}" "Regression-B Result" success "Not a release PR"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
