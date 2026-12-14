@@ -11,6 +11,8 @@ import threading
 import time
 import winreg
 
+from PIL import Image, ImageGrab
+
 OLD, RELEASE, REPORT, OLD_V, NEW_V = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), pathlib.Path(sys.argv[3]), sys.argv[4], sys.argv[5]
 REPORT.mkdir(parents=True, exist_ok=True)
 NAME = 'MC Consultas'
@@ -18,6 +20,39 @@ DIR = pathlib.Path(os.environ['LOCALAPPDATA']) / 'Programs' / NAME
 EXE = DIR / f'{NAME}.exe'
 DATA = pathlib.Path.home() / '.mariacacau'
 results: list[tuple[bool, str, str]] = []
+
+
+class Recorder:
+    """Grava a tela num GIF; quadros iguais viram um só, com a duração somada."""
+
+    def __init__(self) -> None:
+        self.frames: list = []
+        self.times: list[float] = []
+        self.stop_flag = threading.Event()
+        self.thread = threading.Thread(target=self._run, daemon=True)
+
+    def _run(self) -> None:
+        last = b''
+        while not self.stop_flag.is_set():
+            image = ImageGrab.grab()
+            image = image.resize((960, image.height * 960 // image.width), Image.LANCZOS)
+            data = image.tobytes()
+            if data != last:
+                self.frames.append(image.quantize(colors=128, dither=Image.Dither.NONE))
+                self.times.append(time.time())
+                last = data
+            time.sleep(0.15)
+
+    def save(self, name: str) -> None:
+        self.stop_flag.set()
+        self.thread.join(10)
+        ends = self.times[1:] + [time.time()]
+        # Esperas longas sem mudança na tela não precisam durar o tempo real.
+        durations = [int(min(end - start, 2.0) * 1000) for start, end in zip(self.times, ends)]
+        self.frames[0].save(REPORT / name, save_all=True, append_images=self.frames[1:], duration=durations, loop=0)
+
+
+recorder = Recorder()
 
 
 def check(name: str, ok: object, info: object = '') -> bool:
@@ -92,6 +127,16 @@ class Server:
             def log_message(self, *args: object) -> None:
                 outer.paths.append(self.path)
 
+            def copyfile(self, source, outputfile) -> None:
+                """O arquivo da versão sai aos poucos, em uns 12 s, para a barra de progresso aparecer."""
+                if not self.path.endswith('.zip'):
+                    return super().copyfile(source, outputfile)
+                data = source.read()
+                step = len(data) // 60 + 1
+                for start in range(0, len(data), step):
+                    outputfile.write(data[start:start + step])
+                    time.sleep(0.2)
+
         handler = functools.partial(Handler, directory=str(RELEASE))
         self.http = http.server.ThreadingHTTPServer(('127.0.0.1', 8765), handler)
         threading.Thread(target=self.http.serve_forever, daemon=True).start()
@@ -114,6 +159,7 @@ def main() -> None:
 
     # 2. abrir com a versão nova publicada: pop-up, download e "pronta"
     server = Server()
+    recorder.thread.start()
     subprocess.Popen([str(EXE)])
     until(lambda: NAME in window_title(), 60)
     time.sleep(4)
@@ -142,6 +188,8 @@ def main() -> None:
     check('versão do executável', ps(f"(Get-Item '{EXE}').VersionInfo.ProductVersion").startswith(NEW_V), ps(f"(Get-Item '{EXE}').VersionInfo.ProductVersion"))
     close_app()
 
+    recorder.save('atualizacao.gif')
+
     # 4. manifesto adulterado: versão maior, assinatura que não vale mais
     manifest = RELEASE / 'latest.json'
     tampered = json.loads(manifest.read_text(encoding='utf-8'))
@@ -168,6 +216,8 @@ except Exception as error:
     check('roteiro completo', False, repr(error))
     shot('erro')
 finally:
+    if recorder.thread.is_alive():
+        recorder.save('atualizacao.gif')
     (REPORT / 'logs.log').write_text(log_text(), encoding='utf-8')
     update_log = DATA / 'update-install.log'
     if update_log.exists():
