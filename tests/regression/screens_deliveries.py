@@ -47,13 +47,10 @@ def pending_rows(app, carrier: bool = False) -> list[dict]:
 def chart(app) -> dict[str, int]:
     """Carrier -> orders, the bars of the chart: each row of the painted chart is a label on the left and a count on the right
     (the bars between them are left out of the capture the OCR reads)."""
-    found = {}
-    for row in reading.read_label_count_rows(app, 'deliveries.chart'):
-        match = re.fullmatch(r'(.+?)\s+(\d+)', row.strip())
-        if not match:
-            raise RuntimeError(f'cannot read a bar from the chart row {row!r}')
-        found[match.group(1)] = int(match.group(2))
-    return found
+    pairs = reading.read_label_count_pairs(app, 'deliveries.chart')
+    if not all(count.isdigit() for _, count in pairs):
+        raise RuntimeError(f'cannot read a count from the chart rows {pairs}')
+    return {label: int(count) for label, count in pairs}
 
 
 def copy_report(app) -> str:

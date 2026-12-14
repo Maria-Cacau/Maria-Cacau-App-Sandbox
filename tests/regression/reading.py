@@ -22,9 +22,9 @@ def crop(app, rect: list[int]):
     return app.grab().crop((left, top, right, bottom))
 
 
-def ocr_words(image) -> list[dict]:
+def ocr_words(image, scale: int = SCALE) -> list[dict]:
     """Words of an image with their boxes (in the enlarged image)."""
-    big = image.resize((image.width * SCALE, image.height * SCALE))
+    big = image.resize((image.width * scale, image.height * scale))
     with tempfile.TemporaryDirectory() as folder:
         path = pathlib.Path(folder) / 'region.png'
         big.save(path)
@@ -52,16 +52,25 @@ def read_rows(app, auto_id: str) -> list[str]:
     return ocr_rows(crop(app, app.rect_of(auto_id)))
 
 
-def read_label_count_rows(app, auto_id: str, label_width: int = 160, count_width: int = 60) -> list[str]:
-    """Rows of a chart that draws a label, a bar and a count: the label and count columns are put side by side without the
-    bar, so each row reads as "label count"."""
+def read_label_count_pairs(app, auto_id: str, label_width: int = 160, count_width: int = 60) -> list[tuple[str, str]]:
+    """The rows of a chart that draws a label, a bar and a count, as (label, count) read from the screen.
+
+    The two columns are captured apart and put side by side without the bar (the engine misses a lone digit far
+    from its label), then the words of each column are paired in the order they appear from top to bottom."""
     from PIL import Image
     left, top, right, bottom = app.rect_of(auto_id)
     labels, counts = crop(app, [left, top, left + label_width, bottom]), crop(app, [right - count_width, top, right, bottom])
-    joined = Image.new('RGB', (labels.width + 40 + counts.width, labels.height), 'white')
-    joined.paste(labels, (0, 0))
-    joined.paste(counts, (labels.width + 40, 0))
-    return ocr_rows(joined)
+    margin, gap = 20, 8
+    joined = Image.new('RGB', (labels.width + gap + counts.width + 2 * margin, labels.height + 2 * margin), 'white')
+    joined.paste(labels, (margin, margin))
+    joined.paste(counts, (margin + labels.width + gap, margin))
+    boundary = (margin + labels.width + gap / 2) * 4
+    words = ocr_words(joined, scale=4)
+    names = [w['text'] for w in sorted((w for w in words if w['x'] < boundary), key=lambda w: w['y'])]
+    numbers = [w['text'] for w in sorted((w for w in words if w['x'] >= boundary), key=lambda w: w['y'])]
+    if len(names) != len(numbers):
+        raise RuntimeError(f'the chart has {len(names)} labels but {len(numbers)} counts: {names} / {numbers}')
+    return list(zip(names, numbers))
 
 
 def compact(text: str) -> str:
