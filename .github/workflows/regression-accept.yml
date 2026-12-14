@@ -2,12 +2,17 @@ name: regression-accept
 
 # Copies the images of a regression run over tests/regression/references and commits them to the release branch,
 # so the pull request shows them as a diff. Run it on the release branch.
+# Sandbox only: a workflow_dispatch needs the file on the default branch, which the proof does not touch, so the
+# same job also starts when a pull request gets a label whose name is the run id.
 on:
+  pull_request:
+    branches: [test/reg-real-base]
+    types: [labeled]
   workflow_dispatch:
     inputs:
       run-id:
         description: Id of the Regression run whose images are accepted
-        required: true
+        required: false
         type: string
       ids:
         description: Scenario ids to accept, separated by spaces (empty = every scenario of the run)
@@ -24,7 +29,8 @@ jobs:
       contents: write
     uses: Maria-Cacau/Maria-Cacau-Actions/.github/workflows/app-regression-accept.yml@feat/app-regression
     with:
-      run-id: ${{ inputs.run-id }}
+      run-id: ${{ inputs.run-id || github.event.label.name }}
+      branch: ${{ github.head_ref }}
       ids: ${{ inputs.ids }}
     secrets:
       actions-bot-private-key: ${{ secrets.KINGS_ACTIONS_BOT_PRIVATE_KEY }}
