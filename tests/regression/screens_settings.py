@@ -27,7 +27,7 @@ def link(sheet_id: str) -> str:
 
 
 def open_settings(app) -> None:
-    open_screen(app, 'settings', 'settings.table')
+    open_screen(app, 'settings', 'settings.connect')  # the table is absent while no sheet is saved
 
 
 def status(app) -> str:

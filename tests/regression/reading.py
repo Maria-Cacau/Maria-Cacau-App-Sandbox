@@ -54,7 +54,7 @@ def find_words(app, auto_id: str, pattern: str, padding: int = 8) -> list[list[i
     left, top, _, _ = app.rect_of(auto_id)
     found = []
     for word in ocr_words(crop(app, app.rect_of(auto_id))):
-        if re.fullmatch(pattern, word['text']):
+        if re.fullmatch(pattern, word['text'].rstrip('.,;')):  # a date at the end of a clause comes with its punctuation
             x, y, w, h = (word[k] / SCALE for k in ('x', 'y', 'w', 'h'))
             found.append([int(left + x - padding), int(top + y - padding), int(left + x + w + padding), int(top + y + h + padding)])
     return found

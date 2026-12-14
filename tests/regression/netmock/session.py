@@ -141,6 +141,13 @@ class Simulation:
         return {'certificate': (folder / 'google-credentials.credential').is_file(), 'sheets': [(s['nome'], s['sheet_id']) for s in read('sheets', [])],
                 'active': read('active-sheet', '')}
 
+    def assert_certificate_and_sheet_stored(self) -> dict:
+        """The app's data folder holds a certificate and the test sheet, in use."""
+        stored = self.stored()
+        if not stored['certificate'] or stored['sheets'] != [(SHEET_NAME, SHEET_ID)] or stored['active'] != SHEET_ID:
+            raise AssertionError(f'a stored certificate and the test sheet in use were expected: {stored}')
+        return stored
+
     def environment(self) -> dict:
         ca = str(self.work / 'confdir' / 'mitmproxy-ca-cert.pem')
         env = {k: v for k, v in os.environ.items() if k != 'MC_ENVIRONMENT'}
