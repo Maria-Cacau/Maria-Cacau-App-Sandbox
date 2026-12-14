@@ -35,11 +35,6 @@ where = ["."]
 include = ["maria_cacau*"]
 
 
-[tool.coverage.run]
-source         = ["maria_cacau"]
-relative_files = true
-omit           = ["maria_cacau/testing/*"]
-
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
