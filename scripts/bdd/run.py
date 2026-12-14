@@ -257,8 +257,10 @@ def widths() -> None:
     for width in (1024, 1280, 1366, 1440, 1920):
         def resize(width: int = width) -> object:
             user32.ShowWindow(handle, 9)  # SW_RESTORE
-            user32.MoveWindow(handle, 0, 0, width, 1000, True)
             time.sleep(2)
+            for _ in range(3):
+                user32.SetWindowPos(handle, 0, 0, 0, width, 1000, 0x0004)  # SWP_NOZORDER
+                time.sleep(1.5)
             rect = wintypes.RECT()
             user32.GetWindowRect(handle, ctypes.byref(rect))
             buttons = {e.window_text(): e.rectangle().width() for e in main_window.descendants()
