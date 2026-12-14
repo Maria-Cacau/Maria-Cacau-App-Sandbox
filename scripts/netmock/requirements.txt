@@ -1,0 +1,5 @@
+mitmproxy
+cryptography
+pillow
+psutil
+pywinauto
