@@ -1,5 +1,7 @@
 name: Regression-B
 on:
+  push:
+    branches: [test/reg-register]
   workflow_dispatch:
     inputs:
       pr:
