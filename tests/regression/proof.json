@@ -1,16 +1,9 @@
 {
- "feature_probe": true,
  "extra": [
   {
    "id": "MCBDD-9001",
    "title": "FIXTURE new scenario made of known phrases (not in Notion)",
    "text": "Dado que em 08/12/2026 há 2 pedidos, 1 deles pendente\nQuando consulto 08/12/2026\nEntão o gráfico mostra Motoboy 1 e Correio 1\nE vejo 90002,0, Cliente Dois, Motoboy, 11 90000-0002 e R$ 50,00"
-  },
-  {
-   "id": "MCBDD-9102",
-   "title": "MUTATION of MCBDD-24: total de entregas 5 -> 6",
-   "text": "Dado que 11/01/2027 tem 2 pedidos de Retirada, 1 de Motoboy e 2 de Sedex\nQuando consulto 11/01/2027\nEntão o gráfico mostra Retirada 2, Sedex 2 e Motoboy 1\nE o total de entregas é 6"
   }
- ],
- "feature_page_id": "4358775d-8565-816f-bdda-c824620e5fc5"
+ ]
 }

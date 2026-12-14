@@ -1,0 +1,43 @@
+[
+ [
+  [
+   "deliveries.dia_pendente",
+   {
+    "dia": "08/12/2026",
+    "n": 2,
+    "m": 1
+   }
+  ]
+ ],
+ [
+  [
+   "deliveries.consultar",
+   {
+    "dia": "08/12/2026"
+   }
+  ]
+ ],
+ [
+  [
+   "deliveries.grafico",
+   {
+    "l": {
+     "Motoboy": 1,
+     "Correio": 1
+    }
+   }
+  ]
+ ],
+ [
+  [
+   "deliveries.pendencia_linha",
+   {
+    "p": "90002,0",
+    "c": "Cliente Dois",
+    "e": "Motoboy",
+    "t": "11 90000-0002",
+    "v": "R$ 50,00"
+   }
+  ]
+ ]
+]
