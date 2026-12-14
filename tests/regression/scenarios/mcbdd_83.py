@@ -11,6 +11,6 @@ def test_an_order_with_incomplete_data_is_sent_with_what_exists(ctx):
 
     def once_with_the_existing_data(app):
         posts = settle_posts(app, 1)
-        return {'meta_got_one_with_the_data_that_exists': len(posts) == 1 and posts[0]['user_data'] == ['country', 'fn', 'ph'], 'posts': posts}
+        return {'meta_got_one_with_the_data_that_exists': len(posts) == 1 and posts[0]['order'] == '91007-0' and posts[0]['user_data'] == ['country', 'fn', 'ph'], 'posts': posts}
 
     ctx.step(once_with_the_existing_data, mask_ids=DATED)

@@ -18,6 +18,7 @@ def test_an_order_refused_by_meta_is_not_shown_as_sent(ctx):
     def send_then_search_again(app):
         send(app)
         seen['failure'] = (notice(app), note(app))
+        ctx.photo('falha', ORDER)
         search(app, '91001,0')
 
     ctx.step(send_then_search_again, mask_ids=ORDER)

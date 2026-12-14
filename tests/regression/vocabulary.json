@@ -1,5 +1,7 @@
 {
  "counts": {"pedido": "orders", "item": "items", "iten": "items", "produto": "products"},
+ "glue": ["janela", "aparece", "produtos", "está", "cards", "mostram", "vejo"],
+ "masks": ["?status_bar.trailing"],
  "flags": [
   ["autenticada", "authenticated"],
   ["planilha ativa", "sheet_active"],

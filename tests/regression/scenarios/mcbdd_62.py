@@ -11,6 +11,6 @@ def test_sends_a_paid_and_complete_order(ctx):
 
     def meta_got_one(app):
         posts = settle_posts(app, 1)
-        return {'meta_received_one': len(posts) == 1 and posts[0]['order'] == '91001-0', 'posts': posts}
+        return {'meta_received_one': len(posts) == 1 and posts[0]['order'] == '91001-0' and posts[0]['event_name'] == 'Purchase' and posts[0]['user_data'] == ['country', 'ct', 'em', 'fn', 'ln', 'ph', 'st', 'zp'], 'posts': posts}
 
     ctx.step(meta_got_one, mask_ids=DATED)

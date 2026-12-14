@@ -11,6 +11,7 @@ def test_a_zero_total_order_can_be_searched_but_not_sent(ctx):
     def search_then_send(app):
         search(app, '91009,0')
         seen['found'] = (notice(app), can_send(app))
+        ctx.photo('busca', ORDER)
         send(app)
 
     ctx.step(search_then_send, mask_ids=ORDER)

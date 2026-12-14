@@ -1,22 +1,24 @@
+import netmock
 import reading
+from netmock import OTHER_ID, OTHER_NAME, SIMULATION
 from regression_api import scenario
 from screens import open_products, query, set_period
-from screens_settings import (ACCOUNT, OTHER_ID, OTHER_NAME, SETTINGS_MASK, SHEET_NAME, certificate_file, certificate_rows, clear_certificate, connect,
-                              open_settings, remove, rows, select_certificate, status)
+from screens_settings import (ACCOUNT, SETTINGS_MASK, account_file, certificate_rows, connect, open_settings, rows, select_certificate, status)
 
 CERTIFICATE = 'cert.json'
+NOTHING_STORED = {'certificate': False, 'sheets': [], 'active': ''}
 
 
-@scenario(start='launch', changes_settings=True)
+@scenario(start='launch', changes_settings=True, environment=netmock.prepared(ready='Credenciais', certificate='', sheets=(), active=''))
 def test_first_setup_leaves_the_app_ready(ctx):
-    def start_without_certificate_and_sheet(app):
+    def nothing_stored(app):
         open_settings(app)
-        clear_certificate(app)
-        remove(app, SHEET_NAME)
-        return {'status': status(app)}
+        if SIMULATION.stored() != NOTHING_STORED or status(app) != 'Credenciais não configuradas':
+            raise AssertionError(f'the app should start without certificate and sheet: {SIMULATION.stored()} / {status(app)}')
+        return {'stored': SIMULATION.stored(), 'status': status(app)}
 
-    ctx.step(start_without_certificate_and_sheet, mask_ids=SETTINGS_MASK)
-    ctx.step(lambda a: select_certificate(a, certificate_file(CERTIFICATE)), mask_ids=SETTINGS_MASK)
+    ctx.step(nothing_stored, mask_ids=SETTINGS_MASK)
+    ctx.step(lambda a: select_certificate(a, account_file(CERTIFICATE)), mask_ids=SETTINGS_MASK)
     ctx.step(lambda a: connect(a, OTHER_ID, OTHER_NAME), mask_ids=SETTINGS_MASK)
 
     def certificate_with_account_and_file(app):
@@ -31,10 +33,15 @@ def test_first_setup_leaves_the_app_ready(ctx):
 
     ctx.step(other_sheet_in_use, mask_ids=SETTINGS_MASK)
 
-    def products_query_brings_orders(app):
+    def query_uses_what_was_configured(app):
+        before = len(SIMULATION.flows())
         open_products(app)
         set_period(app, '07/12/2026', '13/12/2026')
         query(app)
-        return {'products_query_brings_orders': int(app.text_of('products.stat_orders.value')) > 0}
+        used = SIMULATION.flows()[before:]
+        sheets = [f['path'] for f in used if f['host'] == 'sheets.googleapis.com']
+        signed = [f for f in SIMULATION.flows('oauth2.googleapis.com') if f.get('jwt_signature_verified')]
+        return {'products_query_brings_orders': int(app.text_of('products.stat_orders.value')) > 0 and bool(sheets) and all(OTHER_ID in p for p in sheets) and bool(signed),
+                'sheet_requests': sheets, 'signed_by_the_certificate': len(signed)}
 
-    ctx.step(products_query_brings_orders)
+    ctx.step(query_uses_what_was_configured)

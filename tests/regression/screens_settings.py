@@ -8,7 +8,10 @@ import pathlib
 
 from pywinauto import keyboard
 
+import psutil
+
 import reading
+from netmock import SIMULATION
 from screens import FILES, choose_file, click_point, open_screen, paste_into, press_in_dialog, wait_dialog
 
 STATUS = 'status_bar.text'
@@ -137,3 +140,25 @@ def clear_certificate(app) -> None:
     app.click('settings.cert_clear')
     wait_dialog(app, 'Limpar certificado')
     press_in_dialog(app, 'Limpar')
+
+
+def account_file(name: str) -> pathlib.Path:
+    """The service account the simulation knows, as a file the file dialog can pick (the app loads it, and Google, simulated, signs for it)."""
+    FILES.mkdir(parents=True, exist_ok=True)
+    path = FILES / name
+    path.write_text(SIMULATION.account, encoding='utf-8')
+    return path
+
+
+def close_the_window(app) -> None:
+    """Closes the window the way a person does and waits for the app's process to end."""
+    pid = app.pid
+    app.window.close()
+    if not app.until(lambda: not psutil.pid_exists(pid), 20):
+        raise RuntimeError('closing the window did not end the app')
+
+
+def settings_state(app) -> dict:
+    """What Configurações shows about the setup: the certificate card, the saved sheets and the status bar."""
+    open_settings(app)
+    return {'certificate': ' '.join(certificate_rows(app)), 'sheets': sheet_summary(app), 'status': status(app)}

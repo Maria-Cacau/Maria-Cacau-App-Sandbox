@@ -1,5 +1,5 @@
 from regression_api import scenario
-from screens import wait_dialog
+from screens import paste_into, wait_dialog
 from screens_meta import can_send, notice, open_meta, search
 from screens_meta_world import ORDER, SIMULATION, WORLD
 
@@ -16,7 +16,6 @@ def test_a_failed_search_empties_the_screen(ctx):
     ctx.step(order_on_screen_and_sheet_down, mask_ids=ORDER)
 
     def search_while_the_sheet_is_down(app):
-        from screens import paste_into
         paste_into(app, 'meta.number.field', '91003,0')
         app.click('meta.search')
         wait_dialog(app, 'Erro DS06')

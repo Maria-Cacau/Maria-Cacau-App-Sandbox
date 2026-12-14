@@ -1,5 +1,7 @@
+import netmock
+from netmock import SIMULATION
 from regression_api import scenario
-from screens_settings import SETTINGS_MASK, OTHER_ID, OTHER_NAME, SHEET_NAME, fill_form, link, open_form, open_settings, rows
+from screens_settings import SETTINGS_MASK, OTHER_ID, OTHER_NAME, SHEET_ID, SHEET_NAME, fill_form, link, open_form, open_settings, rows
 
 
 def field_error(app, field: str) -> str | None:
@@ -8,7 +10,7 @@ def field_error(app, field: str) -> str | None:
     return app.text_of(shown) if shown in app.ids() else None
 
 
-@scenario(start='launch', changes_settings=True)
+@scenario(start='launch', changes_settings=True, environment=netmock.prepared(ready='Planilha selecionada'))
 def test_invalid_link_or_empty_name_show_the_error_on_the_field(ctx):
     ctx.step(lambda a: (open_settings(a), open_form(a))[1], mask_ids=SETTINGS_MASK)
     seen = {}
@@ -18,6 +20,7 @@ def test_invalid_link_or_empty_name_show_the_error_on_the_field(ctx):
         app.click('settings.connect_save')
         app.until(lambda: field_error(app, 'link'), 10)
         seen['link_error'] = field_error(app, 'link')
+        ctx.photo('link', SETTINGS_MASK)
 
     def save_with_an_empty_name(app):
         fill_form(app, link(OTHER_ID), '')
@@ -32,6 +35,8 @@ def test_invalid_link_or_empty_name_show_the_error_on_the_field(ctx):
 
     def form_open_nothing_saved(app):
         table = [(r['name'], r['in_use']) for r in rows(app)]
-        return {'form_open_and_nothing_saved': 'settings.connect_form' in app.ids() and table == [(SHEET_NAME, True)], 'rows': table}
+        stored = SIMULATION.stored()  # what the app really saved, not the table the screen kept
+        return {'form_open_and_nothing_saved': 'settings.connect_form' in app.ids() and table == [(SHEET_NAME, True)] and stored['sheets'] == [(SHEET_NAME, SHEET_ID)],
+                'rows': table, 'stored': stored}
 
     ctx.step(form_open_nothing_saved, mask_ids=SETTINGS_MASK)

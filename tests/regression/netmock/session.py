@@ -60,10 +60,10 @@ def service_account(work: pathlib.Path, valid: bool = True) -> str:
     from cryptography.hazmat.primitives import serialization
     from cryptography.hazmat.primitives.asymmetric import rsa
 
-    fixtures = work / 'fixtures'
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     pem = key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()).decode()
-    (fixtures / 'sa_public.pem').write_bytes(key.public_key().public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo))
+    if valid:  # only the key of the account the simulation knows is kept to verify signatures
+        (work / 'fixtures' / 'sa_public.pem').write_bytes(key.public_key().public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo))
     return json.dumps({'type': 'service_account', 'project_id': 'netmock-fake', 'private_key_id': 'netmockfake0001', 'private_key': pem if valid else 'not a private key',
                        'client_email': 'store@example.com', 'client_id': '000', 'token_uri': 'https://oauth2.googleapis.com/token'})
 
@@ -123,10 +123,28 @@ class Simulation:
         """What Meta received: one row per POST to the events endpoint."""
         return [r for r in self.flows('graph.facebook.com') if r.get('method') == 'POST']
 
+    def assert_clean(self) -> None:
+        """Fails when the app asked for something the simulation does not answer: a host it does not simulate, or a route of Sheets it does not know."""
+        unanswered = [f'{r.get("host")}{r.get("path", "")}: {r["verdict"]}' for r in self.flows() if r.get('verdict')]
+        if unanswered:
+            raise RuntimeError(f'requests nobody answered: {unanswered[:5]}')
+
+    @staticmethod
+    def stored() -> dict:
+        """What the app really keeps on disk: whether a certificate is stored, the saved sheets and the one in use."""
+        folder = pathlib.Path.home() / DATA_FOLDER
+
+        def read(name: str, default):
+            path = folder / f'{name}.json'
+            return json.loads(path.read_text(encoding='utf-8')) if path.is_file() else default
+
+        return {'certificate': (folder / 'google-credentials.credential').is_file(), 'sheets': [(s['nome'], s['sheet_id']) for s in read('sheets', [])],
+                'active': read('active-sheet', '')}
+
     def environment(self) -> dict:
         ca = str(self.work / 'confdir' / 'mitmproxy-ca-cert.pem')
         env = {k: v for k, v in os.environ.items() if k != 'MC_ENVIRONMENT'}
-        env.update(HTTPS_PROXY=f'http://127.0.0.1:{PORT}', REQUESTS_CA_BUNDLE=ca, SSL_CERT_FILE=ca, NO_PROXY='127.0.0.1,localhost')
+        env.update(HTTPS_PROXY=f'http://127.0.0.1:{PORT}', HTTP_PROXY=f'http://127.0.0.1:{PORT}', REQUESTS_CA_BUNDLE=ca, SSL_CERT_FILE=ca, NO_PROXY='127.0.0.1,localhost')
         return env
 
     def seed(self, *, certificate: str = 'valid', sheets: tuple[tuple[str, str], ...] = ((SHEET_NAME, SHEET_ID),), active: str = SHEET_ID, meta: bool = True) -> None:
@@ -158,13 +176,15 @@ class Simulation:
 SIMULATION = Simulation()
 
 
-def prepared(*, ready: str = GENERIC_READY, **seed):
-    """The `environment` of a scenario: starts the simulation once, seeds the data folder and gives the launch its environment."""
+def prepared(*, ready: str = GENERIC_READY, control: dict | None = None, **seed):
+    """The `environment` of a scenario: starts the simulation once, seeds the data folder, sets what the services answer
+    from the start (`control`) and gives the launch its environment. After the run the engine calls its `check`."""
     def prepare() -> tuple[dict, str]:
         SIMULATION.start()
         SIMULATION.reset_sheet()
         SIMULATION.reset_flows()
-        SIMULATION.control()
+        SIMULATION.control(**(control or {}))
         SIMULATION.seed(**seed)
         return SIMULATION.environment(), ready
+    prepare.check = SIMULATION.assert_clean
     return prepare

@@ -11,6 +11,7 @@ def test_the_seventh_day_after_payment_still_counts_the_eighth_does_not(ctx):
     def search_both(app):
         search(app, '91003,0')
         seen['last_day'] = notice(app)
+        ctx.photo('91003', DATED)
         search(app, '91004,0')
 
     ctx.step(search_both, mask_ids=DATED)

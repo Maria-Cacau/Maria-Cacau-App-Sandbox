@@ -12,6 +12,7 @@ def test_a_phone_or_an_email_is_needed(ctx):
         for number in ('91006,0', '91007,0', '91008,0'):
             search(app, number)
             seen[number] = (notice(app), can_send(app))
+            ctx.photo(number.split(',')[0], ORDER)
 
     ctx.step(search_the_three, mask_ids=ORDER)
     ctx.step(lambda a: {'no_contact_and_send_disabled': seen['91006,0'] == ('Sem telefone e sem e-mail — não é possível enviar', False), 'seen': seen['91006,0']}, mask_ids=ORDER)
