@@ -1,0 +1,95 @@
+name: app-update
+
+# Prova o auto-update com o app real: gera duas versões, instala a antiga e deixa ela se atualizar.
+# Não publica release nenhuma; a chave é de teste e o servidor das versões é local.
+on:
+  push:
+    branches: [test/app-update]
+
+permissions:
+  contents: read
+
+env:
+  OLD: 6.0.0
+  NEW: 6.0.1
+  TEST_PUBLIC_KEY: A6EHv/POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg=
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        version: [6.0.0, 6.0.1]
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v7
+        with: {path: sandbox, persist-credentials: false}
+      - uses: actions/checkout@v7
+        with: {repository: Maria-Cacau/Maria-Cacau-App, ref: epic/auto-update, path: app, persist-credentials: false}
+      # As actions trabalham na raiz do workspace.
+      - name: prepare
+        shell: bash
+        run: |
+          python sandbox/scripts/app_update/patch_app.py app "${{ matrix.version }}" "$TEST_PUBLIC_KEY"
+          shopt -s dotglob; mv app/* .; rmdir app
+        env: {PYTHONUTF8: 1}
+      - id: build
+        uses: Kings-Platform/KingsActions/actions/app-build@v2
+        with:
+          mode: standalone
+          build-args: build
+          plugins: pyqt6
+          console-mode: disable
+          include-data-dir: '{entry}/assets={entry}/assets'
+          include-package-data: tzdata mc_designsystem
+      - id: installer
+        uses: Kings-Platform/KingsActions/actions/inno-setup@v2
+        with:
+          dist-path: ${{ steps.build.outputs.dist-path }}
+          app-name: ${{ steps.build.outputs.app-name }}
+          version: ${{ matrix.version }}
+          publisher: ${{ steps.build.outputs.company }}
+          app-id: D68E7972-373F-4899-9F20-06DF1460B5F2
+      - uses: actions/upload-artifact@v7
+        with: {name: "installer-${{ matrix.version }}", path: "${{ steps.installer.outputs.installer-path }}"}
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with: {name: installer-6.0.1, path: dist}
+      - run: mv dist/*-setup.exe "dist/MC Consultas $NEW.exe"
+      - id: zip
+        uses: Kings-Platform/KingsActions/actions/to-zip@v2
+        with: {path: dist/MC Consultas 6.0.1.exe}
+      - uses: Kings-Platform/KingsActions/actions/release-manifest@v2
+        with:
+          asset-path: ${{ steps.zip.outputs.zip-path }}
+          version: 6.0.1
+          asset-url: http://127.0.0.1:8765/{file}
+          # Chave de teste pública de propósito (bytes 0 a 31); não assina nada fora daqui.
+          signing-key: AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=
+      # O GitHub troca espaço por ponto no nome do arquivo; o servidor local imita isso.
+      - run: cd dist && mv "MC Consultas $NEW.zip" "MC.Consultas.$NEW.zip" && rm -f ./*.exe && cat latest.json
+      - uses: actions/upload-artifact@v7
+        with: {name: release, path: dist}
+
+  update:
+    needs: release
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v7
+        with: {python-version: '3.13'}
+      - uses: actions/download-artifact@v8
+        with: {name: installer-6.0.0, path: old}
+      - uses: actions/download-artifact@v8
+        with: {name: release, path: release}
+      - shell: bash
+        run: python scripts/app_update/run.py old/*-setup.exe release report "$OLD" "$NEW"
+        env: {PYTHONUTF8: 1}
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: {name: report, path: report}
