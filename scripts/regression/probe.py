@@ -1,8 +1,11 @@
-"""Throwaway discovery on the installed app: window capture, date fields, tree after a query."""
+"""Throwaway discovery 2: ways to set a date, the footer row of the table, the calendar popup."""
 import json
 import pathlib
+import subprocess
 import sys
 import time
+
+from pywinauto import keyboard
 
 import app as driver
 
@@ -22,54 +25,112 @@ def section(name, fn):
 driver.install(pathlib.Path(sys.argv[1]))
 a = driver.App()
 section('launch', lambda: a.launch())
-section('screen', lambda: [driver.user32.GetSystemMetrics(0), driver.user32.GetSystemMetrics(1)])
-section('bounds', lambda: a.bounds())
-section('shot0', lambda: a.shot(OUT / 'shot0.png'))
+F = 'products.date_start.field'
 
 
-def field_props():
-    f = a.find('products.date_start.field')
-    w = f.wrapper_object()
-    out = {'text': w.window_text(), 'class': w.friendly_class_name(), 'rect': str(w.rectangle())}
-    for name, fn in (('get_value', lambda: w.get_value()), ('iface_value', lambda: w.iface_value.CurrentValue),
-                     ('legacy', lambda: w.legacy_properties()), ('iface_range', lambda: w.iface_range_value.CurrentValue),
-                     ('children', lambda: [(c.friendly_class_name(), c.window_text(), c.element_info.automation_id) for c in w.children()]),
-                     ('text_prop', lambda: w.element_info.rich_text), ('name', lambda: w.element_info.name)):
-        try:
-            out[name] = fn()
-        except Exception as error:
-            out[name] = f'ERR {error!r}'[:150]
-    return out
+def field():
+    return a.find(F).wrapper_object()
 
 
-section('field_props', field_props)
-section('read_start', lambda: a.read_date('products.date_start.field'))
-for strategy in ('select-all', 'home'):
-    def attempt(strategy=strategy):
-        from pywinauto import keyboard
-        a.find('products.date_start.field').click_input()
-        keyboard.send_keys('^a' if strategy == 'select-all' else '{HOME}')
-        keyboard.send_keys('07122026')
-        time.sleep(0.5)
-        return a.read_date('products.date_start.field')
-    section(f'type_{strategy}', attempt)
-section('set_dates', lambda: (a.set_date('products.date_start.field', '07/12/2026'), a.set_date('products.date_end.field', '13/12/2026'), a.read_date('products.date_start.field'), a.read_date('products.date_end.field')))
-section('shot_dates', lambda: a.shot(OUT / 'shot_dates.png'))
-section('click_query', lambda: a.find('products.query').click_input())
-time.sleep(6)
+def click():
+    a.find(F).click_input()
+    time.sleep(0.3)
+
+
+def strat_down():
+    click(); keyboard.send_keys('{DOWN}'); time.sleep(0.4); return a.read_date(F)
+
+
+def strat_typekeys():
+    click(); field().type_keys('^a07122026', set_foreground=False); time.sleep(0.4); return a.read_date(F)
+
+
+def strat_slashes():
+    click(); keyboard.send_keys('^a07/12/2026'); time.sleep(0.4); return a.read_date(F)
+
+
+def strat_setvalue():
+    field().iface_value.SetValue('08/12/2026'); time.sleep(0.4); return a.read_date(F)
+
+
+def strat_legacy():
+    field().iface_legacy_iaccessible.SetValue('09/12/2026'); time.sleep(0.4); return a.read_date(F)
+
+
+def strat_paste():
+    subprocess.run(['powershell', '-NoProfile', '-Command', "Set-Clipboard -Value '10/12/2026'"], check=True)
+    click(); keyboard.send_keys('^a^v'); time.sleep(0.4); return a.read_date(F)
+
+
+def strat_right():
+    click(); keyboard.send_keys('{HOME}11{RIGHT}12{RIGHT}2026'); time.sleep(0.4); return a.read_date(F)
+
+
+def strat_digits_slow():
+    click(); keyboard.send_keys('{HOME}'); 
+    for ch in '05122026':
+        keyboard.send_keys(ch); time.sleep(0.25)
+    return a.read_date(F)
+
+
+def strat_up_many():
+    click(); keyboard.send_keys('{HOME}'); keyboard.send_keys('{UP 5}'); time.sleep(0.4); return a.read_date(F)
+
+
+def strat_wheel():
+    from pywinauto import mouse
+    r = field().rectangle(); mouse.scroll(coords=(r.left + 15, (r.top + r.bottom) // 2), wheel_dist=3); time.sleep(0.4); return a.read_date(F)
+
+
+for name, fn in (('down', strat_down), ('typekeys', strat_typekeys), ('slashes', strat_slashes), ('setvalue', strat_setvalue),
+                 ('legacy', strat_legacy), ('paste', strat_paste), ('right', strat_right), ('digits_slow', strat_digits_slow),
+                 ('up_many', strat_up_many), ('wheel', strat_wheel)):
+    section('strategy_' + name, fn)
+    section('shot_' + name, lambda n=name: a.shot(OUT / f'shot_{n}.png'))
+
+
+def calendar():
+    r = field().rectangle()
+    from pywinauto import mouse
+    mouse.click(coords=(r.right - 10, (r.top + r.bottom) // 2))
+    time.sleep(1.5)
+    import ctypes
+    from PIL import ImageGrab
+    ImageGrab.grab().save(OUT / 'calendar_full.png')
+    wins = a.dialogs()
+    desktop_tops = [(w.element_info.class_name, w.window_text(), w.element_info.process_id) for w in driver.Desktop(backend='uia').windows()]
+    return {'dialogs': wins, 'tops': desktop_tops}
+
+
+section('calendar', calendar)
+keyboard.send_keys('{ESC}')
+a.find('products.query').click_input()
+time.sleep(5)
+
+
+def footer():
+    el = a.find('products.table.footer_row').wrapper_object()
+    from pywinauto.uia_defines import IUIA
+    walker = IUIA().raw_view_walker
+    out = []
+
+    def walk(e, depth):
+        child = walker.GetFirstChildElement(e)
+        while child:
+            out.append((depth, child.CurrentControlType, child.CurrentName, child.CurrentAutomationId, child.CurrentClassName))
+            walk(child, depth + 1)
+            child = walker.GetNextSiblingElement(child)
+
+    walk(el.element_info.element, 0)
+    leg = {}
+    try:
+        leg = el.legacy_properties()
+    except Exception as error:
+        leg = repr(error)
+    return {'raw': out, 'legacy': leg, 'texts': el.texts(), 'window_text': el.window_text()}
+
+
+section('footer', footer)
 section('shot_query', lambda: a.shot(OUT / 'shot_query.png'))
-
-
-def tree():
-    rows = []
-    for e in a.window.descendants():
-        i = e.element_info
-        r = e.rectangle()
-        rows.append({'type': i.control_type, 'name': i.name, 'id': i.automation_id, 'class': i.class_name, 'rect': [r.left, r.top, r.right, r.bottom]})
-    return rows
-
-
-section('tree', tree)
-section('dialogs', a.dialogs)
 (OUT / 'probe.json').write_text(json.dumps(log, ensure_ascii=False, indent=1, default=str), encoding='utf-8')
 a.kill()
