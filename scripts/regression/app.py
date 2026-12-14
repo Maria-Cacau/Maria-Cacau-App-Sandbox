@@ -12,7 +12,7 @@ from ctypes import wintypes
 
 import psutil
 from PIL import Image, ImageGrab
-from pywinauto import Desktop, keyboard
+from pywinauto import Desktop, keyboard, mouse
 
 user32 = ctypes.windll.user32
 user32.SetProcessDPIAware()
@@ -180,17 +180,22 @@ class App:
                 return match.group(0)
         raise RuntimeError(f'cannot read a date from {auto_id}: {candidates}')
 
+    def blur(self) -> None:
+        """Clicks an empty spot of the page so no field keeps focus (no blinking caret in the capture)."""
+        left, top, _, _ = self.bounds()
+        mouse.click(coords=(left + 1000, top + 100))
+        time.sleep(0.4)
+
     def set_date(self, auto_id: str, value: str) -> None:
-        """Types a dd/mm/yyyy date into a date field and verifies it by reading it back."""
-        digits = value.replace('/', '')
-        for attempt in ('select-all', 'home'):
-            self.find(auto_id).click_input()
-            keyboard.send_keys('^a' if attempt == 'select-all' else '{HOME}')
-            keyboard.send_keys(digits)
-            time.sleep(0.5)
-            if self.read_date(auto_id) == value:
-                return
-        raise RuntimeError(f'{auto_id} shows {self.read_date(auto_id)} after typing {value}')
+        """Pastes a dd/mm/yyyy date into a date field (typing only edits the clicked section) and reads it back."""
+        subprocess.run(['clip'], input=value.encode('ascii'), check=True)
+        self.find(auto_id).click_input()
+        keyboard.send_keys('^a^v')
+        time.sleep(0.5)
+        self.blur()
+        shown = self.read_date(auto_id)
+        if shown != value:
+            raise RuntimeError(f'{auto_id} shows {shown} after pasting {value}')
 
     def kill(self) -> None:
         kill_app()
