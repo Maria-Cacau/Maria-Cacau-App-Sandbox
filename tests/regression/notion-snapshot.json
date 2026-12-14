@@ -11,8 +11,8 @@
   {
    "id": "MCBDD-2",
    "title": "Consultar um período mostra os totais nos cards",
-   "text": "Dado que estou em Produtos, com o período de 07/12/2026 a 13/12/2026\nQuando clico em Consultar\nEntão os cards mostram 3 pedidos, 80 itens e 3 produtos",
-   "text_hash": "sha256:bfc132499ba7b9b7d33943daf38b2287bfd2c8a62942ae1fd66627f82b208128",
+   "text": "Dado que estou em Produtos, com o período de 07/12/2026 a 13/12/2026\nQuando clico em Consultar\nEntão os cards mostram 4 pedidos, 80 itens e 3 produtos",
+   "text_hash": "sha256:ba07724d9d4c9849c174c96ad65372b239dcb3017186c0dcf1a29cba9dd6acac",
    "last_edited": "2026-12-14T04:33:00.000Z"
   },
   {

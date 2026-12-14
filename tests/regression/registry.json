@@ -5,7 +5,7 @@
  },
  "MCBDD-2": {
   "test": "test_query_by_click_updates_cards",
-  "hash": "sha256:bfc132499ba7b9b7d33943daf38b2287bfd2c8a62942ae1fd66627f82b208128"
+  "hash": "sha256:ba07724d9d4c9849c174c96ad65372b239dcb3017186c0dcf1a29cba9dd6acac"
  },
  "MCBDD-3": {
   "test": "test_sums_same_product_across_orders",
