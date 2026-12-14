@@ -1,0 +1,198 @@
+name: regression-fast
+
+# Sandbox only: the same jobs as the reusable regression, but the installer comes from an earlier run instead of a
+# new build, so the fast jobs can be iterated on. Started by hand.
+
+on:
+  workflow_dispatch:
+    inputs:
+      installer-run:
+        description: Run id whose `installer` artifact is installed
+        required: true
+        type: string
+      code-ref:
+        description: Branch whose scenario tests and references are used
+        required: false
+        type: string
+        default: release/6.0.0-test-regression
+      head-sha:
+        description: Head commit of the pull request (the one with the pre-merge check)
+        required: true
+        type: string
+      allow-missing:
+        required: false
+        type: boolean
+        default: true
+
+permissions: {}
+
+env:
+  HEAD_REF: release/6.0.0-test-regression
+  TESTS_DIR: tests/regression
+
+jobs:
+  scenarios:
+    name: Scenarios
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: read
+    outputs:
+      release: ${{ steps.scenarios.outputs.release }}
+      version: ${{ steps.scenarios.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.code-ref }}
+          persist-credentials: false
+      - id: scenarios
+        uses: Maria-Cacau/Maria-Cacau-Actions/actions/app-regression@feat/app-regression
+        with:
+          command: scenarios
+          tests-dir: tests/regression
+          head-ref: ${{ env.HEAD_REF }}
+          head-sha: ${{ inputs.head-sha }}
+          allow-missing: ${{ inputs.allow-missing }}
+          notion-token: ${{ secrets.NOTION_EVIDENCE_TOKEN }}
+          notion-data-source: 4358775d-8565-81bc-ab48-000bfdd5ae90
+          github-token: ${{ github.token }}
+      - if: ${{ always() && steps.scenarios.outputs.release == 'true' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: scenarios
+          path: scenarios
+          if-no-files-found: ignore
+
+  build:
+    name: Build + Installer
+    needs: scenarios
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      installer-sha256: ${{ steps.sha.outputs.sha256 }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: installer
+          path: installer
+          run-id: ${{ inputs.installer-run }}
+          github-token: ${{ github.token }}
+      - id: sha
+        run: echo "sha256=$(sha256sum installer/*.exe | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+  regression:
+    name: Regression
+    needs: [scenarios, build]
+    runs-on: windows-2025
+    timeout-minutes: 45
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.code-ref }}
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: installer
+          path: installer
+          run-id: ${{ inputs.installer-run }}
+          github-token: ${{ github.token }}
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: scenarios
+          path: scenarios
+
+      - uses: Maria-Cacau/Maria-Cacau-Actions/actions/app-regression@feat/app-regression
+        with:
+          command: resolution
+          requirements: windows
+
+      - uses: Maria-Cacau/Maria-Cacau-Actions/actions/app-regression@feat/app-regression
+        with:
+          command: run
+          tests-dir: tests/regression
+          head-sha: ${{ inputs.head-sha }}
+          version: ${{ needs.scenarios.outputs.version }}
+          app-name: MC Consultas
+          installer-artifact: installer
+          installer-sha256: ${{ needs.build.outputs.installer-sha256 }}
+
+      - if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: regression
+          path: regression
+          if-no-files-found: ignore
+
+  validate:
+    name: Validate
+    needs: [scenarios, regression]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.code-ref }}
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: scenarios
+          path: scenarios
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: regression
+          path: regression
+
+      - uses: Maria-Cacau/Maria-Cacau-Actions/actions/app-regression@feat/app-regression
+        with:
+          command: validate
+          requirements: linux
+          tests-dir: tests/regression
+          head-sha: ${{ inputs.head-sha }}
+          version: ${{ needs.scenarios.outputs.version }}
+
+      # Uploaded before the verdict so a red run still leaves its evidence to read.
+      - if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: evidencias-${{ needs.scenarios.outputs.version }}
+          path: evidence
+          if-no-files-found: ignore
+
+      - uses: Maria-Cacau/Maria-Cacau-Actions/actions/app-regression@feat/app-regression
+        with:
+          command: verdict
+
+  # Reached only when Validate passed. The people the environment of the calling repository lists approve it
+  # after reading the evidence; nothing in this repository approves it.
+  approval:
+    name: Approval
+    needs: validate
+    runs-on: ubuntu-latest
+    environment: release-evidence-test
+    permissions: {}
+    steps:
+      - name: Evidence approved
+        run: echo "A person read evidencias-<version> and approved this job."
+
+  result:
+    name: Result
+    needs: [scenarios, build, regression, validate, approval]
+    # always(): a failed, cancelled or skipped job upstream must still produce this check.
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - uses: Maria-Cacau/Maria-Cacau-Actions/actions/app-regression@feat/app-regression
+        with:
+          command: result
+          needs: ${{ toJSON(needs) }}
