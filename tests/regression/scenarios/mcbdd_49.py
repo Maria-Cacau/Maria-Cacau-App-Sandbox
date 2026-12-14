@@ -2,7 +2,7 @@ import netmock
 import reading
 from netmock import OTHER_ID, OTHER_NAME, SHEET_ID, SHEET_NAME, SIMULATION
 from regression_api import scenario
-from screens_settings import SETTINGS_MASK, account_file, close_the_window, connect, select_certificate, settings_state, use
+from screens_settings import SETTINGS_MASK, account_file, close_the_window, connect, open_settings, select_certificate, settings_state, use
 
 SHEETS = [(SHEET_NAME, SHEET_ID, True), (OTHER_NAME, OTHER_ID, False)]
 
@@ -12,7 +12,7 @@ def test_closing_and_opening_the_app_keeps_everything(ctx):
     before = {}
 
     def configured_through_the_screen(app):
-        settings_state(app)
+        open_settings(app)
         select_certificate(app, account_file('valid.json'))
         connect(app, SHEET_ID, SHEET_NAME)
         connect(app, OTHER_ID, OTHER_NAME)
