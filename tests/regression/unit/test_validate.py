@@ -45,12 +45,12 @@ class ValidateTests(unittest.TestCase):
     def test_wrong_read_value_fails(self):
         result = self.check(reads_then={'orders': 4, 'items': 80})
         self.assertFalse(result['ok'])
-        self.assertIn('read value differs', str(result['problems']))
+        self.assertIn('valor lido diferente', str(result['problems']))
 
     def test_expected_value_no_check_covers_fails(self):
         result = self.check(reads_then={'orders': 3})
         self.assertFalse(result['ok'])
-        self.assertIn('no check covers', str(result['problems']))
+        self.assertIn('nenhuma verificação cobre', str(result['problems']))
 
     def test_altered_image_fails_and_leaves_reference_and_diff(self):
         with tempfile.TemporaryDirectory() as tmp:

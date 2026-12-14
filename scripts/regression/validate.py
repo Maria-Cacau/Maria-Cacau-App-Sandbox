@@ -19,20 +19,20 @@ def check_expectations(scenario: dict, run: dict) -> tuple[list[dict], list[str]
     rows, problems = [], []
     steps = run['steps']
     if len(steps) != len(parsed['lines']):
-        problems.append(f'the scenario has {len(parsed["lines"])} lines but the run recorded {len(steps)} steps')
+        problems.append(f'o cenário tem {len(parsed["lines"])} linhas mas a execução registrou {len(steps)} passos')
     for item in parsed['expectations']:
         reads = steps[item['line']].get('reads', {}) if item['line'] < len(steps) else {}
         if item['key'] not in reads:
-            row = {**item, 'read': None, 'status': 'no check covers this value'}
+            row = {**item, 'read': None, 'status': 'nenhuma verificação cobre este valor'}
         elif reads[item['key']] == item['value']:
             row = {**item, 'read': reads[item['key']], 'status': 'ok'}
         else:
-            row = {**item, 'read': reads[item['key']], 'status': 'read value differs'}
+            row = {**item, 'read': reads[item['key']], 'status': 'valor lido diferente do esperado'}
         rows.append(row)
         if row['status'] != 'ok':
-            problems.append(f'expected {item["key"]} = {item["value"]!r}: {row["status"]} (read {row["read"]!r})')
+            problems.append(f'esperado {item["key"]} = {item["value"]!r}: {row["status"]} (lido {row["read"]!r})')
     for index in parsed['unparsed']:
-        problems.append(f'line {index + 1} ({parsed["lines"][index]["text"]!r}) promises something but no expected value was recognized in it')
+        problems.append(f'a linha {index + 1} ({parsed["lines"][index]["text"]!r}) promete algo, mas nenhum valor esperado foi reconhecido nela')
     return rows, problems
 
 
@@ -46,11 +46,11 @@ def check_steps(scenario_id: str, run: dict, references: pathlib.Path, folder: p
             shutil.copy(reference, folder / f'ref-{step["shot"]}')
         problems = []
         if not step['ok']:
-            problems.append(f'step failed while running: {step.get("error", "")}')
+            problems.append(f'o passo falhou durante a execução: {step.get("error", "")}')
         if not result['ok']:
-            problems.append(f'image: {result["why"]}')
+            problems.append(f'imagem: {result["why"]}')
         if step.get('dialogs'):
-            problems.append(f'unexpected dialog: {step["dialogs"]}')
+            problems.append(f'diálogo inesperado: {step["dialogs"]}')
         rows.append({'n': step['n'], 'keyword': step['keyword'], 'text': step['text'], 'shot': step['shot'], 'reads': step.get('reads', {}),
                      'image': result, 'dialogs': step.get('dialogs', []), 'ok': not problems, 'problems': problems,
                      'seconds': step.get('seconds', 0)})
@@ -61,7 +61,7 @@ def validate_scenario(entry: dict, scenario: dict, regression: pathlib.Path, ref
     result = {'id': entry['id'], 'title': scenario['title'], 'test': entry['test'], 'ok': False, 'problems': [], 'expectations': [], 'steps': []}
     source = regression / entry['id']
     if not (source / 'scenario.json').is_file():
-        result['problems'].append('the Regression job produced no evidence for this scenario')
+        result['problems'].append('o job Regression não gerou evidência para este cenário')
         return result
     folder = evidence / entry['id']
     shutil.copytree(source, folder, dirs_exist_ok=True)
@@ -69,11 +69,11 @@ def validate_scenario(entry: dict, scenario: dict, regression: pathlib.Path, ref
     result['seconds'] = run.get('seconds', 0)
     result['has_gif'] = (folder / 'run.gif').is_file()
     if run.get('text_hash') != scenario['text_hash']:
-        result['problems'].append('the run used a different scenario text than the one validated')
+        result['problems'].append('a execução usou um texto de cenário diferente do validado')
     result['expectations'], expectation_problems = check_expectations(scenario, run)
     result['problems'] += expectation_problems
     result['steps'] = check_steps(entry['id'], run, references, folder)
-    result['problems'] += [f'step {s["n"]}: {p}' for s in result['steps'] for p in s['problems']]
+    result['problems'] += [f'passo {s["n"]}: {p}' for s in result['steps'] for p in s['problems']]
     result['ok'] = not result['problems']
     return result
 

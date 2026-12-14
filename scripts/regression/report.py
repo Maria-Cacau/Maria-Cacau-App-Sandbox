@@ -91,7 +91,7 @@ def index_page(summary: dict, version: str) -> str:
         warning = '<p class="bad"><b>Atenção:</b> os cenários vieram do snapshot versionado, não do Notion ao vivo.</p>'
     allow = 'permitido por allow-missing' if summary['allow_missing'] else 'reprova (allow-missing = false)'
     body = (f'<h1>Evidências de regressão — app v{html.escape(version)}</h1>'
-            f'<p>Commit {html.escape(os.environ.get("GITHUB_SHA", "?")[:10])} · run {html.escape(os.environ.get("GITHUB_RUN_ID", "local"))} · gerado em {html.escape(summary["generated"])} · cenários lidos de: {html.escape(summary["source"])}</p>{warning}'
+            f'<p>Commit {html.escape(os.environ.get("HEAD_SHA", "?")[:10])} · run {html.escape(os.environ.get("GITHUB_RUN_ID", "local"))} · gerado em {html.escape(summary["generated"])} · cenários lidos de: {html.escape(summary["source"])}</p>{warning}'
             f'<h2>Totais</h2><p>{len(results)} cenários validados · <b class="ok">{passed} aprovados</b> · <b class="bad">{len(results) - passed} reprovados</b> · '
             f'{len(summary["missing"])} essenciais sem teste ({allow})</p>'
             f'<table><tr><th>ID</th><th>Cenário</th><th>Resultado</th><th>Passos</th><th>Problemas</th></tr>{rows}</table>'

@@ -18,7 +18,7 @@ def mask_array(shape: tuple, masks: list[list[int]]) -> np.ndarray:
 def metrics(reference: np.ndarray, current: np.ndarray, masks: list[list[int]], tolerance: dict = TOLERANCE) -> dict:
     """Both arrays are uint8 HxWx3. Counts changed pixels outside the masks."""
     if reference.shape != current.shape:
-        return {'ok': False, 'why': f'size differs: reference {reference.shape[1]}x{reference.shape[0]}, current {current.shape[1]}x{current.shape[0]}',
+        return {'ok': False, 'why': f'tamanho diferente (size differs): referência {reference.shape[1]}x{reference.shape[0]}, atual {current.shape[1]}x{current.shape[0]}',
                 'changed': -1, 'tile': -1, 'maxdelta': -1}
     covered = mask_array(reference.shape, masks)
     delta = np.abs(reference.astype(int) - current.astype(int)).max(axis=2)
@@ -29,7 +29,7 @@ def metrics(reference: np.ndarray, current: np.ndarray, masks: list[list[int]], 
     count, worst = int(changed.sum()), int(tiles.max())
     ok = count <= tolerance['pixels'] and worst <= tolerance['tile']
     visible = delta[~covered]
-    return {'ok': ok, 'why': '' if ok else f'{count} changed px (limit {tolerance["pixels"]}), worst tile {worst} (limit {tolerance["tile"]})',
+    return {'ok': ok, 'why': '' if ok else f'{count} px diferentes (limite {tolerance["pixels"]}), pior bloco {worst} (limite {tolerance["tile"]})',
             'changed': count, 'tile': worst, 'maxdelta': int(visible.max()) if visible.size else 0, '_changed': changed}
 
 
@@ -45,7 +45,7 @@ def diff_image(current: np.ndarray, changed: np.ndarray, masks: list[list[int]])
 def compare_files(reference_path, current_path, masks: list[list[int]], diff_path=None, tolerance: dict = TOLERANCE) -> dict:
     """Result dict (no arrays). `identical` is true on equal bytes; the diff image is written only when pixels differ."""
     if not reference_path.is_file():
-        return {'ok': False, 'why': 'no reference image: accept one with scripts/regression/accept.py and review it in the PR', 'identical': False,
+        return {'ok': False, 'why': 'sem imagem de referência: aceite uma com scripts/regression/accept.py e revise no PR', 'identical': False,
                 'changed': -1, 'tile': -1, 'maxdelta': -1}
     if reference_path.read_bytes() == current_path.read_bytes():
         return {'ok': True, 'why': '', 'identical': True, 'changed': 0, 'tile': 0, 'maxdelta': 0}

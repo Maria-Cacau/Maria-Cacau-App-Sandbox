@@ -118,6 +118,8 @@ jobs:
       - run: python -m unittest discover -s tests/regression/unit
       - run: python scripts/regression/validate.py scenarios/scenarios.json scenarios/coverage.json regression tests/regression/references evidence
       - run: python scripts/regression/report.py evidence "${{ needs.installer.outputs.version }}" scenarios/scenarios.json
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       - run: python scripts/regression/sums.py evidence
       - run: python scripts/regression/summary.py evidence >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
