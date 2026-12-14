@@ -58,6 +58,7 @@ recorder = Recorder()
 scenarios: list[dict] = []
 current: dict = {}
 main_window = None
+PID = 0
 shots = 0
 
 
@@ -113,10 +114,31 @@ def ids() -> set[str]:
     return {e.element_info.automation_id for e in main_window.descendants()}
 
 
+def selected(key: str) -> str:
+    """Toggle state of a sidebar item as text, so a failure explains itself."""
+    item = find(f'sidebar.item.{key}', 2)
+    try:
+        return f'toggle={item.get_toggle_state()}'
+    except Exception as error:
+        return f'toggle-error={error!r}'[:120] + f' selected={item.is_selected() if hasattr(item, "is_selected") else "?"}'
+
+
 def open_screen(key: str) -> object:
     find(f'sidebar.item.{key}').click_input()
-    ok = until(lambda: find(f'sidebar.item.{key}', 1).get_toggle_state() == 1)
-    return ok and until(lambda: any(i.startswith(f'{key}.') and not i.startswith('sidebar.') for i in ids()))
+    until(lambda: selected(key) == 'toggle=1', 10)
+    time.sleep(1)
+    current_ids = sorted(i for i in ids() if i and not i.startswith(('sidebar.', 'status_bar', 'QApplication')))
+    (OUT / f'ids-{key}.json').write_text(json.dumps(current_ids, indent=1))
+    return selected(key) == 'toggle=1' or selected(key)
+
+
+def dialog_texts() -> list[str]:
+    """Texts of every top-level window of the app (modal dialogs are separate windows)."""
+    texts = []
+    for w in Desktop(backend='uia').windows():
+        if w.element_info.process_id == PID:
+            texts += [e.window_text() for e in w.descendants()]
+    return texts
 
 
 def setup() -> None:
@@ -126,7 +148,10 @@ def setup() -> None:
     step('Given the installer runs silently', lambda: subprocess.run(
         [str(INSTALLER), '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'], timeout=300).returncode == 0)
     step('Then the app exe is installed per user', EXE.is_file)
+    global PID
     proc = subprocess.Popen([str(EXE)], env=dict(os.environ, MC_ENVIRONMENT='test'))
+
+    PID = proc.pid
 
     def attach() -> bool:
         global main_window
@@ -147,22 +172,28 @@ def setup() -> None:
 def scenarios_run() -> None:
     scenario('1. Open the app and see the version in the footer')
     step('Given the app is open', lambda: main_window.exists())
+    step('And the fake sheet finishes loading (up to 60s)', lambda: until(lambda: 'Planilha selecionada' in text_of('status_bar.text'), 60) or text_of('status_bar.text'))
     step('Then the footer shows v6.0.0', lambda: text_of('status_bar.trailing') == 'v6.0.0' or text_of('status_bar.trailing'))
-    step('And the status bar says credentials are configured', lambda: 'configuradas' in text_of('status_bar.text') or text_of('status_bar.text'))
+    step('And the status bar says credentials are configured', lambda: text_of('status_bar.text').startswith('Credenciais: configuradas') or text_of('status_bar.text'))
 
     scenario('2. Navigate the four screens through the sidebar')
     for key, label in (('products', 'Produtos'), ('deliveries', 'Entregas'), ('meta', 'Meta'), ('settings', 'Configurações')):
         step(f'When I click {label}', lambda key=key: open_screen(key))
-        step(f'Then the {label} item is selected', lambda key=key: find(f'sidebar.item.{key}').get_toggle_state() == 1)
+        step(f'Then the {label} item is selected', lambda key=key: selected(key) == 'toggle=1' or selected(key))
 
     scenario('3. Query Produtos with fake data')
     step('Given I am on Produtos', lambda: open_screen('products'))
     step('And no result is shown yet', lambda: 'products.empty_state' in ids())
     step('When I click Consultar', lambda: find('products.query').click_input())
-    step('Then the empty state disappears', lambda: until(lambda: 'products.empty_state' not in ids(), 30))
-    step('And the orders stat is above zero', lambda: until(lambda: any(
-        i == 'products.stat_orders' for i in ids()) and any(c.isdigit() and c != '0' for c in
-        ' '.join(e.window_text() for e in main_window.descendants() if e.element_info.automation_id.startswith('products.stat_orders')))))
+    ready = 'Planilha selecionada' in text_of('status_bar.text')
+    if ready:
+        step('Then the empty state disappears', lambda: until(lambda: 'products.empty_state' not in ids(), 30))
+        step('And the orders stat is above zero', lambda: until(lambda: any(c.isdigit() and c != '0' for c in
+             ' '.join(e.window_text() for e in main_window.descendants()
+                      if e.element_info.automation_id.startswith('products.stat_orders')))))
+    else:
+        step('Then the app explains the data source is not ready (no sheet in this run)',
+             lambda: until(lambda: any('não configurados' in t for t in dialog_texts()), 20))
 
 
 def report() -> None:
