@@ -54,12 +54,33 @@ def scenario_text(blocks: list[dict], who: str = '') -> str:
     return normalize('\n'.join(lines))
 
 
-def scenario_from_page(page: dict, blocks: list[dict]) -> dict:
+def screen_reader(call):
+    """The title of the page in the scenario's Feature relation: the app screen it belongs to. It only groups the report, so
+    a page the integration cannot read gives '' instead of failing the run."""
+    titles: dict[str, str] = {}
+
+    def read(page: dict) -> str:
+        relation = page['properties'].get('Feature', {}).get('relation') or []
+        if not relation:
+            return ''
+        feature = relation[0]['id']
+        if feature not in titles:
+            try:
+                props = call('GET', f'/v1/pages/{feature}', None)['properties']
+                titles[feature] = next((plain(p['title']) for p in props.values() if p['type'] == 'title'), '')
+            except NotionError as error:
+                print(f'::warning::the report will not group by screen: {error}')
+                titles[feature] = ''
+        return titles[feature]
+    return read
+
+
+def scenario_from_page(page: dict, blocks: list[dict], screen: str = '') -> dict:
     props = page['properties']
     unique = props['ID']['unique_id']
     scenario_id = f'{unique["prefix"]}-{unique["number"]}'
     text = scenario_text(blocks, f'{scenario_id} {plain(props["Cenário"]["title"])!r}')
-    return {'id': scenario_id, 'title': plain(props['Cenário']['title']),
+    return {'id': scenario_id, 'title': plain(props['Cenário']['title']), 'screen': screen, 'url': page.get('url', ''),
             'text': text, 'text_hash': text_hash(text), 'last_edited': page['last_edited_time']}
 
 
@@ -77,7 +98,7 @@ def read_all(call, data_source: str) -> list[dict]:
         if not answer.get('has_more'):
             break
         cursor = answer['next_cursor']
-    scenarios = []
+    scenarios, screen = [], screen_reader(call)
     for page in pages:
         blocks, cursor = [], None
         while True:
@@ -87,7 +108,7 @@ def read_all(call, data_source: str) -> list[dict]:
             if not answer.get('has_more'):
                 break
             cursor = answer['next_cursor']
-        scenarios.append(scenario_from_page(page, blocks))
+        scenarios.append(scenario_from_page(page, blocks, screen(page)))
     return sorted(scenarios, key=order_key)
 
 

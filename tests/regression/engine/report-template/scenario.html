@@ -2,19 +2,12 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Evidência do cenário</title>
-<style>
-body{font:15px/1.45 system-ui,sans-serif;max-width:1280px;margin:auto;padding:16px;color:#222}
-h1{margin-bottom:4px}.ok{color:#1a7f37}.bad{color:#c00}
-.badge{font-weight:700;padding:2px 10px;border-radius:12px;color:#fff}.badge.ok{background:#1a7f37;color:#fff}.badge.bad{background:#c00;color:#fff}
-img{max-width:100%;border:1px solid #bbb}.row{display:flex;gap:10px}figure{margin:0;flex:1}figcaption{font-size:13px;color:#555}
-section{border-left:6px solid #1a7f37;padding-left:10px;margin:18px 0}section.fail{border-color:#c00}
-table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:4px 8px;text-align:left}small{color:#555}
-.gherkin p{margin:2px 0}.kw{font-weight:700;color:#06c}code{word-break:break-all}
-</style>
+<style>__STYLE__</style>
 </head>
 <body>
-<div id="app"></div>
+<main class="pagina cenario" id="app"></main>
 <script id="results" type="application/json">__RESULTS__</script>
 <script id="assets" type="application/json">__ASSETS__</script>
 <script>
@@ -22,38 +15,81 @@ const data = JSON.parse(document.getElementById('results').textContent);
 const assets = JSON.parse(document.getElementById('assets').textContent);
 const r = data.results[0];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const badge = ok => `<span class="badge ${ok ? 'ok' : 'bad'}">${ok ? 'APROVADO' : 'REPROVADO'}</span>`;
+const capital = s => s.charAt(0).toUpperCase() + s.slice(1);
+const badge = ok => `<span class="res ${ok ? 'ok' : 'nok'}">${ok ? 'Aprovado' : 'Reprovado'}</span>`;
 const seconds = s => (s ?? 0).toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ' s';
-const show = v => v === true ? 'Sim' : v === false ? 'Não' : v === null || v === undefined ? '—' : esc(v);
-const picture = (file, name) => assets[file] ? `<figure><img src="${assets[file]}" alt="${esc(name)}"><figcaption>${esc(name)}</figcaption></figure>` : '';
+const plain = v => v === true ? 'Sim' : v === false ? 'Não' : v === null || v === undefined ? '—'
+  : Array.isArray(v) ? v.map(plain).join(v.some(x => typeof x === 'object') ? '; ' : ', ')
+  : typeof v === 'object' ? Object.entries(v).map(([key, x]) => `${key}: ${plain(x)}`).join(', ') : String(v);
+const unpacked = v => {
+  if (typeof v !== 'string' || !/^[[{]/.test(v)) return v;
+  try { return JSON.parse(v); } catch { return v; }
+};
+const show = v => esc(plain(unpacked(v)));
+// A long text does not fit a column: it gets the whole width of the table, under its label.
+const long = v => { const text = plain(unpacked(v)); return text.length > 40 || /\S{16}|\n/.test(text); };
+// The page shows the embedded image; the link opens the file of the evidence folder in full size.
+const picture = (file, alt) => `<a href="${esc(r.id)}/${esc(file)}" target="_blank"><img src="${assets[file]}" alt="${esc(alt)}"></a>`;
+const figure = (file, name, note = '') => assets[file] ? `<figure>${name ? `<figcaption>${name}${note ? ` <span>${note}</span>` : ''}</figcaption>` : ''}${picture(file, name || 'Tela do app no passo')}</figure>` : '';
+
+const STATUS = {'ok': 'Confere', 'valor lido diferente do esperado': 'Diferente'};
+const valueRow = e => {
+  const result = `<td><span class="res ${e.status === 'ok' ? 'ok' : 'nok'}">${STATUS[e.status] ?? 'Não verificado'}</span></td>`;
+  if (!long(e.value) && !long(e.read)) return `<tr><td>${esc(e.label)}</td><td>${show(e.value)}</td><td>${show(e.read)}</td>${result}</tr>`;
+  const texts = e.status === 'ok' ? `<details><summary>Ver o texto</summary><p class="texto">${show(e.read)}</p></details>`
+    : `<p><b>Esperado</b></p><p class="texto">${show(e.value)}</p><p><b>Lido</b></p><p class="texto">${show(e.read)}</p>`;
+  return `<tr><td colspan="3">${esc(e.label)}${texts}</td>${result}</tr>`;
+};
+const valuesTable = rows => rows.length ? `<table class="valores"><thead><tr><th>Valor</th><th>Esperado</th><th>Lido</th><th>Resultado</th></tr></thead><tbody>
+  ${rows.map(valueRow).join('')}
+  </tbody></table>` : '';
+
+function imageDetail(image) {
+  if (image.identical || (image.ok && !image.changed)) return image.identical ? 'Imagem idêntica à esperada' : 'Imagem igual à esperada, fora as áreas mascaradas';
+  if (image.ok) return `Imagem igual à esperada, dentro da tolerância (${image.changed} px)`;
+  return image.changed >= 0 ? 'Imagem diferente da esperada' : 'Imagem sem comparação';
+}
 
 function stepHtml(step) {
-  const image = step.image;
-  const figures = [picture(step.shot, 'Imagem atual')];
-  if (!image.identical && image.changed !== -1) {
-    figures.push(picture('ref-' + step.shot, 'Referência'), picture('diff-' + step.shot, 'Diferença (vermelho = mudou, azul = mascarado)'));
-  }
-  const reads = step.reads.map(x => `${esc(x.label)} = ${show(x.value)}`).join(', ') || 'nada lido neste passo';
-  const detail = image.identical ? 'idêntica à referência' : image.changed >= 0 ? `${image.changed} px diferentes, pior bloco ${image.tile}` : 'sem referência';
-  const problems = step.problems.map(p => `<li class="bad">${esc(p)}</li>`).join('');
-  return `<section class="${step.ok ? '' : 'fail'}"><h3>Passo ${step.n}: ${esc(step.keyword)} ${esc(step.text)} ${badge(step.ok)}</h3>
-    <p><small>Lido pela UI Automation: ${reads}<br>Imagem: ${detail} · ${seconds(step.seconds)}</small></p><ul>${problems}</ul><div class="row">${figures.join('')}</div></section>`;
+  const values = r.expectations.filter(e => e.line === step.n - 1);
+  const ok = step.ok && values.every(e => e.status === 'ok');
+  const others = step.reads.filter(x => !values.some(e => e.label === x.label));
+  const reads = others.length || values.length ? '' : 'Nada lido neste passo<br>';
+  const extra = others.length ? `<details class="suave"><summary>Outros dados lidos</summary>${others.map(x => `<p>${esc(x.label)}: ${show(x.value)}</p>`).join('')}</details>` : '';
+  const photos = step.photos ?? [];
+  const images = [...photos, step];
+  const differs = x => !x.image.ok && assets['ref-' + x.shot];
+  const moment = x => x !== step ? 'Durante o passo' : photos.length ? 'No fim do passo' : '';
+  const broken = images.some(differs);
+  const pictures = broken
+    ? images.map(x => `<div class="tres">${differs(x)
+      ? figure('ref-' + x.shot, 'Esperada', moment(x).toLowerCase()) + figure(x.shot, 'Atual') + figure('diff-' + x.shot, 'Diferença', '(vermelho: mudou, azul: mascarado)')
+      : figure(x.shot, 'Atual', moment(x).toLowerCase())}</div>`).join('')
+    : `<div class="imagem">${images.map(x => figure(x.shot, moment(x))).join('')}</div>`;
+  return `<section class="passo${broken ? ' falhou' : ''}" id="passo-${step.n}"><div class="dados">${badge(ok)}
+    <h3>${step.n}. ${esc(step.keyword)} ${esc(step.text)}</h3><p class="suave">${reads}${imageDetail(step.image)} · ${seconds(step.seconds)}</p>
+    ${step.problems.map(p => `<p class="motivo">${esc(capital(p))}</p>`).join('')}${extra}</div>${valuesTable(values)}${pictures}</section>`;
 }
 
 const gherkin = (r.text || '').split('\n').map(line => {
   const [word, ...rest] = line.split(' ');
-  return `<p><span class="kw">${esc(word)}</span> ${esc(rest.join(' '))}</p>`;
+  return `<li><span class="kw">${esc(word)}</span> ${esc(rest.join(' '))}</li>`;
 }).join('');
-const expectations = r.expectations.map(e => `<tr><td>${esc(e.label)}</td><td>${show(e.value)}</td><td>${show(e.read)}</td>
-  <td class="${e.status === 'ok' ? 'ok' : 'bad'}">${e.status === 'ok' ? 'confere' : esc(e.status)}</td></tr>`).join('');
-const problems = r.problems.map(p => `<li class="bad">${esc(p)}</li>`).join('');
-const gif = assets['run.gif'] ? `<img src="${assets['run.gif']}" alt="Gravação da janela do app">` : '<p class="bad">Sem GIF.</p>';
-document.title = `${r.id} — ${r.title}`;
-document.getElementById('app').innerHTML = `<p><a href="index.html">← índice</a></p><h1>${esc(r.id)} — ${esc(r.title)}</h1>
-  <p>${badge(r.ok)} · app v${esc(data.version)} · ${seconds(r.seconds)} · ${esc(r.session || '')}</p>${gif}
-  <h2>Cenário</h2><div class="gherkin">${gherkin}</div>
-  <h2>Valores esperados × lidos</h2><table><tr><th>valor</th><th>esperado</th><th>lido</th><th>resultado</th></tr>${expectations}</table>
-  ${problems ? `<h2>Problemas</h2><ul>${problems}</ul>` : ''}<h2>Passos</h2>${r.steps.map(stepHtml).join('')}`;
+const problems = r.problems.map(p => {
+  const step = /^passo (\d+):/.exec(p);
+  return `<p class="motivo">${esc(capital(p))}${step ? ` <a href="#passo-${step[1]}">Ver o passo ${step[1]}</a>` : ''}</p>`;
+}).join('');
+const neighbour = (id, name, none) => id ? `<a href="${esc(id)}.html">${name}: ${esc(id)}</a>` : `<span class="vazio">${none}</span>`;
+
+document.title = `${r.id}: ${r.title}`;
+document.getElementById('app').innerHTML = `<nav class="nav" aria-label="Cenários"><a href="index.html">Voltar à lista</a>
+  ${neighbour(data.previous, 'Anterior', 'Primeiro cenário')}${neighbour(data.next, 'Próximo', 'Último cenário')}</nav>
+  <h1>${esc(r.title)}</h1><p class="resumo">${badge(r.ok)} ${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener" title="Abrir o cenário no Notion">${esc(r.id)}</a>` : `<span>${esc(r.id)}</span>`}${r.screen ? ` <span>${esc(r.screen)}</span>` : ''} <span>${seconds(r.seconds)}</span></p>
+  <div class="topo"><div class="gif">${assets['run.gif'] ? picture('run.gif', `Gravação do app no cenário ${r.id}`) : '<p class="motivo">Sem gravação deste cenário.</p>'}</div>
+  <div><h2>Cenário</h2><ol class="gherkin">${gherkin}</ol>${problems}</div></div>
+  ${r.steps.length ? `<h2>Passos</h2>${r.steps.map(stepHtml).join('')}` : ''}
+  <p class="suave">App ${esc(data.version)} · ${seconds(r.seconds)}${r.session ? ` · ${esc(r.session)}` : ''}</p>`;
+if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
 </script>
 </body>
 </html>

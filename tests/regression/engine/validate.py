@@ -79,7 +79,7 @@ def check_steps(scenario_id: str, run: dict, references: pathlib.Path, folder: p
 
 
 def validate_scenario(scenario: dict, regression: pathlib.Path, references: pathlib.Path, evidence: pathlib.Path) -> dict:
-    result = {'id': scenario['id'], 'title': scenario['title'], 'text': scenario['text'], 'ok': False, 'problems': [], 'expectations': [], 'steps': []}
+    result = {'id': scenario['id'], 'title': scenario['title'], 'screen': scenario.get('screen', ''), 'url': scenario.get('url', ''), 'text': scenario['text'], 'ok': False, 'problems': [], 'expectations': [], 'steps': []}
     source = regression / scenario['id']
     if not (source / 'scenario.json').is_file():
         result['problems'].append('o job Regression não gerou evidência para este cenário')
@@ -111,9 +111,10 @@ def validate_all(scenarios: dict, coverage: dict, regression: pathlib.Path, test
     if phrases.is_file():
         shutil.copy(phrases, evidence / 'phrases.md')
     results = [validate_scenario(by_id[entry['id']], regression, layout.references(tests, env), evidence) for entry in coverage['covered']]
+    missing = [{**m, 'screen': by_id.get(m['id'], {}).get('screen', '')} for m in coverage['missing']]
     summary = {'version': version, 'commit': env.get('HEAD_SHA', ''), 'run_id': env.get('GITHUB_RUN_ID', ''),
                'source': scenarios['source'], 'generated': scenarios.get('generated', ''), 'installer': installer,
-               'results': results, 'missing': coverage['missing'], 'problems': coverage['problems'], 'unused_references': coverage.get('unused_references', []),
+               'results': results, 'missing': missing, 'problems': coverage['problems'], 'unused_references': coverage.get('unused_references', []),
                'allowed_missing': coverage['allowed_missing'], 'ok': all(r['ok'] for r in results) and bool(results) and installer is not None}
     (evidence / 'results.json').write_text(json.dumps(summary, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     for r in results:

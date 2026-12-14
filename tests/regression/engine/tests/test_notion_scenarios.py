@@ -48,6 +48,36 @@ class ParsingTests(unittest.TestCase):
 
         self.assertEqual([s['id'] for s in notion.read_all(call, 'ds')], ['T-1', 'T-2'])
 
+    def test_the_scenario_keeps_the_address_of_its_page(self):
+        self.assertEqual(notion.scenario_from_page({**page(1), 'url': 'https://notion.test/1'}, [])['url'], 'https://notion.test/1')
+
+    def screens(self, features, answer):
+        """The screens read_all gives to one page per item of `features` (a feature id or None), and the feature pages it asked for."""
+        asked = []
+
+        def call(method, path, body):
+            if method == 'POST':
+                pages = [page(n) for n in range(1, len(features) + 1)]
+                for item, feature in zip(pages, features):
+                    item['properties']['Feature'] = {'type': 'relation', 'relation': [{'id': feature}] if feature else []}
+                return {'results': pages, 'has_more': False}
+            if path.startswith('/v1/pages/'):
+                asked.append(path)
+                return answer()
+            return {'results': [], 'has_more': False}
+
+        return [s['screen'] for s in notion.read_all(call, 'ds')], asked
+
+    def test_the_screen_is_the_title_of_the_feature_page_read_once(self):
+        feature = {'properties': {'Nome': {'type': 'title', 'title': [{'plain_text': 'Produtos'}]}}}
+        self.assertEqual(self.screens(['f1', 'f1', None], lambda: feature), (['Produtos', 'Produtos', ''], ['/v1/pages/f1']))
+
+    def test_a_feature_page_the_integration_cannot_read_does_not_fail_the_run(self):
+        def denied():
+            raise notion.NotionError('no access')
+
+        self.assertEqual(self.screens(['f1'], denied)[0], [''])
+
     def test_the_query_filters_essential_and_active(self):
         seen = []
 

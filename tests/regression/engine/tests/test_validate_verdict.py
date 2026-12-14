@@ -1,5 +1,6 @@
 import json
 import pathlib
+import re
 import tempfile
 import unittest
 
@@ -231,7 +232,7 @@ class EvidenceTests(unittest.TestCase):
             self.assertEqual(index.name, 'index.html')
             self.assertIn('T-9', page)
             self.assertNotIn('x</script>', page)  # the data cannot close the script tag
-            self.assertIn('Essenciais sem frase ainda', page)
+            self.assertIn('essenciais sem teste', page)
             self.assertIn('${esc(r.id)}.html', page)  # the index links each scenario page
             scenario = (root / 'A.html').read_text(encoding='utf-8')
             self.assertIn('data:image/gif;base64,', scenario)
@@ -240,6 +241,54 @@ class EvidenceTests(unittest.TestCase):
             self.assertFalse((root / 'report.html').exists())
             for placeholder in ('__RESULTS__', '__ASSETS__'):
                 self.assertNotIn(placeholder, scenario + page)
+
+    def embedded(self, page, name):
+        """The JSON a page carries in its <script id=name>."""
+        return json.loads(re.search(rf'<script id="{name}" type="application/json">(.*?)</script>', page.read_text(encoding='utf-8'), re.S)[1])
+
+    def reported(self, *scenarios, **data):
+        """The index data and each scenario page data of a report with these (id, screen, ok)."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            rows = [{**results()['results'][0], 'id': i, 'screen': screen, 'ok': ok} for i, screen, ok in scenarios]
+            (root / 'results.json').write_text(json.dumps({**results(), 'results': rows, **data}))
+            index = self.embedded(evidence.report(root), 'results')
+            return index, {i: self.embedded(root / f'{i}.html', 'results') for i, _, _ in scenarios}
+
+    def test_the_report_lists_failed_scenarios_first_then_the_screens_in_order(self):
+        index, _ = self.reported(('1', 'Nova', True), ('2', 'Meta', True), ('3', 'Produtos', True), ('4', 'Meta', False), ('5', 'Produtos', True))
+        self.assertEqual([r['id'] for r in index['results']], ['4', '3', '5', '2', '1'])
+
+    def test_each_scenario_page_knows_its_neighbours_in_the_order_of_the_list(self):
+        _, pages = self.reported(('1', 'Produtos', True), ('2', 'Abertura', True), ('3', 'Meta', False))
+        self.assertEqual({i: (p['previous'], p['next']) for i, p in pages.items()}, {'3': (None, '2'), '2': ('3', '1'), '1': ('2', None)})
+        self.assertEqual([r['id'] for r in pages['2']['results']], ['2'])
+
+    def test_the_report_shows_the_verdict_and_not_only_the_scenarios(self):
+        self.assertTrue(self.reported(('1', '', True))[0]['approved'])
+        self.assertFalse(self.reported(('1', '', True), missing=[{'id': '9', 'title': 'x', 'screen': ''}])[0]['approved'])
+
+    def test_the_photos_of_a_step_go_into_the_page_with_their_comparison(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            self.evidence_dir(root)
+            data = json.loads((root / 'results.json').read_text())
+            data['results'][0]['steps'][0]['photos'] = [{'shot': '01-falha.png', 'image': {'ok': False, 'identical': False, 'changed': 9}}]
+            (root / 'results.json').write_text(json.dumps(data))
+            for name in ('01-falha.png', 'ref-01-falha.png', 'diff-01-falha.png'):
+                (root / 'A' / name).write_bytes(b'x')
+            evidence.report(root)
+            self.assertEqual(set(self.embedded(root / 'A.html', 'assets')), {'run.gif', '01.png', '01-falha.png', 'ref-01-falha.png', 'diff-01-falha.png'})
+
+    def test_the_pages_carry_the_stylesheet_and_fetch_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            self.evidence_dir(root)
+            for page in (evidence.report(root), root / 'A.html'):
+                text = page.read_text(encoding='utf-8')
+                self.assertIn('font-variant-numeric', text)
+                self.assertNotIn('__STYLE__', text)
+                self.assertNotRegex(text, r'@font-face|@import|url\(|<link|src="http')
 
     def test_replacement_templates_change_the_look_without_the_engine(self):
         with tempfile.TemporaryDirectory() as tmp:

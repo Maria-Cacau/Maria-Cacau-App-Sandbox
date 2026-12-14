@@ -5,7 +5,10 @@ import hashlib
 import json
 import pathlib
 
+import verdict
+
 TEMPLATES = pathlib.Path(__file__).resolve().parent / 'report-template'
+SCREENS = ('Abertura', 'Produtos', 'Entregas', 'Meta', 'Configurações', 'Atualização')  # the order of the report; any other screen goes last
 
 
 def sums(root: pathlib.Path) -> int:
@@ -53,19 +56,41 @@ def fill(template: pathlib.Path, **parts: str) -> str:
     return page
 
 
+def style(templates: pathlib.Path) -> dict[str, str]:
+    """The stylesheet both pages share; nothing when the templates bring their own."""
+    sheet = templates / 'style.css'
+    return {'style': sheet.read_text(encoding='utf-8')} if sheet.is_file() else {}
+
+
+def reading_order(result: dict) -> tuple:
+    """Failed scenarios first, then by screen; the sort is stable, so inside a screen the order of the ids stays."""
+    screen = result.get('screen', '')
+    return result['ok'], SCREENS.index(screen) if screen in SCREENS else len(SCREENS), screen
+
+
+def image_names(result: dict) -> list[str]:
+    shots = [image['shot'] for step in result['steps'] for image in (step, *step.get('photos', []))]
+    return ['run.gif'] + [prefix + shot for shot in shots for prefix in ('', 'ref-', 'diff-')]
+
+
 def report(root: pathlib.Path, templates: pathlib.Path = TEMPLATES) -> pathlib.Path:
     """The human report: index.html (totals, the scenarios, what is uncovered) and one self-contained
-    <id>.html per scenario (GIF, scenario text, expected x read, steps; images embedded, so a double click opens it).
+    <id>.html per scenario (GIF, scenario text, steps with expected x read; images embedded, so a double click opens it).
     The templates hold the whole look and do all the rendering from results.json, so replacing them changes the
-    report without touching the engine. The index gets results.json; a scenario page gets the same JSON reduced to
-    its scenario, and the images of that scenario by file name."""
+    report without touching the engine. The index gets results.json in reading order plus `approved`, the verdict;
+    a scenario page gets the same JSON reduced to its scenario, the ids of its neighbours (`previous`, `next`) and the
+    images of that scenario by file name."""
     results = json.loads((root / 'results.json').read_text(encoding='utf-8'))
-    for result in results['results']:
+    results['results'].sort(key=reading_order)
+    results['approved'] = verdict.verdict(results)[0]
+    look = style(templates)
+    ids = [None, *(result['id'] for result in results['results']), None]
+    for place, result in enumerate(results['results'], start=1):
         folder = root / result['id']
-        names = ['run.gif'] + [prefix + step['shot'] for step in result['steps'] for prefix in ('', 'ref-', 'diff-')]
-        assets = {name: data_uri(folder / name) for name in names if (folder / name).is_file()}
-        page = fill(templates / 'scenario.html', results=script_json({**results, 'results': [result]}), assets=script_json(assets))
+        assets = {name: data_uri(folder / name) for name in image_names(result) if (folder / name).is_file()}
+        data = {**results, 'results': [result], 'previous': ids[place - 1], 'next': ids[place + 1]}
+        page = fill(templates / 'scenario.html', results=script_json(data), assets=script_json(assets), **look)
         (root / f'{result["id"]}.html').write_text(page, encoding='utf-8')
     out = root / 'index.html'
-    out.write_text(fill(templates / 'index.html', results=script_json(results)), encoding='utf-8')
+    out.write_text(fill(templates / 'index.html', results=script_json(results), **look), encoding='utf-8')
     return out
