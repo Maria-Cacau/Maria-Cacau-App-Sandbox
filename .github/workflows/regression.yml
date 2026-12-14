@@ -5,6 +5,8 @@ name: regression
 on:
   pull_request:
     branches: [test/reg-real-base]
+    # Sandbox only: a push to the head does not start a full build; closing and reopening the pull request does.
+    types: [opened, reopened]
 
 permissions: {}
 
