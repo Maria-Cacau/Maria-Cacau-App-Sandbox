@@ -16,8 +16,12 @@ MUTANTS = [
 def apply(data: dict) -> list[str]:
     """Adds the mutants to `data` and returns their ids: the only scenarios of the run."""
     by_id = {s['id']: s for s in data['scenarios']}
+    added = []
     for new_id, source, old, new in MUTANTS:
+        if source not in by_id:  # the engine's own tests read scenarios that are not the live ones
+            continue
         assert old in by_id[source]['text'], f'{source} has no {old!r}'
+        added.append(new_id)
         text = notion.normalize(by_id[source]['text'].replace(old, new))
         data['scenarios'].append({'id': new_id, 'title': f'PROBE from {source}', 'text': text, 'text_hash': notion.text_hash(text), 'last_edited': 'local'})
-    return [m[0] for m in MUTANTS]
+    return added
