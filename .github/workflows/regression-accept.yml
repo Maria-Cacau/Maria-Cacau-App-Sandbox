@@ -24,10 +24,11 @@ permissions: {}
 
 jobs:
   accept:
+    if: ${{ github.event_name == 'workflow_dispatch' || !startsWith(github.event.label.name, 'fast') }}
     permissions:
       actions: read
       contents: write
-    uses: Maria-Cacau/Maria-Cacau-Actions/.github/workflows/app-regression-accept.yml@feat/app-regression
+    uses: Maria-Cacau/Maria-Cacau-Actions/.github/workflows/app-regression-accept.yml@feat/regression-softer-click
     with:
       run-id: ${{ inputs.run-id || github.event.label.name }}
       branch: ${{ github.head_ref }}
