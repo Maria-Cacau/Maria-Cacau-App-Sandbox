@@ -3,12 +3,18 @@ name: regression-fast
 # Sandbox only: the same jobs as the reusable regression, but the installer comes from an earlier run instead of a
 # new build, so the fast jobs can be iterated on. Started by hand.
 
+# A workflow_dispatch needs the file on the default branch, which the proof does not touch, so the same jobs also start
+# when the pull request gets the label `fast` (tests of the release branch) or `fast-negative` (tests of the negative
+# branch, whose reference was tampered with). Remove and add the label again to run again.
 on:
+  pull_request:
+    branches: [test/reg-real-base]
+    types: [labeled]
   workflow_dispatch:
     inputs:
       installer-run:
         description: Run id whose `installer` artifact is installed
-        required: true
+        required: false
         type: string
       code-ref:
         description: Branch whose scenario tests and references are used
@@ -17,7 +23,7 @@ on:
         default: release/6.0.0-test-regression
       head-sha:
         description: Head commit of the pull request (the one with the pre-merge check)
-        required: true
+        required: false
         type: string
       allow-missing:
         required: false
@@ -33,6 +39,7 @@ env:
 jobs:
   scenarios:
     name: Scenarios
+    if: ${{ github.event_name == 'workflow_dispatch' || startsWith(github.event.label.name, 'fast') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -43,7 +50,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.code-ref }}
+          ref: ${{ inputs.code-ref || (github.event.label.name == 'fast-negative' && 'test/reg-real-negative' || github.head_ref) }}
           persist-credentials: false
       - id: scenarios
         uses: Maria-Cacau/Maria-Cacau-Actions/actions/app-regression@feat/app-regression
@@ -51,8 +58,8 @@ jobs:
           command: scenarios
           tests-dir: tests/regression
           head-ref: ${{ env.HEAD_REF }}
-          head-sha: ${{ inputs.head-sha }}
-          allow-missing: ${{ inputs.allow-missing }}
+          head-sha: ${{ inputs.head-sha || github.event.pull_request.head.sha }}
+          allow-missing: 'true'
           notion-token: ${{ secrets.NOTION_EVIDENCE_TOKEN }}
           notion-data-source: 4358775d-8565-81bc-ab48-000bfdd5ae90
           github-token: ${{ github.token }}
@@ -77,7 +84,7 @@ jobs:
         with:
           name: installer
           path: installer
-          run-id: ${{ inputs.installer-run }}
+          run-id: ${{ inputs.installer-run || '49222119928' }}
           github-token: ${{ github.token }}
       - id: sha
         run: echo "sha256=$(sha256sum installer/*.exe | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
@@ -93,14 +100,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.code-ref }}
+          ref: ${{ inputs.code-ref || (github.event.label.name == 'fast-negative' && 'test/reg-real-negative' || github.head_ref) }}
           persist-credentials: false
 
       - uses: actions/download-artifact@v8
         with:
           name: installer
           path: installer
-          run-id: ${{ inputs.installer-run }}
+          run-id: ${{ inputs.installer-run || '49222119928' }}
           github-token: ${{ github.token }}
 
       - uses: actions/download-artifact@v8
@@ -117,7 +124,7 @@ jobs:
         with:
           command: run
           tests-dir: tests/regression
-          head-sha: ${{ inputs.head-sha }}
+          head-sha: ${{ inputs.head-sha || github.event.pull_request.head.sha }}
           version: ${{ needs.scenarios.outputs.version }}
           app-name: MC Consultas
           installer-artifact: installer
@@ -139,7 +146,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.code-ref }}
+          ref: ${{ inputs.code-ref || (github.event.label.name == 'fast-negative' && 'test/reg-real-negative' || github.head_ref) }}
           persist-credentials: false
 
       - uses: actions/download-artifact@v8
@@ -157,7 +164,7 @@ jobs:
           command: validate
           requirements: linux
           tests-dir: tests/regression
-          head-sha: ${{ inputs.head-sha }}
+          head-sha: ${{ inputs.head-sha || github.event.pull_request.head.sha }}
           version: ${{ needs.scenarios.outputs.version }}
 
       # Uploaded before the verdict so a red run still leaves its evidence to read.
