@@ -152,8 +152,8 @@
   "hash": "sha256:60b87d31c70491a6ceb505a906fa43c5bc87a58aecd27934e4805fccfc63a542"
  },
  "MCBDD-82": {
-  "test": "test_opening_with_a_stored_certificate_that_is_refused",
-  "hash": "sha256:e4357dd2ed7efe39e0cd890b10b3e7bdd7e1be776baa969b7523492b66233bb2"
+  "test": "test_opening_with_a_stored_certificate_that_is_unreadable",
+  "hash": "sha256:3bbe07a69d2dc09d052d7328b2275bb842d3f47abecfacc90605230f961f5b26"
  },
  "MCBDD-83": {
   "test": "test_an_order_with_incomplete_data_is_sent_with_what_exists",

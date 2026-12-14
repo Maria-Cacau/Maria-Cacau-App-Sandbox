@@ -4,13 +4,13 @@ from regression_api import scenario
 from screens import DATES
 from screens_opening import BUSY, consult_and_wait_for_the_error, error_and_empty_screen
 
-# A certificate and a sheet are stored; the certificate holds a key the app cannot load. (Google refusing a loadable
+# A certificate and a sheet are stored; the certificate is unreadable: it holds a key the app cannot load. (Google refusing a loadable
 # certificate gives another error, DS08, so that world is not this scenario's.)
-WORLD = netmock.prepared(certificate='refused')
+WORLD = netmock.prepared(certificate='unreadable')
 
 
 @scenario(start='launch', changes_settings=True, environment=WORLD)
-def test_opening_with_a_stored_certificate_that_is_refused(ctx):
+def test_opening_with_a_stored_certificate_that_is_unreadable(ctx):
     def stored_certificate_and_sheet(app):
         return {'stored': SIMULATION.assert_certificate_and_sheet_stored()}
 

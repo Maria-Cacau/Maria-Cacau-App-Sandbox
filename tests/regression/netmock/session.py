@@ -157,7 +157,7 @@ class Simulation:
     def seed(self, *, certificate: str = 'valid', sheets: tuple[tuple[str, str], ...] = ((SHEET_NAME, SHEET_ID),), active: str = SHEET_ID, meta: bool = True) -> None:
         """The files a configured install holds, in the folder the app uses outside the test environment.
 
-        certificate: 'valid' | 'refused' (a key the app cannot load) | '' (none). Secrets go to files, so the system's
+        certificate: 'valid' | 'unreadable' (a key the app cannot load) | '' (none). Secrets go to files, so the system's
         credential store is never touched. A real user folder is never overwritten: only a CI runner is seeded."""
         if os.environ.get('CI') != 'true':
             raise RuntimeError('refusing to seed the data folder of the app outside a CI runner')
