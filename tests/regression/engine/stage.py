@@ -1,4 +1,4 @@
-"""The Scenarios job as one sequence: scope, wait for the pre-merge, read Notion live, check the registry."""
+"""The Scenarios job as one sequence: scope, wait for the pre-merge, read Notion live, match every line against the dictionary."""
 
 import json
 import os
@@ -6,8 +6,10 @@ import pathlib
 
 import layout
 import notion
+import page
+import plan
 import premerge
-import registry
+import sandbox_proof
 import scenarios
 import scope
 
@@ -38,19 +40,17 @@ def job(env: dict, fetch=None, call=None) -> int:
     tests = pathlib.Path(env['TESTS_DIR'])
     out = pathlib.Path('scenarios')
     data = scenarios.read(env.get('NOTION_TOKEN', ''), env.get('NOTION_DATA_SOURCE', ''), call)
+    proof_only = sandbox_proof.apply(data, env, tests)
     scenarios.write(out / 'scenarios.json', data)
-    tests_by_name, duplicated = registry.find_tests(layout.scenario_files(tests))
-    report = registry.check(data['scenarios'], layout.registry(tests), tests_by_name, env.get('ALLOWED_MISSING', '').replace(',', ' ').split(), duplicated)
-    only = env.get('ONLY', '').replace(',', ' ').split()
-    if only:  # a run of a few scenarios while the tests are written: the others are neither run nor reported
+    dictionary = layout.dictionary(tests)
+    report = plan.check(data['scenarios'], dictionary, env.get('ALLOWED_MISSING', '').replace(',', ' ').split(), layout.references(tests, env))
+    (out / 'phrases.md').write_text(page.render(dictionary), encoding='utf-8')
+    only = env.get('ONLY', '').replace(',', ' ').split() or proof_only
+    if only:  # a run of a few scenarios while the phrases are written: the others are neither run nor reported
         report['covered'] = [c for c in report['covered'] if c['id'] in only]
     (out / 'coverage.json').write_text(json.dumps(report, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-    text = registry.markdown(report)
+    text = plan.markdown(report)
     print(text)
-    if report['missing']:
-        print('::group::registry.json lines for the uncovered scenarios')
-        print('\n'.join(registry.stub(m) for m in report['missing']))
-        print('::endgroup::')
     append_summary(env.get('GITHUB_STEP_SUMMARY'), text)
     return 1 if report['failing'] else 0
 

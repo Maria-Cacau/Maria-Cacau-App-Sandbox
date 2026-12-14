@@ -1,4 +1,4 @@
-"""Helpers shared by the scenario tests: how to reach and read the Entregas screen."""
+"""Helpers the phrases use: how to reach and read the Entregas screen."""
 
 import re
 
@@ -14,12 +14,17 @@ def open_deliveries(app) -> None:
     open_screen(app, 'deliveries', 'deliveries.query')
 
 
-def query_day(app, day: str) -> str:
-    """Sets the date, clicks Consultar and waits for the cards; returns the date the field shows."""
-    shown = app.set_date(DATE, day)
+def consult(app) -> None:
+    """Clicks Consultar and waits for the cards."""
     app.click('deliveries.query')
     if not app.until(lambda: EMPTY not in app.ids() and app.text_of('deliveries.stat_total.value').isdigit(), 30):
         raise RuntimeError('the Entregas result did not appear after Consultar')
+
+
+def query_day(app, day: str) -> str:
+    """Sets the date, consults; returns the date the field shows."""
+    shown = app.set_date(DATE, day)
+    consult(app)
     return shown
 
 

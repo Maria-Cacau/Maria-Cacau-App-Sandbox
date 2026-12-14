@@ -1,4 +1,4 @@
-"""Helpers shared by the scenario tests: how to reach and read the Meta screen."""
+"""Helpers the phrases use: how to reach and read the Meta screen."""
 
 import datetime
 
@@ -42,7 +42,7 @@ def search(app, number: str) -> None:
         if not app.until(lambda: notice(app) is not None or 'Erro' in ' '.join(app.dialogs()), 20):
             raise RuntimeError(f'the search for {number} showed nothing')
     else:
-        app.until(lambda: notice(app) != before, 4)
+        app.until(lambda: notice(app) != before or app.dialogs(), 4)
     app.until(lambda: app.find('meta.search').is_enabled(), 10)
 
 
@@ -82,8 +82,3 @@ def date_mask(auto_id: str, required: bool = True):
             raise RuntimeError(f'no date found in {auto_id} to mask')
         return found
     return mask
-
-
-ORDER = (date_mask('meta.order'),)
-NO_DATE_ORDER = (date_mask('meta.order', required=False),)
-DATED = (date_mask('meta.order'), date_mask('meta.notice'))

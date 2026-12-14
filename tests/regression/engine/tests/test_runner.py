@@ -9,10 +9,12 @@ import fake_app
 import runner
 import validate
 import layout
+import plan
+from phrases import Dictionary
 
 TESTS = support.FIXTURES / 'app-tests'
+DICTIONARY = layout.dictionary(TESTS)
 SCENARIOS = {s['id']: s for s in json.loads((support.FIXTURES / 'scenarios.json').read_text(encoding='utf-8'))['scenarios']}
-VOCABULARY = layout.vocabulary(TESTS)
 
 
 class FakeDriver:
@@ -79,16 +81,30 @@ class InstallerRecordTests(unittest.TestCase):
                 runner.installer_record(self.make(tmp, ('a.exe', 'b.exe')), 'a', {})
 
 
+def covered(ids):
+    return [{'id': i} for i in ids]
+
+
+def toy(**phrases) -> Dictionary:
+    """A dictionary of one phrase per keyword, each a function of the test, for the runner to run."""
+    dictionary = Dictionary()
+    for kind, (template, handler, options) in phrases.items():
+        dictionary.phrase(kind, template, id=template, **options)(handler)
+    return dictionary
+
+
+def one_line_scenario(text='Quando faço'):
+    return {'id': 'MCBDD-X', 'title': 't', 'text': text, 'text_hash': 'h'}
+
+
 class RunWithFakeAppTests(unittest.TestCase):
-    """The real fixture scenario tests and the real runner against a fake app, then the real validation."""
+    """The fixture dictionary and the real runner against a fake app, then the real validation."""
 
     def run_all(self, tmp, ids, scenarios=SCENARIOS):
         fake_app.LAUNCHES.clear()
         fake_app.CLICKS.clear()
-        registry = layout.registry(TESTS)
-        covered = [{'id': i, 'test': registry[i]['test']} for i in ids]
         out = pathlib.Path(tmp) / 'regression'
-        status = runner.run_all(FakeDriver, pathlib.Path('x.exe'), {'scenarios': list(scenarios.values())}, covered, runner.load_tests(TESTS), VOCABULARY, out)
+        status = runner.run_all(FakeDriver, pathlib.Path('x.exe'), {'scenarios': list(scenarios.values())}, covered(ids), DICTIONARY, out)
         return status, out
 
     def references(self, out, tmp):
@@ -108,12 +124,11 @@ class RunWithFakeAppTests(unittest.TestCase):
             self.assertEqual([s.split(':')[0] for s in sessions], ['app aberto', 'aproveitou o app aberto, de volta a products-empty', 'aproveitou o app aberto, de volta a products-empty'])
             refs = self.references(out, tmp)
             for scenario_id in ('MCBDD-1', 'MCBDD-2', 'MCBDD-3'):
-                entry = {'id': scenario_id, 'test': 't'}
-                result = validate.validate_scenario(entry, SCENARIOS[scenario_id], out, refs, pathlib.Path(tmp) / 'ev', VOCABULARY)
+                result = validate.validate_scenario(SCENARIOS[scenario_id], out, refs, pathlib.Path(tmp) / 'ev')
                 self.assertEqual(result['problems'], [], scenario_id)
             record = json.loads((out / 'MCBDD-2' / 'scenario.json').read_text(encoding='utf-8'))
-            self.assertEqual(record['steps'][2]['reads'], {'orders': 3, 'items': 80, 'products': 3})
-            self.assertEqual(record['steps'][0]['reads'], {'date_start': '07/12/2026', 'date_end': '13/12/2026'})
+            self.assertEqual(record['steps'][2]['reads'], {'Pedidos': 3, 'Itens': 80, 'Produtos': 3})
+            self.assertEqual(record['plan'][0], [['steps.periodo', {'a': '07/12/2026', 'b': '13/12/2026'}]])
             self.assertTrue((out / 'MCBDD-2' / 'run.gif').is_file())
 
     def test_clicks_go_through_the_app_so_the_recorder_can_draw_them(self):
@@ -122,114 +137,93 @@ class RunWithFakeAppTests(unittest.TestCase):
             self.assertIn('products.query', fake_app.CLICKS)
 
     def test_a_failed_reset_restarts_the_app(self):
-        with tempfile.TemporaryDirectory():
-            functions, states = runner.load_tests(TESTS)
-            fake_app.LAUNCHES.clear()
-            states['products-empty'] = lambda app: 1 / 0
-            session = runner.Session(FakeDriver, states)
-            self.assertTrue(session.prepare('launch').startswith('app aberto'))
-            session.finish(True)
-            how = session.prepare('products-empty')
-            self.assertIn('não voltou', how)
-            self.assertEqual(len(fake_app.LAUNCHES), 2)
-
-    def test_a_scenario_that_changes_settings_is_followed_by_a_restart(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            functions, states = runner.load_tests(TESTS)
-            functions['test_query_by_click_updates_cards'].changes_settings = True
-            try:
-                registry = layout.registry(TESTS)
-                out = pathlib.Path(tmp) / 'r'
-                session = runner.Session(FakeDriver, states)
-                fake_app.LAUNCHES.clear()
-                for i in ('MCBDD-2', 'MCBDD-3'):
-                    runner.run_scenario({'id': i, 'test': registry[i]['test']}, SCENARIOS[i], functions[registry[i]['test']], VOCABULARY, out, session)
-                self.assertEqual(len(fake_app.LAUNCHES), 2)
-            finally:
-                functions['test_query_by_click_updates_cards'].changes_settings = False
-
-    def test_a_scenario_with_its_own_environment_launches_the_app_with_it(self):
-        functions, states = runner.load_tests(TESTS)
         fake_app.LAUNCHES.clear()
-        session = runner.Session(FakeDriver, states)
-        session.prepare('launch')
+        session = runner.Session(FakeDriver, {'products-empty': lambda app: 1 / 0})
+        self.assertTrue(session.prepare('launch').startswith('app aberto'))
         session.finish(True)
-        how = session.prepare('products-empty', lambda: ({'A': '1'}, 'Credenciais não configuradas'))
-        self.assertIn('o cenário prepara o próprio ambiente', how)
-        self.assertEqual(fake_app.LAUNCHES, [(None, None), ({'A': '1'}, 'Credenciais não configuradas')])
+        self.assertIn('não voltou', session.prepare('products-empty'))
+        self.assertEqual(len(fake_app.LAUNCHES), 2)
 
-    def test_a_dialog_the_line_promises_is_not_a_problem_and_another_one_is(self):
+    def test_a_scenario_with_its_own_world_launches_the_app_on_it_and_is_followed_by_a_restart(self):
+        prepared = lambda: ({'A': '1'}, 'Credenciais não configuradas')  # noqa: E731
+        dictionary = toy(quando=('faço', lambda ctx: ctx.check('x', 1, 1), {'world': plan.World(('w',), prepared)}))
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_app.LAUNCHES.clear()
+            session = runner.Session(FakeDriver, {})
+            runner.run_scenario(one_line_scenario('Quando faço'), dictionary, pathlib.Path(tmp), session)
+            runner.run_scenario(one_line_scenario('Quando faço'), dictionary, pathlib.Path(tmp), session)
+            self.assertEqual(fake_app.LAUNCHES, [({'A': '1'}, 'Credenciais não configuradas')] * 2)
+
+    def test_what_the_world_checks_after_the_run_can_fail_it(self):
+        def check():
+            raise RuntimeError('a request nobody answered')
+
+        prepared = lambda: ({}, 'ready')  # noqa: E731
+        prepared.check = check
+        dictionary = toy(quando=('faço', lambda ctx: None, {'world': plan.World(('w',), prepared)}))
+        with tempfile.TemporaryDirectory() as tmp:
+            runner.run_scenario(one_line_scenario(), dictionary, pathlib.Path(tmp), runner.Session(FakeDriver, {}))
+            record = json.loads((pathlib.Path(tmp) / 'MCBDD-X' / 'scenario.json').read_text(encoding='utf-8'))
+        self.assertIn('a request nobody answered', record['fatal'])
+
+    def test_a_wrong_expected_value_in_the_scenario_text_fails_the_step_and_the_validation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            wrong = dict(SCENARIOS['MCBDD-2'], text=SCENARIOS['MCBDD-2']['text'].replace('3 pedidos', '4 pedidos'))
+            _, out = self.run_all(tmp, ['MCBDD-2'], {'MCBDD-2': wrong})
+            record = json.loads((out / 'MCBDD-2' / 'scenario.json').read_text(encoding='utf-8'))
+            self.assertFalse(record['steps'][2]['ok'])
+            result = validate.validate_scenario(wrong, out, self.references(out, tmp), pathlib.Path(tmp) / 'ev')
+            self.assertFalse(result['ok'])
+            self.assertIn("esperado Pedidos = 4: valor lido diferente do esperado (lido 3)", result['problems'])
+
+    def test_a_scenario_with_an_unknown_phrase_does_not_run_and_says_so(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = dict(SCENARIOS['MCBDD-2'], text=SCENARIOS['MCBDD-2']['text'].replace('clico em Consultar', 'aperto Consultar'))
+            runner.run_scenario(bad, DICTIONARY, pathlib.Path(tmp), runner.Session(FakeDriver, DICTIONARY.states))
+            record = json.loads((pathlib.Path(tmp) / 'MCBDD-2' / 'scenario.json').read_text(encoding='utf-8'))
+        self.assertIn('frase desconhecida', record['fatal'])
+        self.assertEqual(record['steps'], [])
+
+    def test_an_undeclared_start_state_fails_the_scenario_with_a_message(self):
+        with self.assertRaisesRegex(runner.RunError, 'declares no reset'):
+            runner.Session(FakeDriver, {}).prepare('somewhere')
+
+    def test_a_step_is_masked_by_the_masks_of_the_dictionary_only_where_the_control_is_on_the_screen(self):
+        dictionary = toy(quando=('faço', lambda ctx: None, {}))
+        dictionary.masks = ('?products.screen_marker', '?products.not_there', lambda app: [5, 6, 7, 8], lambda app: None)
+        lines, _ = dictionary.read('Quando faço')
+        ctx = runner.Context(fake_app.App(), {'id': 'MCBDD-X'}, lines, [], pathlib.Path(tempfile.mkdtemp()), dictionary.masks)
+        ctx.run_line(0)
+        self.assertEqual(ctx.steps[0]['masks'], [[1, 2, 30, 20], [5, 6, 7, 8]])
+
+    def test_dialog_masks_apply_only_while_a_dialog_is_open(self):
+        app = fake_app.App()
+        lines, _ = toy(quando=('faço', lambda ctx: None, {})).read('Quando faço')
+        ctx = runner.Context(app, {'id': 'MCBDD-X'}, lines, ['Erro'], pathlib.Path(tempfile.mkdtemp()), (), ('?products.screen_marker',))
+        ctx.run_line(0)
+        app.open_dialogs = ['Erro DS18 | x']
+        ctx.run_line(0)
+        self.assertEqual([s['masks'] for s in ctx.steps], [[], [[1, 2, 30, 20]]])
+
+    def test_a_dialog_the_scenario_promises_is_not_a_problem_and_another_one_is(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = pathlib.Path(tmp) / 'regression'
-            self.run_all(tmp, ['MCBDD-2'], SCENARIOS)
+            self.run_all(tmp, ['MCBDD-2'])
             record = json.loads((out / 'MCBDD-2' / 'scenario.json').read_text(encoding='utf-8'))
             refs = self.references(out, tmp)
-            entry = {'id': 'MCBDD-2', 'test': 't'}
 
-            def problems(dialogs, promised):
-                record['steps'][0]['dialogs'], record['steps'][0]['expected_dialog'] = dialogs, promised
+            def problems(dialogs, promised, allowed=()):
+                record['steps'][0].update(dialogs=dialogs, expected_dialog=promised, allowed_dialogs=list(allowed))
                 (out / 'MCBDD-2' / 'scenario.json').write_text(json.dumps(record), encoding='utf-8')
-                return validate.validate_scenario(entry, SCENARIOS['MCBDD-2'], out, refs, pathlib.Path(tmp) / f'ev{len(dialogs)}{bool(promised)}', VOCABULARY)['problems']
+                return validate.validate_scenario(SCENARIOS['MCBDD-2'], out, refs, pathlib.Path(tmp) / f'ev{len(dialogs)}{bool(promised)}{len(allowed)}')['problems']
 
             self.assertEqual(problems(['Erro DS06 | Falha'], 'Erro DS06'), [])
+            self.assertEqual(problems(['Erro DS06 | Falha'], '', ['Erro DS06']), [])  # a later line promises it: open earlier is fine
             self.assertTrue(any('inesperado' in p for p in problems(['Outro'], 'Erro DS06')))
             self.assertTrue(any('não estava aberto' in p for p in problems([], 'Erro DS06')))
             self.assertTrue(any('inesperado' in p for p in problems(['Erro DS06'], '')))
 
-    def test_a_mask_can_be_a_function_and_the_vocabulary_masks_every_step(self):
-        app = fake_app.App()
-        parsed = {'lines': [{'keyword': 'Dado', 'text': 't'}], 'expectations': []}
-        ctx = runner.Context(app, {'id': 'MCBDD-X'}, parsed, pathlib.Path(tempfile.mkdtemp()), ('?products.screen_marker',))
-        ctx.step(lambda a: ctx.photo('antes'), (lambda a: [5, 6, 7, 8], lambda a: None, lambda a: [[1, 1, 2, 2], [3, 3, 4, 4]]))
-        self.assertEqual(ctx.steps[0]['masks'], [[5, 6, 7, 8], [1, 1, 2, 2], [3, 3, 4, 4], [1, 2, 30, 20]])
-        self.assertEqual([(p['shot'], p['masks']) for p in ctx.steps[0]['photos']], [('01-antes.png', [[1, 2, 30, 20]])])
-        self.assertTrue((ctx.folder / '01-antes.png').is_file())
-
-    def test_what_the_world_of_the_scenario_checks_after_the_run_can_fail_it(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            functions, states = runner.load_tests(TESTS)
-            registry = layout.registry(TESTS)
-
-            class World:
-                def __call__(self):
-                    return {}, 'ready'
-
-                def check(self):
-                    raise RuntimeError('a request nobody answered')
-
-            function = functions['test_query_by_click_updates_cards']
-            function.environment = World()
-            try:
-                out = pathlib.Path(tmp) / 'r'
-                runner.run_scenario({'id': 'MCBDD-2', 'test': registry['MCBDD-2']['test']}, SCENARIOS['MCBDD-2'], function, VOCABULARY, out, runner.Session(FakeDriver, states))
-                record = json.loads((out / 'MCBDD-2' / 'scenario.json').read_text(encoding='utf-8'))
-                self.assertIn('a request nobody answered', record['fatal'])
-                self.assertFalse(record['steps'][-1]['ok'])
-            finally:
-                function.environment = None
-
-    def test_an_optional_mask_is_applied_only_when_the_control_is_on_the_screen(self):
-        app = fake_app.App()
-        ctx = runner.Context(app, {'id': 'MCBDD-X'}, {'lines': [{'keyword': 'Dado', 'text': 't'}], 'expectations': []}, pathlib.Path(tempfile.mkdtemp()))
-        ctx.step(lambda a: None, ('?products.screen_marker', '?products.not_there', 'products.screen_marker'))
-        self.assertEqual(ctx.steps[0]['masks'], [[1, 2, 30, 20], [1, 2, 30, 20]])
-        self.assertTrue(ctx.steps[0]['ok'])
-
-    def test_an_undeclared_start_state_fails_the_scenario_with_a_message(self):
-        session = runner.Session(FakeDriver, {})
-        with self.assertRaisesRegex(runner.RunError, 'declares no reset'):
-            session.prepare('somewhere')
-
-    def test_a_wrong_expected_value_in_the_scenario_text_fails_validation(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            wrong = dict(SCENARIOS['MCBDD-2'], text=SCENARIOS['MCBDD-2']['text'].replace('3 pedidos', '4 pedidos'))
-            _, out = self.run_all(tmp, ['MCBDD-2'], {'MCBDD-2': wrong})
-            refs = self.references(out, tmp)
-            result = validate.validate_scenario({'id': 'MCBDD-2', 'test': 't'}, wrong, out, refs, pathlib.Path(tmp) / 'ev', VOCABULARY)
-            self.assertFalse(result['ok'])
-            self.assertIn('Pedidos', str(result['problems']))
-
-    def test_the_whole_chain_ends_in_a_green_verdict_with_the_installer_in_the_evidence(self):
+    def test_the_whole_chain_ends_in_a_green_verdict_with_the_installer_and_the_phrases_in_the_evidence(self):
         import evidence
         import verdict
         with tempfile.TemporaryDirectory() as tmp:
@@ -237,18 +231,54 @@ class RunWithFakeAppTests(unittest.TestCase):
             (out / 'installer.json').write_text(json.dumps({'file': 'setup.exe', 'sha256': 'ab' * 32, 'artifact': 'installer', 'run_id': '1'}))
             tests = pathlib.Path(tmp) / 'tests'
             tests.mkdir()
-            (tests / 'vocabulary.json').write_text(json.dumps(VOCABULARY))
             self.references(out, tmp).rename(tests / 'references')
-            coverage = {'covered': [{'id': 'MCBDD-1', 'test': 't'}, {'id': 'MCBDD-2', 'test': 't'}], 'missing': [{'id': 'MCBDD-4', 'title': 'x', 'hash': 'h'}],
-                        'problems': [], 'orphans': [], 'allowed_missing': ['MCBDD-4']}
+            (tests / 'references' / 'MCBDD-2' / 'plan.json').write_text(json.dumps(json.loads((out / 'MCBDD-2' / 'scenario.json').read_text())['plan']))
+            coverage = {'covered': covered(['MCBDD-1', 'MCBDD-2']), 'missing': [{'id': 'MCBDD-4', 'title': 'x', 'why': ['y']}], 'problems': [], 'unused_references': ['MCBDD-77'],
+                        'allowed_missing': ['MCBDD-4']}
             ev = pathlib.Path(tmp) / 'evidence'
             summary = validate.validate_all({'source': 'notion-api', 'scenarios': list(SCENARIOS.values())}, coverage, out, tests, ev, '6.0.0', {})
             evidence.report(ev)
             evidence.sums(ev)
             self.assertEqual(summary['installer']['sha256'], 'ab' * 32)
+            self.assertEqual({r['id']: r['plan_status'] for r in summary['results']}, {'MCBDD-1': 'sem plano aceito', 'MCBDD-2': 'igual ao aceito'})
             self.assertTrue((ev / 'installer.json').is_file() and (ev / 'index.html').is_file() and (ev / 'MCBDD-1.html').is_file() and (ev / 'MCBDD-2.html').is_file())
             self.assertTrue(verdict.verdict(verdict.read_results(ev))[0])
             self.assertIn('installer.json', (ev / 'SHA256SUMS').read_text())
+
+
+class SnapAndClaimTests(unittest.TestCase):
+    """A moment the end of its step no longer shows becomes an extra image only when a later line says it reads it."""
+
+    def run_lines(self):
+        def search(ctx):
+            ctx.snap('a')
+
+        dictionary = Dictionary()
+        dictionary.type('n', r'\d+', int)
+        dictionary.phrase('quando', 'busco', id='busco')(search)
+        dictionary.phrase('quando', 'sigo', id='sigo')(lambda ctx: None)
+        dictionary.phrase('então', 'confiro {k:n}', id='confiro')(lambda ctx, k: ctx.claim('a', 'foto'))
+        lines, problems = dictionary.read('Quando busco e sigo\nEntão confiro 1')
+        self.assertEqual(problems, [])
+        app, folder = fake_app.App(), pathlib.Path(tempfile.mkdtemp())
+        ctx = runner.Context(app, {'id': 'MCBDD-X'}, lines, [], folder)
+        ctx.run_line(0)
+        ctx.run_line(1)
+        return ctx, folder
+
+    def test_a_snap_that_the_line_goes_on_after_is_a_photo_when_a_later_line_claims_it(self):
+        ctx, folder = self.run_lines()
+        self.assertEqual([p['shot'] for p in ctx.steps[0]['photos']], ['01-foto.png'])
+        self.assertTrue((folder / '01-foto.png').is_file() and not (folder / '.snap-a.png').exists())
+
+    def test_the_last_action_of_a_line_leaves_no_photo_because_the_step_image_shows_it(self):
+        dictionary = toy(quando=('busco', lambda ctx: ctx.snap('a'), {}))
+        dictionary.phrase('então', 'confiro', id='confiro')(lambda ctx: ctx.claim('a', 'foto'))
+        lines, _ = dictionary.read('Quando busco\nEntão confiro')
+        ctx = runner.Context(fake_app.App(), {'id': 'MCBDD-X'}, lines, [], pathlib.Path(tempfile.mkdtemp()))
+        ctx.run_line(0)
+        ctx.run_line(1)
+        self.assertEqual(ctx.steps[0]['photos'], [])
 
 
 class ModuleBoundaryTests(unittest.TestCase):

@@ -50,9 +50,10 @@ const problems = r.problems.map(p => `<li class="bad">${esc(p)}</li>`).join('');
 const gif = assets['run.gif'] ? `<img src="${assets['run.gif']}" alt="Gravação da janela do app">` : '<p class="bad">Sem GIF.</p>';
 document.title = `${r.id} — ${r.title}`;
 document.getElementById('app').innerHTML = `<p><a href="index.html">← índice</a></p><h1>${esc(r.id)} — ${esc(r.title)}</h1>
-  <p>${badge(r.ok)} · app v${esc(data.version)} · teste <code>${esc(r.test)}</code> · ${seconds(r.seconds)} · ${esc(r.session || '')}</p>${gif}
+  <p>${badge(r.ok)} · app v${esc(data.version)} · plano: ${esc(r.plan_status)} · ${seconds(r.seconds)} · ${esc(r.session || '')}</p>${gif}
   <h2>Cenário</h2><div class="gherkin">${gherkin}</div>
   <h2>Valores esperados × lidos</h2><table><tr><th>valor</th><th>esperado</th><th>lido</th><th>resultado</th></tr>${expectations}</table>
+  ${(r.plan_changes || []).length ? `<h2>Linhas que mudaram desde a última aceitação</h2><ul>${r.plan_changes.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}
   ${problems ? `<h2>Problemas</h2><ul>${problems}</ul>` : ''}<h2>Passos</h2>${r.steps.map(stepHtml).join('')}`;
 </script>
 </body>

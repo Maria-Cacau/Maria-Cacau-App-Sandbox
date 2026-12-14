@@ -21,10 +21,10 @@ def page(scenario):
     return {'id': scenario['id'], 'last_edited_time': 't', 'properties': {'ID': {'unique_id': {'prefix': prefix, 'number': int(number)}}, 'Cenário': {'title': [{'plain_text': scenario['title']}]}}}
 
 
-def notion_call(method, path, body):
+def notion_call(method, path, body, scenarios=SCENARIOS):
     if method == 'POST':
-        return {'results': [page(s) for s in SCENARIOS], 'has_more': False}
-    scenario = next(s for s in SCENARIOS if s['id'] == path.split('/')[3])
+        return {'results': [page(s) for s in scenarios], 'has_more': False}
+    scenario = next(s for s in scenarios if s['id'] == path.split('/')[3])
     paragraphs = [{'type': 'paragraph', 'paragraph': {'rich_text': [{'plain_text': line}]}} for line in scenario['text'].splitlines()]
     return {'results': [{'type': 'heading_2', 'heading_2': {'rich_text': [{'plain_text': 'Cenário'}]}}] + paragraphs, 'has_more': False}
 
@@ -59,6 +59,8 @@ class StageTests(unittest.TestCase):
         self.assertEqual([c['id'] for c in coverage['covered']], ['MCBDD-1', 'MCBDD-2', 'MCBDD-3'])
         self.assertEqual(len(coverage['missing']), len(SCENARIOS) - 3)
         self.assertEqual(json.loads(pathlib.Path('scenarios/scenarios.json').read_text())['source'], 'notion-api')
+        self.assertIn('# Frases que o teste entende', pathlib.Path('scenarios/phrases.md').read_text(encoding='utf-8'))
+        self.assertEqual(coverage['covered'][1]['plan'][0], [['steps.periodo', {'a': '07/12/2026', 'b': '13/12/2026'}]])
 
     def test_only_keeps_the_listed_covered_scenarios(self):
         self.assertEqual(stage.job(self.env(ONLY='MCBDD-2, MCBDD-3'), lambda: GREEN, notion_call), 0)
@@ -69,6 +71,16 @@ class StageTests(unittest.TestCase):
         self.assertEqual(stage.job(self.env(ALLOWED_MISSING=''), lambda: GREEN, notion_call), 1)
         listed = [s['id'] for s in SCENARIOS if s['id'] not in ('MCBDD-1', 'MCBDD-2', 'MCBDD-3')]
         self.assertEqual(stage.job(self.env(ALLOWED_MISSING=' '.join(listed[1:])), lambda: GREEN, notion_call), 1)
+
+    def test_an_unknown_phrase_fails_the_job_and_names_the_scenario_the_line_and_the_closest_phrases(self):
+        listed = [s['id'] for s in SCENARIOS if s['id'] not in ('MCBDD-1', 'MCBDD-2', 'MCBDD-3')]
+        edited = [dict(s, text=s['text'].replace('clico em Consultar', 'aperto Consultar')) if s['id'] == 'MCBDD-2' else s for s in SCENARIOS]
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = stage.job(self.env(ALLOWED_MISSING=' '.join(listed)), lambda: GREEN, lambda m, p, b: notion_call(m, p, b, edited))
+        self.assertEqual(code, 1)
+        self.assertRegex(out.getvalue(), r'FAILS MCBDD-2.*\n  - linha 2: frase desconhecida \(quando\)')
+        self.assertEqual(out.getvalue().count('(ex.:'), 3)
 
     def test_a_failed_premerge_stops_before_notion_is_read(self):
         def never(*args):

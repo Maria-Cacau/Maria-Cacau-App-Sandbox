@@ -32,9 +32,9 @@ const rows = data.results.map(r => `<tr><td><a href="${esc(r.id)}.html">${esc(r.
 const total = data.results.reduce((sum, r) => sum + (r.seconds ?? 0), 0);
 document.getElementById('app').innerHTML = `<h1>Evidências de regressão — app v${esc(data.version)}</h1>
   <p>Commit ${esc(String(data.commit).slice(0, 10) || '?')} · run ${esc(data.run_id || 'local')} · gerado em ${esc(data.generated)} · cenários lidos de: ${esc(data.source)}</p>${installer}
-  <h2>Totais</h2><p>${data.results.length} cenários validados · <b class="ok">${passed} aprovados</b> · <b class="bad">${failed} reprovados</b> · ${data.missing.length} essenciais sem teste (${rule}) · ${seconds(total)} de execução</p>
+  <h2>Totais</h2><p>${data.results.length} cenários validados · <b class="ok">${passed} aprovados</b> · <b class="bad">${failed} reprovados</b> · ${data.missing.length} essenciais sem frase ainda (${rule}) · ${seconds(total)} de execução</p>
   <table><tr><th>ID</th><th>Cenário</th><th>Resultado</th><th>Passos</th><th>Duração</th><th>Problemas</th></tr>${rows}</table>
-  <h2>Essenciais sem teste (não cobertos): ${data.missing.length}</h2><ul>${missing}</ul>
+  <h2>Essenciais sem frase ainda (não cobertos): ${data.missing.length}</h2><ul>${missing}</ul>
   ${problems ? `<h2>Cenários com problema no registro</h2><ul>${problems}</ul>` : ''}`;
 </script>
 </body>

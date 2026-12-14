@@ -22,13 +22,15 @@ def summary(results: dict) -> str:
         worst = max([s['image']['changed'] for s in r['steps']] or [0])
         rows.append(f'| {r["id"]} — {r["title"]} | {"APROVADO" if r["ok"] else "REPROVADO"} | {len(r["steps"])} | {worst} | {len(r["problems"])} |')
     passed = sum(r['ok'] for r in results['results'])
-    rule = 'todos na lista de aceitos' if not [m for m in results['missing'] if m['id'] not in results['allowed_missing']] else 'há ids fora da lista, reprova'
-    rows += ['', f'{passed} de {len(results["results"])} cenários aprovados; {len(results["missing"])} essenciais sem teste ({rule}). Cenários lidos de: {results["source"]}.']
+    rows += ['', f'{passed} de {len(results["results"])} cenários aprovados; {len(results["missing"])} essenciais sem frase ainda (na lista de aceitos). Cenários lidos de: {results["source"]}.']
     if results.get('installer'):
         rows.append(f'Instalador: {results["installer"]["file"]} (sha256 {results["installer"]["sha256"]}).')
     if results['missing']:
-        rows += ['', 'Sem teste (não cobertos):'] + [f'- {m["id"]} — {m["title"]}' for m in results['missing']]
+        rows += ['', 'Sem frase ainda (não cobertos):'] + [f'- {m["id"]} — {m["title"]}' for m in results['missing']]
     rows += [f'- {r["id"]}: {p}' for r in results['results'] for p in r['problems']]
+    rows += [f'- {r["id"]}: plano, {c}' for r in results['results'] for c in r.get('plan_changes', [])]
+    if results.get('unused_references'):
+        rows.append(f'- referências sem cenário (não reprova): {", ".join(results["unused_references"])}')
     return '\n'.join(rows)
 
 

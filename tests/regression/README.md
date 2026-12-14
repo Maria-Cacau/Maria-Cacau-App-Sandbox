@@ -1,67 +1,66 @@
 # Regressão da release
 
 Tudo da [regressão de release](https://github.com/Maria-Cacau/Maria-Cacau-Actions#regressão-do-app-release) está aqui: o motor,
-os testes do motor, os cenários e os dados de teste. O `Maria-Cacau-Actions` guarda só o workflow que ordena os jobs
+os testes do motor, as frases e os dados de teste. O cenário em si é só o texto dele no Notion. O `Maria-Cacau-Actions` guarda só o workflow que ordena os jobs
 (`Scenarios -> Build + Installer -> Regression -> Validate -> Approval -> Result`) e roda o `engine/cli.py` deste checkout.
 O workflow chamador é o `.github/workflows/regression.yml`; só um PR de uma branch `release/*` para a `main` faz o trabalho.
 
 | Caminho | O que é |
 |---|---|
 | `engine/` | O motor: ler os cenários do Notion, dirigir o app, validar, relatório, veredito, aceitar imagens. `engine/tests/` são os testes dele (`python engine/cli.py selftest`, pacotes fixados em `engine/requirements-linux.txt`) |
-| `scenarios/mcbdd_<n>.py` | O teste de um cenário: uma função `test_*` com `@scenario(...)`, um `ctx.step` por linha Dado/Quando/Então |
-| `registry.json` | Cenário → função de teste e hash do texto para o qual ele foi escrito |
-| `vocabulary.json` | Como o texto nomeia um valor (`counts`, `flags`) e como o relatório o chama (`labels`) |
-| `states.py` | Estados de início declarados, com o reset que evita reabrir o app |
+| `steps/` | O dicionário de frases: um padrão com valores, uma função que age no app ou lê dele. Um módulo por tela (`products.py`, `deliveries.py`, `meta.py`, `settings.py`, `opening.py`), `common.py` para o que vale em mais de uma, `values.py` (os tipos de valor), `worlds.py` (os mundos simulados) e `world.py` (o que a planilha falsa diz) |
+| `PHRASES.md` | A lista das frases que o teste entende, escrita do dicionário (`python engine/cli.py phrases`); um teste confere que está em dia |
 | `screens.py` | Leituras e ações da tela de Produtos e o que toda tela usa (abas, copiar, diálogos de arquivo, cliques por posição) |
 | `screens_deliveries.py`, `screens_settings.py`, `screens_meta.py`, `screens_opening.py`, `screens_meta_world.py` | O mesmo para Entregas, Configurações, Meta e a abertura do app |
 | `reading.py`, `ocr.ps1` | O que a árvore da UI Automation não expõe: texto que o app desenha (OCR do Windows) e o aspecto de um controle (selo "Em uso", botão desativado) |
-| `netmock/` | O app instalado em modo normal contra Meta, Google OAuth e Google Sheets simulados por um `mitmdump` local (opcional, por cenário) |
+| `netmock/` | O app instalado em modo normal contra Meta, Google OAuth e Google Sheets simulados por um `mitmdump` local (opcional, por frase) |
 | `references/<id>/NN.png` | Imagens aceitas, geradas pelo CI (ver [Imagens de referência](#imagens-de-referência)) |
 
 O pytest da suíte rápida **não coleta** esta pasta (`addopts = "--ignore=tests/regression"` no `pyproject.toml`): o motor tem o
 próprio ambiente fixado e seus testes rodam no job `Scenarios` da regressão. O `ruff` do CI olha só o pacote `maria_cacau`.
 
-## Adicionar um cenário
+## O cenário é só o texto dele no Notion
 
-1. Escreva `scenarios/mcbdd_<n>.py` com a função `test_*`. Cada `ctx.step` devolve o que leu pela UI Automation, com a chave do
-   valor esperado no texto (`orders`, `items`, `product:<nome>`...). Use `app.click(id)` para clicar.
-2. Registre o id em `registry.json`: o resumo do job `Scenarios` traz a linha pronta (com o hash) de cada cenário sem teste.
-3. Se o texto do cenário nomeia um valor novo, acrescente-o em `vocabulary.json`.
-4. Abra o PR de release (ou rode em uma branch `release/X.Y.Z`), espere o `Regression` e rode o workflow **regression-accept** na branch
-   de release (Actions → regression-accept → Run workflow) com o id da execução do `Regression`. Ele commita as imagens do
-   artefato em `references/` com o bot; revise o diff das imagens no PR.
+Quem define qual cenário existe, está ativo, entra ou sai é o Notion (Essencial e Ativo). O job `Scenarios` lê os textos ao vivo e casa **cada
+linha inteira** com uma frase do dicionário; uma linha pode juntar frases conhecidas com " e " ou " e depois " (viram ações do mesmo
+passo). Frase desconhecida reprova nesse job, antes de qualquer build, com o cenário, a linha e as 3 frases mais parecidas.
+Os cenários de `allowed-missing` que ainda não têm todas as frases só são listados. Não existe arquivo, registro nem hash por cenário.
 
-Cada `ctx.step` devolve o que leu pela UI Automation, com a chave do valor esperado (`orders`, `product:Bombom`...). Um valor
-prometido que nenhum passo lê reprova. Os cliques usam `app.click(id)` (é o que desenha o anel no GIF). Um cenário é um arquivo
-mais uma linha no `registry.json`:
+**Adicionar, editar, desativar ou tirar um cenário feito de frases conhecidas não muda código.** O que um cenário precisa além das
+linhas sai das frases: o estado de início (`start=`), o mundo simulado (`world=`), os diálogos prometidos (`dialog=`) e o que
+muda sozinho em cada tela (máscaras opcionais do dicionário). Os valores esperados são os valores da frase, lidos do texto.
+
+**Frase nova** = uma função decorada no módulo da tela, com o que ela faz no docstring:
 
 ```python
-# scenarios/mcbdd_2.py
-from regression_api import scenario
-from screens import cards, open_products, query, set_period
-
-
-@scenario(start='products-empty')   # 'launch' = app recém-aberto; changes_settings=True = reinicia o app depois
-def test_query_by_click_updates_cards(ctx):
-    start, end = ctx.value('date_start'), ctx.value('date_end')   # vêm do texto do cenário
-    ctx.step(lambda a: (open_products(a), set_period(a, start, end))[1])   # um ctx.step por linha Dado/Quando/Então
-    ctx.step(query)
-    ctx.step(cards)   # o que o passo devolve é comparado com o valor esperado do texto
+@d.entao('os cards mostram {a:n} pedidos, {b:n} itens e {c:n} produtos', alias=('vejo {a:n} pedidos, {b:n} itens e {c:n} produtos',))
+def cards_mostram(ctx, a, b, c):
+    """Lê os três cards de Produtos."""
+    got = cards(ctx.app)
+    ctx.check('Pedidos', a, got['orders'])      # o esperado vem do texto; o lido, do app
+    ctx.check('Itens a expedir', b, got['items'])
+    ctx.check('SKUs únicos', c, got['products'])
 ```
 
-Três coisas além disso, só para quem precisa:
+- `{nome:tipo}` é um valor (os tipos estão em `steps/values.py`), `[trecho]` é opcional (o valor dele vem `None`), `alias=` são outras
+  redações que existem nos textos (a canônica é a primeira).
+- Todo `Dado` e `Então` precisa comparar algo (`ctx.check`); um que não compara reprova no Validate. Um valor da frase que a função
+  nunca usa é recusado quando o dicionário é carregado. Um `Dado` que descreve dados confere a planilha falsa (`steps/world.py`), e um
+  que descreve o app confere o que o app mostra.
+- `ctx.snap(chave)` guarda a tela num momento que o fim do passo não mostra mais, e `ctx.claim(chave, nome)` (numa linha adiante que
+  lê esse momento) o transforma na imagem extra `NN-nome.png` do passo. Quem não for pedido é descartado.
+- `ctx.mem` guarda o que uma frase leu para outra linha do mesmo cenário.
+- Depois de mexer: `python engine/cli.py phrases` reescreve `PHRASES.md`.
 
-- **Diálogo prometido:** `ctx.step(ação, dialog='Erro DS06')`. A linha promete um diálogo: ele precisa estar aberto na captura e é o
-  único permitido (qualquer outro, ou a falta dele, reprova). Os diálogos do app e os do Windows (abrir/salvar arquivo) são filhos da
-  janela principal na UI Automation; o motor os enxerga e os fecha ao fim do cenário.
-- **Máscara opcional:** `ctx.step(ação, mask_ids=('?meta.order',))`. Um id com `?` só é mascarado quando o controle está na tela (um resultado que
-  pode ou não estar aparecendo); sem o `?`, um controle ausente é erro do passo.
-- **Ambiente próprio:** `@scenario(start='launch', changes_settings=True, environment=função)`. A função roda logo antes de abrir o
-  app e devolve `(variáveis de ambiente do processo, texto da barra de status que indica app pronto)` (ver abaixo, cenários que simulam a rede). O app sempre é aberto de novo.
+Cenário novo: não tem imagem de referência. Abra o PR de release (ou rode em uma branch `release/X.Y.Z`), espere o `Regression` e rode o
+workflow **regression-accept** na branch de release (Actions → regression-accept → Run workflow) com o id da execução do `Regression`.
+Ele commita as imagens do artefato e o `plan.json` (a frase e os valores de cada linha) em `references/<id>/` com o bot; revise o diff
+das imagens no PR. Um texto editado mantém a comparação com as imagens aceitas; o relatório mostra quais linhas mudaram desde a
+última aceitação. Referência de cenário que saiu do Notion só é listada.
 
-**Reaproveitar o app aberto:** cenários que começam do mesmo estado declarado (`start='products-empty'`) não reabrem o
-app: o motor chama a função de `STATES`. O app reabre quando o cenário pede `launch`, quando o anterior falhou ou
-declarou `changes_settings=True`, ou quando o reset falha.
+**Reaproveitar o app aberto:** cenários que começam do mesmo estado (`start='products-empty'`) não reabrem o
+app: o motor chama a função de `d.states`. O app reabre quando o cenário pede `launch`, quando o anterior falhou ou
+rodou num mundo simulado, ou quando o reset falha.
 
 **Evidência:** o artefato `evidencias-<versão>` traz `index.html` e os `<id>.html` (abrem com duplo clique), `results.json`, os GIFs,
 as imagens, o `installer.json` e `SHA256SUMS`. O push do bot do `regression-accept` dispara o PR de novo.
@@ -72,14 +71,14 @@ as imagens, o `installer.json` e `SHA256SUMS`. O push do bot do `regression-acce
 
 ## Cenários que simulam a rede
 
-Um cenário com `environment=netmock.prepared(...)` abre o app **sem** `MC_ENVIRONMENT=test`, com a pasta de dados semeada
+Uma frase com `world=` (`steps/worlds.py`, em cima de `netmock.prepared(...)`) abre o app **sem** `MC_ENVIRONMENT=test`, com a pasta de dados semeada
 (`%USERPROFILE%\.mariacacau`: certificado, planilhas, credencial da Meta) e com `HTTPS_PROXY` apontando para um `mitmdump` que responde
 como Meta, Google OAuth e Google Sheets e derruba qualquer outro host. Nada sai da máquina; o que a Meta recebeu sai do registro do
 simulador (`SIMULATION.meta_events()`). `netmock/requirements.txt` fixa o `mitmproxy` e é instalado só quando o primeiro cenário pede.
 
 `netmock/sheet.json` é a planilha falsa do ambiente de teste; o teste unitário `tests/unit/regression/test_netmock_sheet.py` falha se ela
 ficar diferente de `maria_cacau.testing.data`. As datas de 1º pagamento dos pedidos da Meta (91xxx) são deslocadas para hoje a cada
-início, então a janela de 7 dias vale em qualquer dia. Pedidos de Produtos e Entregas têm datas fixas de dez/2026 e jan/2027 e as
+início, então a janela de 7 dias vale em qualquer dia. `steps/world.py` lê essa mesma planilha para conferir cada `Dado` e para calcular o que a tela deve mostrar. Pedidos de Produtos e Entregas têm datas fixas de dez/2026 e jan/2027 e as
 consultas informam a data, então não dependem de "hoje".
 
 ## Imagens de referência

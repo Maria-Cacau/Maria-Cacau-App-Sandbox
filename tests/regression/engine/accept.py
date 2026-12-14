@@ -3,7 +3,8 @@
     gh run download <run id> -n regression -D /tmp/regression-run
     python cli.py accept /tmp/regression-run <references dir> [MCBDD-2 ...]
 
-Then commit on a branch and open a PR: a person reviews the image diff there. References must come from the CI
+Each scenario's plan (the phrase and the values of each line) is kept as plan.json next to its images, so a later report shows which line
+changed since. Then commit on a branch and open a PR: a person reviews the image diff there. References must come from the CI
 machine (the run's own artifact), never from a developer PC. Without ids, every scenario folder is accepted."""
 
 import json
@@ -28,4 +29,7 @@ def accept(run: pathlib.Path, references: pathlib.Path, ids: list[str]) -> list[
         target.mkdir(parents=True)
         for png in sorted(folder.glob('[0-9][0-9]*.png')):
             shutil.copy(png, target / png.name)
+        record = json.loads((folder / 'scenario.json').read_text(encoding='utf-8'))
+        if 'plan' in record:
+            (target / 'plan.json').write_text(json.dumps(record['plan'], ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     return [p.name for p in folders]

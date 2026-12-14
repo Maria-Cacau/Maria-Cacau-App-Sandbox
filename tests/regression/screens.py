@@ -1,4 +1,5 @@
-"""Helpers shared by the scenario tests: how to reach and read the Produtos screen through UI Automation."""
+"""Helpers the phrases use: how to reach and read the Produtos screen through UI Automation. pywinauto is imported where it is
+used, so the Scenarios job can import the phrases on Linux."""
 
 import os
 import pathlib
@@ -6,13 +7,17 @@ import re
 import subprocess
 import tempfile
 
-from pywinauto import clipboard, keyboard, mouse
-
 DATES = ('products.date_start.field', 'products.date_end.field')
 
 
 def status(app) -> str:
     return app.text_of('status_bar.text')
+
+
+def current_screen(app) -> str:
+    """The screen that is open, read from the controls on it."""
+    ids = app.ids()
+    return next((name for name, marker in (('products', 'products.query'), ('deliveries', 'deliveries.query'), ('meta', 'meta.search'), ('settings', 'settings.connect')) if marker in ids), '')
 
 
 def open_products(app) -> None:
@@ -83,6 +88,7 @@ def click_named(app, title: str, control_type: str) -> None:
 
 def click_point(app, x: int, y: int) -> None:
     """Clicks a point of the screen; for a control the tree does not list (the buttons inside a table row)."""
+    from pywinauto import mouse
     if app.recorder:
         left, top, _, _ = app.bounds()
         app.recorder.click([x - left - 6, y - top - 6, x - left + 6, y - top + 6])
@@ -91,12 +97,14 @@ def click_point(app, x: int, y: int) -> None:
 
 def paste_into(app, auto_id: str, text: str) -> None:
     """Replaces the text of an edit by pasting it (typing would trip over the field's own key handling)."""
+    from pywinauto import keyboard
     subprocess.run(['clip'], input=text.encode('ascii'), check=True)
     app.click(auto_id)
     keyboard.send_keys('^a^v')
 
 
 def clipboard_text() -> str:
+    from pywinauto import clipboard
     return clipboard.GetData().replace('\r\n', '\n')
 
 
@@ -115,6 +123,7 @@ def copied(app, button: str) -> str:
 
 def choose_file(app, path: pathlib.Path, accept: str = '1') -> None:
     """Answers the Windows file dialog the app opened: types the path in "File name" and presses its default button."""
+    from pywinauto import keyboard
     dialog = app.window.child_window(control_type='Window', found_index=0)
     dialog.wait('exists', timeout=20)
     name = next(f for f in FILE_NAME_FIELDS if dialog.child_window(auto_id=f, control_type='Edit').exists())

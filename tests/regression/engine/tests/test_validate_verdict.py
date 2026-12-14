@@ -12,18 +12,19 @@ import validate
 import verdict
 
 TEXT = 'Dado que a\nQuando b\nEntão vejo 3 pedidos e 80 itens'
-VOCABULARY = {'glue': ['vejo'], 'counts': {'pedido': 'orders', 'iten': 'items'}, 'labels': {'orders': 'Pedidos', 'items': 'Itens a expedir'}}
+CHECKS = [{'label': 'Pedidos', 'expected': 3, 'read': 3, 'ok': True}, {'label': 'Itens a expedir', 'expected': 80, 'read': 80, 'ok': True}]
 
 
-def write_run(root, reads_then, image_value=250, ok=True, dialogs=()):
+def write_run(root, checks=CHECKS, image_value=250, ok=True, dialogs=(), plan=None):
     folder = root / 'reg' / 'MCBDD-9'
     folder.mkdir(parents=True)
     steps = []
-    for n, (keyword, text) in enumerate([('Dado', 'que a'), ('Quando', 'b'), ('Então', 'vejo 3 pedidos e 80 itens')], 1):
+    for n, (keyword, kind, text) in enumerate([('Dado', 'dado', 'que a'), ('Quando', 'quando', 'b'), ('Então', 'então', 'vejo 3 pedidos e 80 itens')], 1):
         Image.fromarray(np.full((40, 60, 3), image_value if n == 3 else 250, np.uint8)).save(folder / f'{n:02d}.png')
-        steps.append({'n': n, 'keyword': keyword, 'text': text, 'shot': f'{n:02d}.png', 'ok': ok, 'error': '', 'reads': reads_then if n == 3 else {},
-                      'masks': [], 'dialogs': list(dialogs) if n == 3 else []})
-    (folder / 'scenario.json').write_text(json.dumps({'text_hash': 'h', 'steps': steps, 'session': 'launched'}))
+        found = checks if n in (1, 3) else []
+        steps.append({'n': n, 'keyword': keyword, 'kind': kind, 'text': text, 'shot': f'{n:02d}.png', 'ok': ok, 'error': '', 'checks': found,
+                      'reads': {c['label']: c['read'] for c in found}, 'masks': [], 'dialogs': list(dialogs) if n == 3 else []})
+    (folder / 'scenario.json').write_text(json.dumps({'text_hash': 'h', 'steps': steps, 'session': 'launched', 'plan': plan or [[['a.b', {}]], [['a.c', {}]], [['a.d', {'n': 3}]]]}))
     refs = root / 'refs' / 'MCBDD-9'
     refs.mkdir(parents=True)
     for n in (1, 2, 3):
@@ -31,8 +32,7 @@ def write_run(root, reads_then, image_value=250, ok=True, dialogs=()):
 
 
 def run(root):
-    entry = {'id': 'MCBDD-9', 'test': 'test_x'}
-    return validate.validate_scenario(entry, {'title': 't', 'text': TEXT, 'text_hash': 'h'}, root / 'reg', root / 'refs', root / 'ev', VOCABULARY)
+    return validate.validate_scenario({'id': 'MCBDD-9', 'title': 't', 'text': TEXT, 'text_hash': 'h'}, root / 'reg', root / 'refs', root / 'ev')
 
 
 class ValidateTests(unittest.TestCase):
@@ -51,7 +51,7 @@ class ValidateTests(unittest.TestCase):
     def test_masks_that_hide_most_of_the_image_fail(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
-            write_run(root, reads_then={'orders': 3, 'items': 80})
+            write_run(root)
             self.edit_step(root, 3, masks=[[0, 0, 60, 40]], size=[60, 40])
             result = run(root)
             self.assertFalse(result['ok'])
@@ -60,14 +60,14 @@ class ValidateTests(unittest.TestCase):
     def test_small_masks_are_fine(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
-            write_run(root, reads_then={'orders': 3, 'items': 80})
+            write_run(root)
             self.edit_step(root, 3, masks=[[0, 0, 10, 10]], size=[60, 40])
             self.assertTrue(run(root)['ok'])
 
     def test_a_missing_png_is_a_failure_of_the_scenario_not_a_crash(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
-            write_run(root, reads_then={'orders': 3, 'items': 80})
+            write_run(root)
             (root / 'reg' / 'MCBDD-9' / '03.png').unlink()
             result = run(root)
             self.assertFalse(result['ok'])
@@ -76,7 +76,7 @@ class ValidateTests(unittest.TestCase):
     def test_an_extra_photo_is_compared_with_its_own_reference(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
-            write_run(root, reads_then={'orders': 3, 'items': 80})
+            write_run(root)
             Image.fromarray(np.full((40, 60, 3), 250, np.uint8)).save(root / 'reg' / 'MCBDD-9' / '03-falha.png')
             self.edit_step(root, 3, photos=[{'shot': '03-falha.png', 'masks': [], 'size': [60, 40]}])
             self.assertIn('sem imagem de referência', str(run(root)['problems']))
@@ -86,37 +86,43 @@ class ValidateTests(unittest.TestCase):
             self.assertIn('03-falha.png', str(run(root)['problems']))
 
     def test_everything_matches(self):
-        self.assertTrue(self.check(reads_then={'orders': 3, 'items': 80})['ok'])
+        self.assertTrue(self.check()['ok'])
 
-    def test_rows_use_the_labels_of_the_screen(self):
-        result = self.check(reads_then={'orders': 3, 'items': 80})
-        self.assertEqual([e['label'] for e in result['expectations']], ['Pedidos', 'Itens a expedir'])
+    def test_rows_are_one_per_comparison_the_step_made(self):
+        result = self.check()
+        self.assertEqual([e['label'] for e in result['expectations']], ['Pedidos', 'Itens a expedir', 'Pedidos', 'Itens a expedir'])
         self.assertEqual([r['label'] for r in result['steps'][2]['reads']], ['Pedidos', 'Itens a expedir'])
 
-    def test_a_promise_in_the_text_that_no_value_covers_fails(self):
-        scenario = {'text': 'Dado a\nQuando b\nEntão vejo 3 pedidos, 80 itens e 7 caixas'}
-        problems = validate.check_expectations(scenario, {'steps': [{}, {}, {'reads': {'orders': 3, 'items': 80}}]}, VOCABULARY)[1]
-        self.assertIn('7 caixas', str(problems))
-
-    def test_a_value_promised_twice_with_different_numbers_fails(self):
-        scenario = {'text': 'Dado a\nQuando b\nEntão vejo 3 pedidos\nE vejo 9 pedidos'}
-        problems = validate.check_expectations(scenario, {'steps': [{}, {}, {'reads': {'orders': 3}}, {'reads': {'orders': 9}}]}, VOCABULARY)[1]
-        self.assertIn('dois valores diferentes', str(problems))
+    def test_a_given_or_then_line_that_compared_nothing_promised_something_no_check_covers(self):
+        result = self.check(checks=[])
+        self.assertFalse(result['ok'])
+        self.assertIn('a linha 1', str(result['problems']))
+        self.assertIn('a linha 3', str(result['problems']))
+        self.assertNotIn('a linha 2', str(result['problems']))  # a Quando line may compare nothing
 
     def test_wrong_read_value_fails(self):
-        result = self.check(reads_then={'orders': 4, 'items': 80})
+        result = self.check(checks=[{'label': 'Pedidos', 'expected': 3, 'read': 4, 'ok': False}])
         self.assertFalse(result['ok'])
         self.assertIn('valor lido diferente', str(result['problems']))
 
-    def test_expected_value_no_check_covers_fails(self):
-        result = self.check(reads_then={'orders': 3})
-        self.assertFalse(result['ok'])
-        self.assertIn('nenhuma verificação cobre', str(result['problems']))
+    def test_the_plan_is_compared_with_the_one_accepted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            write_run(root)
+            self.assertEqual((run(root)['plan_status'], run(root)['plan_changes']), ('sem plano aceito', []))
+            accepted = [[['a.b', {}]], [['a.c', {}]], [['a.d', {'n': 2}]]]
+            (root / 'refs' / 'MCBDD-9' / 'plan.json').write_text(json.dumps(accepted))
+            result = run(root)
+            self.assertEqual(result['plan_status'], 'mudou desde a aceitação')
+            self.assertEqual(result['plan_changes'], ["linha 3: [['a.d', {'n': 2}]] -> [['a.d', {'n': 3}]]"])
+            self.assertTrue(result['ok'])  # a changed plan is information; the images and the values judge
+            (root / 'refs' / 'MCBDD-9' / 'plan.json').write_text(json.dumps([[['a.b', {}]], [['a.c', {}]], [['a.d', {'n': 3}]]]))
+            self.assertEqual(run(root)['plan_status'], 'igual ao aceito')
 
     def test_altered_image_fails_and_leaves_reference_and_diff(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
-            write_run(root, reads_then={'orders': 3, 'items': 80}, image_value=0)
+            write_run(root, image_value=0)
             self.assertFalse(run(root)['ok'])
             self.assertTrue((root / 'ev' / 'MCBDD-9' / 'ref-03.png').is_file())
             self.assertTrue((root / 'ev' / 'MCBDD-9' / 'diff-03.png').is_file())
@@ -125,26 +131,26 @@ class ValidateTests(unittest.TestCase):
     def test_missing_reference_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
-            write_run(root, reads_then={'orders': 3, 'items': 80})
+            write_run(root)
             (root / 'refs' / 'MCBDD-9' / '02.png').unlink()
             self.assertIn('sem imagem de referência', str(run(root)['problems']))
 
     def test_unexpected_dialog_fails(self):
-        self.assertFalse(self.check(reads_then={'orders': 3, 'items': 80}, dialogs=['Erro | falhou'])['ok'])
+        self.assertFalse(self.check(dialogs=['Erro | falhou'])['ok'])
 
     def test_a_step_that_failed_while_running_fails(self):
-        self.assertFalse(self.check(reads_then={'orders': 3, 'items': 80}, ok=False)['ok'])
+        self.assertFalse(self.check(ok=False)['ok'])
 
     def test_missing_run_folder_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
-            result = validate.validate_scenario({'id': 'MCBDD-9', 'test': 't'}, {'title': 't', 'text': TEXT, 'text_hash': 'h'}, root / 'reg', root / 'refs', root / 'ev')
+            result = validate.validate_scenario({'id': 'MCBDD-9', 'title': 't', 'text': TEXT, 'text_hash': 'h'}, root / 'reg', root / 'refs', root / 'ev')
             self.assertFalse(result['ok'])
 
 
-def results(ok=True, installer=True, missing=(), allowed=(), problems=(), orphans=()):
+def results(ok=True, installer=True, missing=(), allowed=(), problems=(), unused=()):
     return {'results': [{'id': 'A', 'title': 'a', 'ok': ok, 'steps': [], 'problems': []}], 'installer': {'file': 'x.exe', 'sha256': 'abc'} if installer else None,
-            'missing': list(missing), 'allowed_missing': list(allowed), 'problems': list(problems), 'orphans': list(orphans)}
+            'missing': list(missing), 'allowed_missing': list(allowed), 'problems': list(problems), 'unused_references': list(unused)}
 
 
 class VerdictTests(unittest.TestCase):
@@ -165,10 +171,10 @@ class VerdictTests(unittest.TestCase):
         self.assertTrue(verdict.verdict(results(missing=missing, allowed=['B', 'C']))[0])
         self.assertFalse(verdict.verdict(results(missing=missing, allowed=['B']))[0])
 
-    def test_a_registry_entry_of_a_scenario_that_is_not_essential_any_more_is_red(self):
-        self.assertFalse(verdict.verdict(results(orphans=['MCBDD-9']))[0])
+    def test_references_of_a_scenario_that_is_gone_are_reported_and_never_red(self):
+        self.assertTrue(verdict.verdict(results(unused=['MCBDD-9']))[0])
 
-    def test_a_registry_problem_is_red_even_with_the_allowed_list(self):
+    def test_a_scenario_with_an_unknown_phrase_is_red_even_with_the_allowed_list(self):
         self.assertFalse(verdict.verdict(results(problems=[{'id': 'B'}]))[0])
 
 
@@ -231,7 +237,7 @@ class EvidenceTests(unittest.TestCase):
             self.assertEqual(index.name, 'index.html')
             self.assertIn('MCBDD-9', page)
             self.assertNotIn('x</script>', page)  # the data cannot close the script tag
-            self.assertIn('Essenciais sem teste', page)
+            self.assertIn('Essenciais sem frase ainda', page)
             self.assertIn('${esc(r.id)}.html', page)  # the index links each scenario page
             scenario = (root / 'A.html').read_text(encoding='utf-8')
             self.assertIn('data:image/gif;base64,', scenario)

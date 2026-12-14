@@ -1,12 +1,13 @@
 """Entry point of the release regression: `python tests/regression/engine/cli.py <command>`. Inputs come from environment variables.
 
   selftest    the unit tests of this engine (stdlib unittest, pinned requirements-linux.txt)
-  scenarios   Scenarios job: scope, pre-merge wait, Notion read, registry check
+  scenarios   Scenarios job: scope, pre-merge wait, Notion read, every line matched against the phrases
   resolution  sets the display size (Windows)
   run         Regression job: installs and drives the app (Windows)
   validate    Validate job, part 1: results.json, index.html and one page per scenario, SHA256SUMS, job summary
   verdict     Validate job, part 2: red when the evidence is not good
   result      Result job
+  phrases     writes PHRASES.md, the list of phrases the tests understand, from the dictionary of the app (a test keeps it current)
   accept      python cli.py accept <run dir> <references dir> [ids...]   (by hand)
               python cli.py accept                                        (Accept references job: RUN_DIR, TESTS_DIR, IDS, HEAD_REF)"""
 
@@ -15,7 +16,7 @@ import os
 import pathlib
 import sys
 
-COMMANDS = ('selftest', 'scenarios', 'resolution', 'run', 'validate', 'verdict', 'result', 'accept')
+COMMANDS = ('selftest', 'scenarios', 'resolution', 'run', 'validate', 'verdict', 'result', 'accept', 'phrases')
 
 
 def selftest() -> int:
@@ -24,6 +25,16 @@ def selftest() -> int:
     here = pathlib.Path(__file__).resolve().parent / 'tests'
     result = unittest.TextTestRunner(verbosity=1).run(unittest.defaultTestLoader.discover(str(here), top_level_dir=str(here)))
     return 0 if result.wasSuccessful() else 1
+
+
+def phrases_job() -> int:
+    import layout
+    import page
+
+    tests = pathlib.Path(__file__).resolve().parent.parent
+    (tests / 'PHRASES.md').write_text(page.render(layout.dictionary(tests)), encoding='utf-8')
+    print(f'{tests / "PHRASES.md"} written')
+    return 0
 
 
 def validate_job(env: dict) -> int:
@@ -100,6 +111,8 @@ def main(argv: list[str], env: dict | None = None) -> int:
         return runner.job(env)
     if command == 'validate':
         return validate_job(env)
+    if command == 'phrases':
+        return phrases_job()
     if command == 'verdict':
         return verdict_job(env)
     if command == 'result':

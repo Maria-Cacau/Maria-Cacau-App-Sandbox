@@ -63,6 +63,15 @@ class AcceptJobTests(unittest.TestCase):
             self.assertEqual((root / 'tests' / 'references' / 'MCBDD-2' / '01.png').read_bytes(), b'MCBDD-2')
             self.assertFalse((root / 'tests' / 'references' / 'MCBDD-1' / 'run.gif').exists())
 
+    def test_the_plan_of_each_scenario_is_kept_next_to_its_images(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            run = run_dir(root)
+            (run / 'MCBDD-2' / 'scenario.json').write_text(json.dumps({'id': 'MCBDD-2', 'fatal': '', 'steps': [], 'plan': [[['a.b', {'n': 3}]]]}))
+            self.assertEqual(accept(root)[0], 0)
+            self.assertEqual(json.loads((root / 'tests' / 'references' / 'MCBDD-2' / 'plan.json').read_text()), [[['a.b', {'n': 3}]]])
+            self.assertFalse((root / 'tests' / 'references' / 'MCBDD-1' / 'plan.json').exists())  # an old run with no plan
+
     def test_ids_limit_the_scenarios(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)

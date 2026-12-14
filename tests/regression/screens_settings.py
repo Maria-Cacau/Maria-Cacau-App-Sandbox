@@ -1,14 +1,10 @@
-"""Helpers shared by the scenario tests: how to reach and read Configurações.
+"""Helpers the phrases use: how to reach and read Configurações.
 
 The sheets table lists names and ids to UI Automation, but its badge and its buttons are not in the tree, so the
 "Em uso" mark and the state of Usar come from the pixels of the row and the buttons are clicked by position."""
 
 import json
 import pathlib
-
-from pywinauto import keyboard
-
-import psutil
 
 import reading
 from netmock import SIMULATION
@@ -87,6 +83,7 @@ def fill_form(app, link_text: str, name: str) -> None:
     if name:
         paste_into(app, 'settings.name.field', name)
     else:
+        from pywinauto import keyboard
         app.click('settings.name.field')
         keyboard.send_keys('^a{BACKSPACE}')
 
@@ -152,6 +149,7 @@ def account_file(name: str) -> pathlib.Path:
 
 def close_the_window(app) -> None:
     """Closes the window the way a person does and waits for the app's process to end."""
+    import psutil
     pid = app.pid
     app.window.close()
     if not app.until(lambda: not psutil.pid_exists(pid), 20):
