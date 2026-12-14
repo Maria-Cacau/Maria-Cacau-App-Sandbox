@@ -64,7 +64,7 @@ jobs:
           tests-dir: tests/regression
           head-ref: ${{ env.HEAD_REF }}
           head-sha: ${{ inputs.head-sha || github.event.pull_request.head.sha }}
-          allow-missing: 'true'
+          allowed-missing: MCBDD-87 MCBDD-88 MCBDD-89 MCBDD-90 MCBDD-91 MCBDD-92 MCBDD-93 MCBDD-94 MCBDD-108
           notion-token: ${{ secrets.NOTION_EVIDENCE_TOKEN }}
           notion-data-source: 4358775d-8565-81bc-ab48-000bfdd5ae90
           github-token: ${{ github.token }}

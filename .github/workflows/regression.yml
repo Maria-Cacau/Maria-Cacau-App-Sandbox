@@ -20,7 +20,7 @@ jobs:
       # Identifies the app to Windows; the same value as app-distribution.yml. It never changes.
       app-id: D68E7972-373F-4899-9F20-06DF1460B5F2
       include-package-data: tzdata mc_designsystem
-      allow-missing: true
+      allowed-missing: MCBDD-87 MCBDD-88 MCBDD-89 MCBDD-90 MCBDD-91 MCBDD-92 MCBDD-93 MCBDD-94 MCBDD-108
       approval-environment: release-evidence-test
     secrets:
       notion-token: ${{ secrets.NOTION_EVIDENCE_TOKEN }}
