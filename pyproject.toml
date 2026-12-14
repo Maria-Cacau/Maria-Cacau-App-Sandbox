@@ -55,3 +55,9 @@ markers = ["scenario(id): id do cenário aprovado que o teste automatizado cobre
 [tool.maria-cacau]
 year    = "2026"
 company = "KINGS"
+
+[tool.coverage.report]
+fail_under = 0
+
+[tool.diff_cover]
+fail_under = 0
