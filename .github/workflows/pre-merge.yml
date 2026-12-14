@@ -1,0 +1,32 @@
+name: Pre-merge
+# Stand-in for the real Pre-merge workflow: same job names, fake work.
+on:
+  pull_request:
+    branches: [test/regression-base]
+concurrency:
+  group: premerge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: Verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: .github/scripts/step.sh verify
+  ci:
+    name: CI
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: .github/scripts/step.sh ci
+  result:
+    name: Pre-merge Result
+    needs: ci
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: .github/scripts/aggregate.sh "${{ needs.ci.result }}"
