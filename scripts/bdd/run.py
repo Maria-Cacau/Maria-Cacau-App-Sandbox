@@ -3,6 +3,7 @@
 Each scenario is Given/When/Then steps with an assertion on the UI, a screenshot per step and a
 timing; a GIF records the whole run and report.html lists everything."""
 
+import ctypes
 import html
 import json
 import os
@@ -10,6 +11,7 @@ import pathlib
 import subprocess
 import sys
 import threading
+from ctypes import wintypes
 import time
 from collections.abc import Callable
 
@@ -200,6 +202,18 @@ def setup() -> None:
     time.sleep(3)
     instances('after-launch')
     diag.append({'windows': [(w.element_info.process_id, w.handle, w.window_text()) for w in Desktop(backend='uia').windows()]})
+    if main_window is not None:
+        user32 = ctypes.windll.user32
+        user32.SetProcessDPIAware()
+        user32.ShowWindow(main_window.handle, 3)  # SW_MAXIMIZE
+        time.sleep(3)
+        rect = wintypes.RECT()
+        user32.GetWindowRect(main_window.handle, ctypes.byref(rect))
+        dpi = ctypes.windll.shcore.GetScaleFactorForDevice(0)
+        diag.append({'screen': [user32.GetSystemMetrics(0), user32.GetSystemMetrics(1)],
+                     'window': [rect.right - rect.left, rect.bottom - rect.top], 'dpi_scale_percent': dpi})
+        step('Then the screen is 1920 wide and the window is maximized', lambda: (
+            user32.GetSystemMetrics(0) == 1920 and rect.right - rect.left >= 1900) or repr(diag[-1]))
     step('Then the UIA tree is readable', lambda: main_window is not None and until(lambda: 'status_bar.trailing' in ids(), 30))
     if main_window is not None:
         rows = [{'type': e.element_info.control_type, 'name': e.element_info.name, 'id': e.element_info.automation_id,
@@ -235,6 +249,26 @@ def scenarios_run() -> None:
              lambda: until(lambda: any('não configurados' in t for t in dialog_texts()), 20))
 
 
+def widths() -> None:
+    scenario('4. Configurações buttons across window widths')
+    user32 = ctypes.windll.user32
+    handle = main_window.handle
+    step('Given I am on Configurações', lambda: open_screen('settings'))
+    for width in (1024, 1280, 1366, 1440, 1920):
+        def resize(width: int = width) -> object:
+            user32.ShowWindow(handle, 9)  # SW_RESTORE
+            user32.MoveWindow(handle, 0, 0, width, 1000, True)
+            time.sleep(2)
+            rect = wintypes.RECT()
+            user32.GetWindowRect(handle, ctypes.byref(rect))
+            buttons = {e.window_text(): e.rectangle().width() for e in main_window.descendants()
+                       if e.element_info.control_type == 'Button' and e.window_text().startswith(('Renom', 'Remov'))}
+            diag.append({'width': width, 'window': [rect.right - rect.left, rect.bottom - rect.top], 'buttons': buttons})
+            return rect.right - rect.left == width or repr(diag[-1])
+        step(f'When the window is {width} px wide', resize)
+    diag.append('buttons-note: UIA name is the full text even when painted cut; judge by screenshots')
+
+
 def report() -> None:
     rows = []
     for sc in scenarios:
@@ -257,6 +291,7 @@ try:
     setup()
     if main_window is not None:
         scenarios_run()
+        widths()
 except Exception as error:
     print('ERR', repr(error), flush=True)
 finally:
