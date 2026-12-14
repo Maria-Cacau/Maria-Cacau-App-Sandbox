@@ -20,7 +20,7 @@ on:
         description: Branch whose scenario tests and references are used
         required: false
         type: string
-        default: release/6.0.0-test-regression
+        default: release/6.0.0-test-scenarios
       head-sha:
         description: Head commit of the pull request (the one with the pre-merge check)
         required: false
@@ -33,7 +33,7 @@ on:
 permissions: {}
 
 env:
-  HEAD_REF: release/6.0.0-test-regression
+  HEAD_REF: release/6.0.0-test-scenarios
   TESTS_DIR: tests/regression
 
 jobs:
@@ -52,10 +52,15 @@ jobs:
         with:
           ref: ${{ inputs.code-ref || (github.event.label.name == 'fast-negative' && 'test/reg-real-negative' || github.head_ref) }}
           persist-credentials: false
+      - id: pick
+        run: python .github/scripts/fast_ids.py "$LABEL"
+        env:
+          LABEL: ${{ github.event.label.name }}
       - id: scenarios
-        uses: Maria-Cacau/Maria-Cacau-Actions/actions/app-regression@feat/app-regression
+        uses: Maria-Cacau/Maria-Cacau-Actions/actions/app-regression@feat/regression-softer-click
         with:
           command: scenarios
+          only: ${{ steps.pick.outputs.only }}
           tests-dir: tests/regression
           head-ref: ${{ env.HEAD_REF }}
           head-sha: ${{ inputs.head-sha || github.event.pull_request.head.sha }}
@@ -115,12 +120,12 @@ jobs:
           name: scenarios
           path: scenarios
 
-      - uses: Maria-Cacau/Maria-Cacau-Actions/actions/app-regression@feat/app-regression
+      - uses: Maria-Cacau/Maria-Cacau-Actions/actions/app-regression@feat/regression-softer-click
         with:
           command: resolution
           requirements: windows
 
-      - uses: Maria-Cacau/Maria-Cacau-Actions/actions/app-regression@feat/app-regression
+      - uses: Maria-Cacau/Maria-Cacau-Actions/actions/app-regression@feat/regression-softer-click
         with:
           command: run
           tests-dir: tests/regression
@@ -159,7 +164,7 @@ jobs:
           name: regression
           path: regression
 
-      - uses: Maria-Cacau/Maria-Cacau-Actions/actions/app-regression@feat/app-regression
+      - uses: Maria-Cacau/Maria-Cacau-Actions/actions/app-regression@feat/regression-softer-click
         with:
           command: validate
           requirements: linux
@@ -175,7 +180,7 @@ jobs:
           path: evidence
           if-no-files-found: ignore
 
-      - uses: Maria-Cacau/Maria-Cacau-Actions/actions/app-regression@feat/app-regression
+      - uses: Maria-Cacau/Maria-Cacau-Actions/actions/app-regression@feat/regression-softer-click
         with:
           command: verdict
 
@@ -199,7 +204,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions: {}
     steps:
-      - uses: Maria-Cacau/Maria-Cacau-Actions/actions/app-regression@feat/app-regression
+      - uses: Maria-Cacau/Maria-Cacau-Actions/actions/app-regression@feat/regression-softer-click
         with:
           command: result
           needs: ${{ toJSON(needs) }}
