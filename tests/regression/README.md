@@ -18,9 +18,9 @@ o motor, o grafo e o relatório ficam no `Maria-Cacau-Actions`; aqui fica o que 
    valor esperado no texto (`orders`, `items`, `product:<nome>`...). Use `app.click(id)` para clicar.
 2. Registre o id em `registry.json`: o resumo do job `Scenarios` traz a linha pronta (com o hash) de cada cenário sem teste.
 3. Se o texto do cenário nomeia um valor novo, acrescente-o em `vocabulary.json`.
-4. Abra o PR de release (ou rode em uma branch `release/X.Y.Z`), baixe o artefato `regression` e aceite as imagens:
-   `python <Maria-Cacau-Actions>/actions/app-regression/engine/cli.py accept <pasta> tests/regression/references MCBDD-<n>`.
-   Revise as imagens no PR.
+4. Abra o PR de release (ou rode em uma branch `release/X.Y.Z`), espere o `Regression` e rode o workflow **regression-accept** na branch
+   de release (Actions → regression-accept → Run workflow) com o id da execução do `Regression`. Ele commita as imagens do
+   artefato em `references/` com o bot; revise o diff das imagens no PR.
 
 > [!NOTE]
 > As imagens de `references/` precisam vir de uma execução do CI com a build atual: a janela mudou (Ajuda dentro de
