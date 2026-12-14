@@ -25,12 +25,12 @@ def request(token: str, method: str, path: str, body=None) -> tuple[int, dict]:
 
 
 def feature_probe(token: str, data_source: str) -> None:
-    status, found = request(token, 'POST', f'/v1/data_sources/{data_source}/query', {'page_size': 1, 'filter': notion.FILTER})
-    relation = found['results'][0]['properties']['Feature']['relation'] if status == 200 and found['results'] else []
-    if not relation:
-        print(f'FEATURE PROBE: scenario query HTTP {status}, no Feature relation to follow')
+    status, found = request(token, 'POST', f'/v1/data_sources/{data_source}/query', {'page_size': 100, 'filter': notion.FILTER})
+    linked = [p['properties']['Feature']['relation'][0]['id'] for p in found.get('results', []) if p['properties'].get('Feature', {}).get('relation')]
+    print(f'FEATURE PROBE: scenario query HTTP {status}, {len(found.get("results", []))} scenarios, {len(linked)} with a Feature relation')
+    if not linked:
         return
-    status, page = request(token, 'GET', f'/v1/pages/{relation[0]["id"]}')
+    status, page = request(token, 'GET', f'/v1/pages/{linked[0]}')
     title = ''.join(t['plain_text'] for p in page.get('properties', {}).values() if p['type'] == 'title' for t in p['title']) if status == 200 else ''
     print(f'FEATURE PROBE: Feature page HTTP {status}, title {title!r}')
 
