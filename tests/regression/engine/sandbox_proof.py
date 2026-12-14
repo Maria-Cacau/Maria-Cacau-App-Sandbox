@@ -24,13 +24,13 @@ def request(token: str, method: str, path: str, body=None) -> tuple[int, dict]:
         return error.code, {}
 
 
-def feature_probe(token: str, data_source: str) -> None:
+def feature_probe(token: str, data_source: str, known: str = '') -> None:
     status, found = request(token, 'POST', f'/v1/data_sources/{data_source}/query', {'page_size': 100, 'filter': notion.FILTER})
     linked = [p['properties']['Feature']['relation'][0]['id'] for p in found.get('results', []) if p['properties'].get('Feature', {}).get('relation')]
     print(f'FEATURE PROBE: scenario query HTTP {status}, {len(found.get("results", []))} scenarios, {len(linked)} with a Feature relation')
-    if not linked:
+    if not linked and not known:
         return
-    status, page = request(token, 'GET', f'/v1/pages/{linked[0]}')
+    status, page = request(token, 'GET', f'/v1/pages/{(linked or [known])[0]}')
     title = ''.join(t['plain_text'] for p in page.get('properties', {}).values() if p['type'] == 'title' for t in p['title']) if status == 200 else ''
     print(f'FEATURE PROBE: Feature page HTTP {status}, title {title!r}')
 
@@ -43,5 +43,5 @@ def apply(data: dict, env: dict, tests: pathlib.Path) -> list[str]:
         text = notion.normalize(extra['text'])
         data['scenarios'].append({'id': extra['id'], 'title': extra['title'], 'text': text, 'text_hash': notion.text_hash(text), 'last_edited': 'local'})
     if proof.get('feature_probe'):
-        feature_probe(env.get('NOTION_TOKEN', '').strip(), env.get('NOTION_DATA_SOURCE', '').strip())
+        feature_probe(env.get('NOTION_TOKEN', '').strip(), env.get('NOTION_DATA_SOURCE', '').strip(), proof.get('feature_page_id', ''))
     return proof.get('only', [])
