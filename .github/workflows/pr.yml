@@ -12,7 +12,7 @@ jobs:
       actions: write
       contents: read
       pull-requests: read
-    uses: Maria-Cacau/Maria-Cacau-Actions/.github/workflows/app-pipeline.yml@v2
+    uses: Maria-Cacau/Maria-Cacau-Actions/.github/workflows/app-pipeline.yml@proof/coverage-gate
     with:
       pr-title: false
     secrets:
