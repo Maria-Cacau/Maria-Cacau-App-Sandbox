@@ -52,6 +52,23 @@ def read_rows(app, auto_id: str) -> list[str]:
     return ocr_rows(crop(app, app.rect_of(auto_id)))
 
 
+def read_label_count_rows(app, auto_id: str, label_width: int = 160, count_width: int = 60) -> list[str]:
+    """Rows of a chart that draws a label, a bar and a count: the label and count columns are put side by side without the
+    bar, so each row reads as "label count"."""
+    from PIL import Image
+    left, top, right, bottom = app.rect_of(auto_id)
+    labels, counts = crop(app, [left, top, left + label_width, bottom]), crop(app, [right - count_width, top, right, bottom])
+    joined = Image.new('RGB', (labels.width + 40 + counts.width, labels.height), 'white')
+    joined.paste(labels, (0, 0))
+    joined.paste(counts, (labels.width + 40, 0))
+    return ocr_rows(joined)
+
+
+def compact(text: str) -> str:
+    """Lower-case letters and digits only: OCR is exact on words but may split or drop the dots of a file name."""
+    return ''.join(c for c in text.lower() if c.isalnum())
+
+
 def pixels(app, rect: list[int]) -> np.ndarray:
     return np.asarray(crop(app, rect).convert('RGB')).astype(int)
 

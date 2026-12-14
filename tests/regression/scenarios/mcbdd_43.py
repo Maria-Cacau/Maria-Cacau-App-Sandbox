@@ -1,3 +1,4 @@
+import reading
 from regression_api import scenario
 from screens import open_products, query, set_period
 from screens_settings import (ACCOUNT, OTHER_ID, OTHER_NAME, SETTINGS_MASK, SHEET_NAME, certificate_file, certificate_rows, clear_certificate, connect,
@@ -20,7 +21,7 @@ def test_first_setup_leaves_the_app_ready(ctx):
 
     def certificate_with_account_and_file(app):
         text = ' '.join(certificate_rows(app))
-        return {'certificate_configured_with_account_and_file': all(word in text for word in ('Configurado', ACCOUNT, CERTIFICATE)), 'certificate': text}
+        return {'certificate_configured_with_account_and_file': 'Configurado' in text and ACCOUNT in text and reading.compact(CERTIFICATE) in reading.compact(text), 'certificate': text}
 
     ctx.step(certificate_with_account_and_file, mask_ids=SETTINGS_MASK)
 

@@ -1,3 +1,4 @@
+import reading
 from regression_api import scenario
 from screens_settings import SETTINGS_MASK, certificate_file, certificate_rows, not_a_certificate, open_settings, pick_certificate_file, select_certificate
 from screens import wait_dialog
@@ -28,6 +29,6 @@ def test_a_file_that_is_not_a_certificate_shows_an_error_and_keeps_the_previous(
     def previous_certificate_kept(app):
         app.close_dialogs()
         text = ' '.join(certificate_rows(app))
-        return {'valid_certificate_still_configured': 'Configurado' in text and 'valid.json' in text, 'certificate': text}
+        return {'valid_certificate_still_configured': 'Configurado' in text and reading.compact('valid.json') in reading.compact(text), 'certificate': text}
 
     ctx.step(previous_certificate_kept, mask_ids=SETTINGS_MASK)

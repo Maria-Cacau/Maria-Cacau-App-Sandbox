@@ -1,6 +1,6 @@
 from regression_api import scenario
 from screens_meta import can_send, note, notice, open_meta, search, send
-from screens_meta_world import SIMULATION, WORLD
+from screens_meta_world import ORDER, SIMULATION, WORLD
 
 UNAVAILABLE = 'Não foi possível falar com a Meta. Tente novamente em instantes.'
 
@@ -12,7 +12,7 @@ def test_meta_down_shows_the_reason_and_the_order_stays_sendable(ctx):
         search(app, '91001,0')
         SIMULATION.control(meta='down')
 
-    ctx.step(found_while_meta_is_down)
+    ctx.step(found_while_meta_is_down, mask_ids=ORDER)
     seen = {}
 
     def send_then_search_again(app):
@@ -20,6 +20,6 @@ def test_meta_down_shows_the_reason_and_the_order_stays_sendable(ctx):
         seen['failure'] = (notice(app), note(app))
         search(app, '91001,0')
 
-    ctx.step(send_then_search_again)
-    ctx.step(lambda a: {'send_failed_with_the_reason': seen['failure'] == ('Não foi possível enviar', UNAVAILABLE), 'failure': seen['failure']})
-    ctx.step(lambda a: {'ready_again_and_send_enabled': notice(a) == 'Pronto para enviar' and can_send(a), 'notice': notice(a)})
+    ctx.step(send_then_search_again, mask_ids=ORDER)
+    ctx.step(lambda a: {'send_failed_with_the_reason': seen['failure'] == ('Não foi possível enviar', UNAVAILABLE), 'failure': seen['failure']}, mask_ids=ORDER)
+    ctx.step(lambda a: {'ready_again_and_send_enabled': notice(a) == 'Pronto para enviar' and can_send(a), 'notice': notice(a)}, mask_ids=ORDER)

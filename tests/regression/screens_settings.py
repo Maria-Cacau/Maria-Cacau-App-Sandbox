@@ -33,8 +33,9 @@ def status(app) -> str:
 
 def rows(app) -> list[dict]:
     """Each saved sheet: name, id, whether the row shows the "Em uso" badge, whether its Usar button looks enabled, and its geometry."""
-    table = app.find('settings.table.table')
-    cells = table.descendants(control_type='DataItem')
+    if 'settings.table.table' not in app.ids():
+        return []  # no sheet saved: the table gives way to an empty state
+    cells = app.find('settings.table.table').descendants(control_type='DataItem')
     left, top, _, _ = app.bounds()
     found = []
     for name, sheet_id, situation, actions in zip(cells[0::4], cells[1::4], cells[2::4], cells[3::4]):

@@ -31,25 +31,23 @@ def cards(app) -> dict:
 def pending_rows(app, carrier: bool = False) -> list[dict]:
     """The rows of the pending-payments table. The carrier column is a badge the tree does not list: with `carrier`
     each row also gets what OCR reads inside the badge's cell (slow, so only when the scenario asks for it)."""
-    table = app.find('deliveries.table.table')
-    cells = table.descendants(control_type='DataItem')
-    headers = {h.window_text(): h.rectangle() for h in table.descendants(control_type='Header')}
-    column = headers['TRANSPORTADORA']
+    cells = app.find('deliveries.table.table').descendants(control_type='DataItem')
+    left, top, _, _ = app.bounds()
     rows = []
-    for order, name, phone, value in zip(cells[0::4], cells[1::4], cells[2::4], cells[3::4]):
+    for order, name, badge, phone, value in zip(cells[0::5], cells[1::5], cells[2::5], cells[3::5], cells[4::5]):  # five cells a row, the carrier's has no text
         row = {'order': order.window_text(), 'name': name.window_text(), 'phone': phone.window_text(), 'value': value.window_text()}
         if carrier:
-            r = order.rectangle()
-            left, top, _, _ = app.bounds()
-            row['carrier'] = ' '.join(reading.ocr_rows(reading.crop(app, [column.left - left, r.top - top, column.right - left, r.bottom - top]))).strip()
+            r = badge.rectangle()
+            row['carrier'] = ' '.join(reading.ocr_rows(reading.crop(app, [r.left - left, r.top - top, r.right - left, r.bottom - top]))).strip()
         rows.append(row)
     return rows
 
 
 def chart(app) -> dict[str, int]:
-    """Carrier -> orders, the bars of the chart: each row of the painted chart is a label on the left and a count on the right."""
+    """Carrier -> orders, the bars of the chart: each row of the painted chart is a label on the left and a count on the right
+    (the bars between them are left out of the capture the OCR reads)."""
     found = {}
-    for row in reading.read_rows(app, 'deliveries.chart'):
+    for row in reading.read_label_count_rows(app, 'deliveries.chart'):
         match = re.fullmatch(r'(.+?)\s+(\d+)', row.strip())
         if not match:
             raise RuntimeError(f'cannot read a bar from the chart row {row!r}')

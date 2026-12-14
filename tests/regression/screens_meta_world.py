@@ -12,6 +12,12 @@ from screens_meta import short
 WORLD = netmock.prepared(ready='Planilha selecionada')
 
 
+# What a screenshot must not compare: the order's details show the payment date (set from today), the situation of a sent order
+# shows the day it was sent. Both are asserted from the tree; the masks keep the reference images valid on any day.
+ORDER = ('?meta.order',)
+DATED = ('?meta.order', '?meta.notice')
+
+
 def sent_today() -> str:
     return f'Enviado para a Meta em {short(today())}'
 

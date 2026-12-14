@@ -106,6 +106,10 @@ class Simulation:
     def reset_sheet(self) -> None:
         (self.work / 'sheet.json').write_text(json.dumps(shifted_sheet(), ensure_ascii=False), encoding='utf-8')
 
+    def reset_flows(self) -> None:
+        """Forgets what the services received so far, so a scenario counts only its own requests."""
+        (self.work / 'flows.jsonl').write_text('', encoding='utf-8')
+
     def control(self, **settings: str) -> None:
         """What each service answers from now on; anything not given answers normally."""
         (self.work / 'control.json').write_text(json.dumps(settings))
@@ -159,6 +163,7 @@ def prepared(*, ready: str = GENERIC_READY, **seed):
     def prepare() -> tuple[dict, str]:
         SIMULATION.start()
         SIMULATION.reset_sheet()
+        SIMULATION.reset_flows()
         SIMULATION.control()
         SIMULATION.seed(**seed)
         return SIMULATION.environment(), ready

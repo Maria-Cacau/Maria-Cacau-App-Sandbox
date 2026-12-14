@@ -118,7 +118,10 @@ def choose_file(app, path: pathlib.Path, accept: str = '1') -> None:
     dialog = app.window.child_window(control_type='Window', found_index=0)
     dialog.wait('exists', timeout=20)
     name = next(f for f in FILE_NAME_FIELDS if dialog.child_window(auto_id=f, control_type='Edit').exists())
-    dialog.child_window(auto_id=name, control_type='Edit').set_edit_text(str(path))
+    field = dialog.child_window(auto_id=name, control_type='Edit')
+    field.set_edit_text(str(path))
+    if field.get_value() != str(path):
+        raise RuntimeError(f'the file dialog shows {field.get_value()!r} instead of {str(path)!r}')
     button = dialog.child_window(auto_id=accept, control_type='Button')
     click_ring(app, button)
     button.click_input()
