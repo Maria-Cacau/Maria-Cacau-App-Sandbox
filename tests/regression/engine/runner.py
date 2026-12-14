@@ -244,14 +244,17 @@ def run_scenario(scenario: dict, dictionary, out: pathlib.Path, session: Session
             sampler.finish(folder / 'run.gif')
         if session.app is not None:
             session.app.recorder = None
-            session.app.close_dialogs()
+            try:
+                session.app.close_dialogs()
+            except Exception as exc:  # an app that never opened its window has no dialog to close, and the next scenario must still run
+                print(f'no dialog closed after {scenario["id"]}: {exc!r}', flush=True)
         for leftover in folder.glob('.snap-*.png'):
             leftover.unlink()
     steps = ctx.steps if ctx else []
     if fatal and steps:
         steps[-1]['ok'], steps[-1]['error'] = False, steps[-1]['error'] or fatal
     session.finish(not fatal and all(s['ok'] for s in steps) and environment is None)
-    record = {'id': scenario['id'], 'title': scenario['title'], 'text': scenario['text'], 'text_hash': scenario['text_hash'], 'plan': plan.serial(lines),
+    record = {'id': scenario['id'], 'title': scenario['title'], 'text': scenario['text'], 'text_hash': scenario['text_hash'],
               'start': wanted['start'], 'session': how, 'seconds': round(time.time() - started, 1), 'fatal': fatal, 'steps': steps}
     (folder / 'scenario.json').write_text(json.dumps(record, ensure_ascii=False, indent=1), encoding='utf-8')
 

@@ -11,7 +11,13 @@ import support  # noqa: F401
 import cli
 import stage
 
-SCENARIOS = json.loads((support.FIXTURES / 'scenarios.json').read_text(encoding='utf-8'))['scenarios']
+SCENARIOS = [
+    {'id': 'T-1', 'title': 'opens', 'text': 'Dado que o app abre configurado\nQuando abro o app\nEntão a barra mostra o app configurado'},
+    {'id': 'T-2', 'title': 'cards', 'text': 'Dado que o período é de 07/12/2026 a 13/12/2026\nQuando clico em Consultar\nEntão os cards trazem 3 pedidos, 80 itens e 3 produtos'},
+    {'id': 'T-3', 'title': 'table', 'text': 'Dado que o período é de 07/12/2026 a 13/12/2026\nQuando clico em Consultar\nEntão a soma da tabela é 80'},
+    {'id': 'T-4', 'title': 'not yet', 'text': 'Dado que o app abre configurado\nQuando troco a lua\nEntão a lua é nova'},
+    {'id': 'T-5', 'title': 'not yet either', 'text': 'Quando troco o sol'},
+]
 GREEN = [{'id': 1, 'status': 'completed', 'conclusion': 'success'}]
 RED = [{'id': 1, 'status': 'completed', 'conclusion': 'failure'}]
 
@@ -45,7 +51,7 @@ class StageTests(unittest.TestCase):
 
     def env(self, **kwargs):
         return {'HEAD_REF': 'release/6.0.0', 'RELEASE_PREFIX': 'release/', 'GITHUB_OUTPUT': str(self.out), 'TESTS_DIR': str(support.FIXTURES / 'app-tests'),
-                'NOTION_TOKEN': 'tok', 'NOTION_DATA_SOURCE': 'ds', 'ALLOWED_MISSING': ' '.join(s['id'] for s in SCENARIOS if s['id'] not in ('MCBDD-1', 'MCBDD-2', 'MCBDD-3')), 'PREMERGE_TIMEOUT_MINUTES': '1', **kwargs}
+                'NOTION_TOKEN': 'tok', 'NOTION_DATA_SOURCE': 'ds', 'ALLOWED_MISSING': ' '.join(s['id'] for s in SCENARIOS if s['id'] not in ('T-1', 'T-2', 'T-3')), 'PREMERGE_TIMEOUT_MINUTES': '1', **kwargs}
 
     def test_a_pull_request_that_is_not_a_release_finishes_at_once_without_reading_anything(self):
         self.assertEqual(stage.job(self.env(HEAD_REF='feat/x', NOTION_TOKEN='')), 0)
@@ -56,30 +62,24 @@ class StageTests(unittest.TestCase):
         self.assertEqual(stage.job(self.env(), lambda: GREEN, notion_call), 0)
         self.assertEqual(self.out.read_text(), 'release=true\nversion=6.0.0\n')
         coverage = json.loads(pathlib.Path('scenarios/coverage.json').read_text())
-        self.assertEqual([c['id'] for c in coverage['covered']], ['MCBDD-1', 'MCBDD-2', 'MCBDD-3'])
+        self.assertEqual([c['id'] for c in coverage['covered']], ['T-1', 'T-2', 'T-3'])
         self.assertEqual(len(coverage['missing']), len(SCENARIOS) - 3)
         self.assertEqual(json.loads(pathlib.Path('scenarios/scenarios.json').read_text())['source'], 'notion-api')
         self.assertIn('# Frases que o teste entende', pathlib.Path('scenarios/phrases.md').read_text(encoding='utf-8'))
-        self.assertEqual(coverage['covered'][1]['plan'][0], [['steps.periodo', {'a': '07/12/2026', 'b': '13/12/2026'}]])
-
-    def test_only_keeps_the_listed_covered_scenarios(self):
-        self.assertEqual(stage.job(self.env(ONLY='MCBDD-2, MCBDD-3'), lambda: GREEN, notion_call), 0)
-        coverage = json.loads(pathlib.Path('scenarios/coverage.json').read_text())
-        self.assertEqual([c['id'] for c in coverage['covered']], ['MCBDD-2', 'MCBDD-3'])
 
     def test_an_uncovered_scenario_that_is_not_on_the_allowed_list_fails(self):
         self.assertEqual(stage.job(self.env(ALLOWED_MISSING=''), lambda: GREEN, notion_call), 1)
-        listed = [s['id'] for s in SCENARIOS if s['id'] not in ('MCBDD-1', 'MCBDD-2', 'MCBDD-3')]
+        listed = [s['id'] for s in SCENARIOS if s['id'] not in ('T-1', 'T-2', 'T-3')]
         self.assertEqual(stage.job(self.env(ALLOWED_MISSING=' '.join(listed[1:])), lambda: GREEN, notion_call), 1)
 
     def test_an_unknown_phrase_fails_the_job_and_names_the_scenario_the_line_and_the_closest_phrases(self):
-        listed = [s['id'] for s in SCENARIOS if s['id'] not in ('MCBDD-1', 'MCBDD-2', 'MCBDD-3')]
-        edited = [dict(s, text=s['text'].replace('clico em Consultar', 'aperto Consultar')) if s['id'] == 'MCBDD-2' else s for s in SCENARIOS]
+        listed = [s['id'] for s in SCENARIOS if s['id'] not in ('T-1', 'T-2', 'T-3')]
+        edited = [dict(s, text=s['text'].replace('clico em Consultar', 'aperto Consultar')) if s['id'] == 'T-2' else s for s in SCENARIOS]
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             code = stage.job(self.env(ALLOWED_MISSING=' '.join(listed)), lambda: GREEN, lambda m, p, b: notion_call(m, p, b, edited))
         self.assertEqual(code, 1)
-        self.assertRegex(out.getvalue(), r'FAILS MCBDD-2.*\n  - linha 2: frase desconhecida \(quando\)')
+        self.assertRegex(out.getvalue(), r'FAILS T-2.*\n  - linha 2: frase desconhecida \(quando\)')
         self.assertEqual(out.getvalue().count('(ex.:'), 3)
 
     def test_a_failed_premerge_stops_before_notion_is_read(self):

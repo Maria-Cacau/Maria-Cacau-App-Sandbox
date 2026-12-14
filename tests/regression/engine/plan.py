@@ -1,8 +1,6 @@
-"""What a scenario text means for the run: its plan (the phrase and the values of each line) and what the phrases ask of the
-run (the state it starts from, the simulated world, the dialogs it promises). Nothing here is written by scenario: it is all
-read from the phrases the text is made of."""
+"""What a scenario text means for the run: what the phrases ask of it (the state it starts from, the simulated world, the dialogs
+it promises). Nothing here is written by scenario: it is all read from the phrases the text is made of."""
 
-import json
 import pathlib
 from typing import Callable, NamedTuple
 
@@ -12,11 +10,6 @@ class World(NamedTuple):
     worlds cannot both be true. `prepare` is called right before the app is launched (see runner.Session.prepare)."""
     key: tuple
     prepare: Callable
-
-
-def serial(lines: list[dict]) -> list[list]:
-    """The plan: per line, [[phrase id, values], ...]. Wording, spacing and quotes do not show; a changed value does."""
-    return [[[a['pattern'].id, a['params']] for a in line['actions']] for line in lines]
 
 
 def derive(lines: list[dict]) -> tuple[dict, list[str]]:
@@ -45,14 +38,14 @@ def derive(lines: list[dict]) -> tuple[dict, list[str]]:
     return {'start': start, 'world': world, 'dialogs': dialogs}, problems
 
 
-def diff(old: list, new: list) -> list[str]:
-    """What changed between an accepted plan and the current one, line by line."""
-    notes = []
-    for number in range(max(len(old), len(new))):
-        before, after = (old[number] if number < len(old) else None), (new[number] if number < len(new) else None)
-        if before != after:
-            notes.append(f'linha {number + 1}: {before if before is not None else "(não havia)"} -> {after if after is not None else "(não há mais)"}')
-    return notes
+def promises(lines: list[dict]) -> list[str]:
+    """What is wrong with a scenario that has no line, or no `Então` line: nothing in it is checked, so it would pass whatever the app does
+    (a scenario whose text sits under another heading in Notion reads as empty)."""
+    if not lines:
+        return ['o cenário não tem nenhuma linha: confira o título "Cenário" e se o texto está direto na página']
+    if not any(line['kind'] == 'então' for line in lines):
+        return ['o cenário não tem nenhuma linha Então: nada nele compara o que o app mostra']
+    return []
 
 
 def check(scenarios: list[dict], dictionary, allowed_missing: list[str], references: pathlib.Path | None = None) -> dict:
@@ -63,11 +56,13 @@ def check(scenarios: list[dict], dictionary, allowed_missing: list[str], referen
     for scenario in scenarios:
         lines, why = dictionary.read(scenario['text'])
         if not why:
+            why = promises(lines)
+        if not why:
             wanted, why = derive(lines)
         if why:
             (missing if scenario['id'] in allowed_missing else problems).append({'id': scenario['id'], 'title': scenario['title'], 'why': why})
         else:
-            covered.append({'id': scenario['id'], 'title': scenario['title'], 'plan': serial(lines), 'start': wanted['start']})
+            covered.append({'id': scenario['id'], 'title': scenario['title'], 'start': wanted['start']})
     ids = {s['id'] for s in scenarios}
     unused = sorted(p.name for p in references.iterdir() if p.is_dir() and p.name not in ids) if references and references.is_dir() else []
     return {'covered': covered, 'problems': problems, 'missing': missing, 'allowed_missing': sorted(allowed_missing), 'unused_references': unused,
@@ -88,6 +83,3 @@ def markdown(report: dict) -> str:
         rows.append(f'- references with no scenario any more (not a failure): {", ".join(report["unused_references"])}')
     return '\n'.join(rows) + '\n'
 
-
-def read_plan(path: pathlib.Path) -> list | None:
-    return json.loads(path.read_text(encoding='utf-8')) if path.is_file() else None

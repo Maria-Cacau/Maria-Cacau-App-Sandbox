@@ -9,7 +9,7 @@
   result      Result job
   phrases     writes PHRASES.md, the list of phrases the tests understand, from the dictionary of the app (a test keeps it current)
   accept      python cli.py accept <run dir> <references dir> [ids...]   (by hand)
-              python cli.py accept                                        (Accept references job: RUN_DIR, TESTS_DIR, IDS, HEAD_REF)"""
+              python cli.py accept                                        (Accept references job: RUN_DIR, RUN_ID, TESTS_DIR, IDS, HEAD_REF)"""
 
 import json
 import os
@@ -84,6 +84,9 @@ def accept_job(env: dict) -> int:
         return 1
     ids = env.get('IDS', '').replace(',', ' ').split()
     try:
+        branch = accept.run_branch(env.get('GH_TOKEN', ''), env.get('GITHUB_REPOSITORY', ''), env.get('RUN_ID', ''))
+        if branch != env['HEAD_REF']:  # the images of a run of another branch are not the ones this release was tested with
+            raise accept.AcceptError(f'run {env["RUN_ID"]} is of the branch {branch!r}, not of {env["HEAD_REF"]!r}: accept a run of this release')
         done = accept.accept(pathlib.Path(env['RUN_DIR']), layout.references(pathlib.Path(env['TESTS_DIR']), env), ids)
     except accept.AcceptError as error:
         print(f'::error::{error}')

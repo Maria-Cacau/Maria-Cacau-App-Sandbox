@@ -5,6 +5,7 @@ import re
 MONEY = r'R\$ \d[\d.]*,\d{2}'
 ORDER = r'\d{5},\d'
 PRODUCT = r'[A-ZÀ-Ú][\wÀ-ú]*(?: [\wÀ-ú]+)*?'
+NAME = r'[A-ZÀ-Ú][\wÀ-ú]*(?: [A-ZÀ-Ú][\wÀ-ú]*)*'
 
 
 def pairs(text: str) -> dict[str, int]:
@@ -13,6 +14,9 @@ def pairs(text: str) -> dict[str, int]:
 
 
 def register(d) -> None:
+    def counted(name: str, singular: str, plural: str) -> None:
+        d.type(name, rf'\d+ (?:{plural}|{singular})', lambda text: int(text.split()[0]), f'3 {plural}')
+
     d.type('data', r'\d{2}/\d{2}/\d{4}', sample='07/12/2026')
     d.type('dia', r'\d{2}/\d{2}', sample='07/12')
     d.type('n', r'\d+', int, '3')
@@ -22,11 +26,18 @@ def register(d) -> None:
     d.type('valores', rf'{MONEY}(?:(?:,| e) (?:a de )?{MONEY})*', lambda t: re.findall(MONEY, t), 'R$ 80,00')
     d.type('tel', r'\d{2} \d{5}-\d{4}', sample='11 90000-0001')
     d.type('txt', r'[^"]+', sample='texto')
-    d.type('nome', r'[A-ZÀ-Ú][\wÀ-ú]*(?: [A-ZÀ-Ú][\wÀ-ú]*)*', sample='Motoboy')
+    d.type('nome', NAME, sample='Motoboy')
     d.type('palavra', r'[\wÀ-ú]+', sample='Brownie')
     d.type('cod', r'DS\d{2}', sample='DS18')
     item = r'[A-ZÀ-Ú]\S*(?: \S+)*? \d+'
     d.type('itens', rf'{item}(?:(?:,| e) {item})*', pairs, 'Bombom 30, Pirulito 25')
+    counted('qpedidos', 'pedido', 'pedidos')
+    counted('qitens', 'item', 'itens')
+    counted('qprodutos', 'produto', 'produtos')
+    counted('qpendencias', 'pendência', 'pendências')
+    counted('qentregas', 'entrega', 'entregas')
+    one_of = rf'uma de {NAME}'
+    d.type('umade', rf'{one_of}(?:(?:,| e) {one_of})*', lambda t: re.findall(rf'uma de ({NAME})', t), 'uma de Motoboy e uma de Correio')
     amounts = r'[A-ZÀ-Ú]\S* \(\d+(?: e \d+)*\)'
     d.type('quantidades', rf'{amounts}(?:(?:,| e) {amounts})*',
            lambda t: {name: [int(n) for n in re.findall(r'\d+', numbers)] for name, numbers in re.findall(r'(\S+) \(([^)]*)\)', t)}, 'Pirulito (20 e 5)')

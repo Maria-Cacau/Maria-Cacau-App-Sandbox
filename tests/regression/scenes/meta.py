@@ -4,8 +4,8 @@ import datetime
 
 import re
 
-import reading
-from screens import open_screen, paste_into
+from scenes import reading
+from scenes.common import open_screen, paste_into
 
 NOTICE = 'meta.notice.text'
 NOTE = 'meta.note'

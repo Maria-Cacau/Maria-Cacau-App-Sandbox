@@ -28,7 +28,6 @@ def summary(results: dict) -> str:
     if results['missing']:
         rows += ['', 'Sem frase ainda (não cobertos):'] + [f'- {m["id"]} — {m["title"]}' for m in results['missing']]
     rows += [f'- {r["id"]}: {p}' for r in results['results'] for p in r['problems']]
-    rows += [f'- {r["id"]}: plano, {c}' for r in results['results'] for c in r.get('plan_changes', [])]
     if results.get('unused_references'):
         rows.append(f'- referências sem cenário (não reprova): {", ".join(results["unused_references"])}')
     return '\n'.join(rows)

@@ -1,6 +1,6 @@
 """Entregas: consultar um dia, os cards, o gráfico por tipo de entrega, a tabela de pendências e o texto copiado."""
 
-from screens_deliveries import DATE, NO_PENDING, cards, chart, consult, copy_report, open_deliveries, pending_rows, query_day
+from scenes.deliveries import DATE, NO_PENDING, cards, chart, consult, copy_report, open_deliveries, pending_rows, query_day
 
 from . import DICTIONARY as d
 from . import world
@@ -9,7 +9,7 @@ from .common import BUTTONS
 
 def deliveries_empty(app) -> None:
     """Entregas open with no result."""
-    from screens_deliveries import EMPTY
+    from scenes.deliveries import EMPTY
     open_deliveries(app)
     if EMPTY not in app.ids():
         app.click('deliveries.clear')
@@ -45,7 +45,8 @@ def escolhido(ctx, dia):
 
 @d.quando('consulto Entregas em {dia:data}', alias=('consulto {dia:data}',), start='deliveries-empty')
 def consultar(ctx, dia):
-    """Escolhe o dia e consulta."""
+    """Abre Entregas, escolhe o dia e consulta."""
+    open_deliveries(ctx.app)
     _day(ctx, dia, query_day(ctx.app, dia))
 
 
@@ -62,12 +63,12 @@ def entregas_por_tipo(ctx, dia, a):
     ctx.check(f'Pedidos de {dia} por tipo na planilha', a, found)
 
 
-@d.dado('que em {dia:data} faltam {a:valor}, {b:valor}, {c:valor} e um pagou {e:valor} a mais')
-def faltam_valores(ctx, dia, a, b, c, e):
-    """Confere na planilha falsa que o dia tem pedidos com estes valores a pagar, um deles pago a mais."""
+@d.dado('que em {dia:data} faltam {v:valores}[ e um pagou {e:valor} a mais]')
+def faltam_valores(ctx, dia, v, e=None):
+    """Confere na planilha falsa que o dia tem pedidos com estes valores a pagar e, se o texto diz, um pago a mais."""
     found = [world.to_pay(r) for r in world.between(dia, dia)]
     missing = []
-    for value in (money(a), money(b), money(c), -money(e)):
+    for value in [*map(money, v), *([-money(e)] if e else [])]:
         if value in found:
             found.remove(value)
         else:
@@ -81,7 +82,7 @@ def pedido_deve(ctx, p, v):
     ctx.check(f'Pedido {p} a pagar na planilha', money(v), world.to_pay(world.order(p)))
 
 
-@d.dado('que em {dia:data} há {n:n} pedidos, {m:n} deles pendente')
+@d.dado('que em {dia:data} há {n:qpedidos}, {m:n} deles pendente')
 def dia_pendente(ctx, dia, n, m):
     """Confere na planilha falsa os pedidos do dia e quantos estão pendentes."""
     rows = world.between(dia, dia)
@@ -113,14 +114,14 @@ def pendentes(ctx, n):
     ctx.check('Pagamentos pendentes', n, cards(ctx.app)['pending'])
 
 
-@d.entao('vejo {n:n} entregas, uma de {a:nome} e uma de {b:nome}')
-def dois_tipos(ctx, n, a, b):
-    """O card de total e o gráfico têm uma entrega de cada tipo."""
+@d.entao('vejo {n:qentregas}, {l:umade}')
+def um_de_cada(ctx, n, l):
+    """O card de total e o gráfico têm uma entrega de cada tipo citado."""
     ctx.check('Total de entregas', n, cards(ctx.app)['total'])
-    ctx.check('Gráfico por tipo de entrega', {a: 1, b: 1}, chart(ctx.app))
+    ctx.check('Gráfico por tipo de entrega', dict.fromkeys(l, 1), chart(ctx.app))
 
 
-@d.entao('vejo {n:n} pendências: a de {v:valores}')
+@d.entao('vejo {n:qpendencias}: a de {v:valores}')
 def pendencias_valores(ctx, n, v):
     """O card de pendências e a coluna de valor da tabela."""
     ctx.check('Pagamentos pendentes', n, cards(ctx.app)['pending'])
@@ -161,14 +162,17 @@ def cards_barras(ctx):
 
 @d.entao('o texto traz o dia, a quantidade por tipo e a pendência com o telefone')
 def copiado(ctx):
-    """O texto copiado tem o dia, a quantidade por tipo e cada pendência com o telefone, como a planilha diz."""
+    """O texto copiado tem o dia, a quantidade por tipo e cada pendência com o telefone e o valor, como a planilha diz, nada mais."""
     day = ctx.mem['day']
     rows = world.between(day, day)
     kinds: dict[str, int] = {}
     for row in rows:
         kinds[row['modalidade']] = kinds.get(row['modalidade'], 0) + 1
-    wanted = [f'Para o dia {day[:6]}{day[8:]} temos: {len(rows)} pedido(s)'] + [f'{k} = {n}' for k, n in kinds.items()]
-    wanted += [f'{r["pedido"]} -> {r["nome comprador"]} | {r["modalidade"]} | {r["tel"]}' for r in rows if world.to_pay(r) > 0]
     text = ctx.mem['copied']
-    ctx.check('Texto copiado com dia, tipos e pendência', wanted, [w for w in wanted if w in text])
+    top, _, bottom = text.partition('\n\nFalta(m) pagar:\n')
+    head, *lines = [line.strip() for line in top.splitlines()] or ['']
+    pending = {body: float(value) if value else None for body, _, value in (line.strip().partition(' | $: ') for line in bottom.splitlines() if line.strip())}
+    ctx.check('Dia e pedidos do texto copiado', f'Para o dia {day[:6]}{day[8:]} temos: {len(rows)} pedido(s)', head)
+    ctx.check('Tipos do texto copiado', sorted(f'{k} = {n}' for k, n in kinds.items()), sorted(lines))
+    ctx.check('Pendências do texto copiado', {f'{r["pedido"]} -> {r["nome comprador"]} | {r["modalidade"]} | {r["tel"]}': world.to_pay(r) for r in rows if world.to_pay(r) > 0}, pending)
     return {'área de transferência': text}

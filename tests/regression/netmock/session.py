@@ -141,20 +141,13 @@ class Simulation:
         return {'certificate': (folder / 'google-credentials.credential').is_file(), 'sheets': [(s['nome'], s['sheet_id']) for s in read('sheets', [])],
                 'active': read('active-sheet', '')}
 
-    def assert_certificate_and_sheet_stored(self) -> dict:
-        """The app's data folder holds a certificate and the test sheet, in use."""
-        stored = self.stored()
-        if not stored['certificate'] or stored['sheets'] != [(SHEET_NAME, SHEET_ID)] or stored['active'] != SHEET_ID:
-            raise AssertionError(f'a stored certificate and the test sheet in use were expected: {stored}')
-        return stored
-
     def environment(self) -> dict:
         ca = str(self.work / 'confdir' / 'mitmproxy-ca-cert.pem')
         env = {k: v for k, v in os.environ.items() if k != 'MC_ENVIRONMENT'}
         env.update(HTTPS_PROXY=f'http://127.0.0.1:{PORT}', HTTP_PROXY=f'http://127.0.0.1:{PORT}', REQUESTS_CA_BUNDLE=ca, SSL_CERT_FILE=ca, NO_PROXY='127.0.0.1,localhost')
         return env
 
-    def seed(self, *, certificate: str = 'valid', sheets: tuple[tuple[str, str], ...] = ((SHEET_NAME, SHEET_ID),), active: str = SHEET_ID, meta: bool = True) -> None:
+    def seed(self, *, certificate: str = 'valid', sheets: tuple[tuple[str, str], ...] = ((SHEET_NAME, SHEET_ID),), active: str = SHEET_ID) -> None:
         """The files a configured install holds, in the folder the app uses outside the test environment.
 
         certificate: 'valid' | 'unreadable' (a key the app cannot load) | '' (none). Secrets go to files, so the system's
@@ -170,10 +163,9 @@ class Simulation:
             (folder / 'google-credentials.credential').write_text(account)
             (folder / 'google-credentials-file.json').write_text(json.dumps(CERTIFICATE_FILE))
             index['google-credentials'] = 'file'
-        if meta:
-            (folder / 'meta-access-token.credential').write_text('NETMOCK-FAKE-META-TOKEN')
-            (folder / 'meta-settings.json').write_text(json.dumps({'dataset_id': '123456789012345'}))
-            index['meta-access-token'] = 'file'
+        (folder / 'meta-access-token.credential').write_text('NETMOCK-FAKE-META-TOKEN')
+        (folder / 'meta-settings.json').write_text(json.dumps({'dataset_id': '123456789012345'}))
+        index['meta-access-token'] = 'file'
         (folder / 'storage-index').write_text(json.dumps(index))
         if sheets:
             (folder / 'sheets.json').write_text(json.dumps([{'nome': name, 'sheet_id': sid} for name, sid in sheets]))
@@ -183,14 +175,14 @@ class Simulation:
 SIMULATION = Simulation()
 
 
-def prepared(*, ready: str = GENERIC_READY, control: dict | None = None, **seed):
-    """The `environment` of a scenario: starts the simulation once, seeds the data folder, sets what the services answer
-    from the start (`control`) and gives the launch its environment. After the run the engine calls its `check`."""
+def prepared(*, ready: str = GENERIC_READY, **seed):
+    """The `environment` of a scenario: starts the simulation once, seeds the data folder and gives the launch its environment.
+    After the run the engine calls its `check`."""
     def prepare() -> tuple[dict, str]:
         SIMULATION.start()
         SIMULATION.reset_sheet()
         SIMULATION.reset_flows()
-        SIMULATION.control(**(control or {}))
+        SIMULATION.control()
         SIMULATION.seed(**seed)
         return SIMULATION.environment(), ready
     prepare.check = SIMULATION.assert_clean

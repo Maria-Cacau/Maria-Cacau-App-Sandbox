@@ -13,7 +13,7 @@ def block(kind, text=''):
 
 
 def page(n):
-    return {'id': f'p{n}', 'last_edited_time': 't', 'properties': {'ID': {'unique_id': {'prefix': 'MCBDD', 'number': n}}, 'Cenário': {'title': [{'plain_text': 't'}]}}}
+    return {'id': f'p{n}', 'last_edited_time': 't', 'properties': {'ID': {'unique_id': {'prefix': 'T', 'number': n}}, 'Cenário': {'title': [{'plain_text': 't'}]}}}
 
 
 class ParsingTests(unittest.TestCase):
@@ -32,7 +32,7 @@ class ParsingTests(unittest.TestCase):
                 return {'results': [page(2)], 'has_more': True, 'next_cursor': 'c'} if 'start_cursor' not in body else {'results': [page(1)], 'has_more': False}
             return {'results': [block('heading_2', 'Cenário'), block('paragraph', 'Dado a')], 'has_more': False}
 
-        self.assertEqual([s['id'] for s in notion.read_all(call, 'ds')], ['MCBDD-1', 'MCBDD-2'])
+        self.assertEqual([s['id'] for s in notion.read_all(call, 'ds')], ['T-1', 'T-2'])
 
     def test_the_query_filters_essential_and_active(self):
         seen = []
@@ -111,7 +111,7 @@ class ScenariosTests(unittest.TestCase):
 
         data = scenarios.read('tok', 'ds', call)
         self.assertEqual(data['source'], 'notion-api')
-        self.assertEqual(data['scenarios'][0]['id'], 'MCBDD-1')
+        self.assertEqual(data['scenarios'][0]['id'], 'T-1')
 
 
 if __name__ == '__main__':

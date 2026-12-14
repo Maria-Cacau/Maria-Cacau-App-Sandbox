@@ -9,7 +9,6 @@ import notion
 import page
 import plan
 import premerge
-import sandbox_proof
 import scenarios
 import scope
 
@@ -40,14 +39,10 @@ def job(env: dict, fetch=None, call=None) -> int:
     tests = pathlib.Path(env['TESTS_DIR'])
     out = pathlib.Path('scenarios')
     data = scenarios.read(env.get('NOTION_TOKEN', ''), env.get('NOTION_DATA_SOURCE', ''), call)
-    proof_only = sandbox_proof.apply(data, env, tests)
     scenarios.write(out / 'scenarios.json', data)
     dictionary = layout.dictionary(tests)
     report = plan.check(data['scenarios'], dictionary, env.get('ALLOWED_MISSING', '').replace(',', ' ').split(), layout.references(tests, env))
     (out / 'phrases.md').write_text(page.render(dictionary), encoding='utf-8')
-    only = env.get('ONLY', '').replace(',', ' ').split() or proof_only
-    if only:  # a run of a few scenarios while the phrases are written: the others are neither run nor reported
-        report['covered'] = [c for c in report['covered'] if c['id'] in only]
     (out / 'coverage.json').write_text(json.dumps(report, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     text = plan.markdown(report)
     print(text)

@@ -138,10 +138,6 @@ def choose_file(app, path: pathlib.Path, accept: str = '1') -> None:
     button.click_input()
 
 
-def dialog_texts(app) -> list[str]:
-    return [t for d in app.dialogs() for t in d.split(' | ')]
-
-
 def wait_dialog(app, text: str, seconds: float = 20) -> list[str]:
     """The dialog that shows `text`, as the list of its texts; fails if it never opens."""
     if not app.until(lambda: any(text in d for d in app.dialogs()), seconds):

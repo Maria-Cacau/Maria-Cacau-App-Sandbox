@@ -10,7 +10,6 @@ import shutil
 
 import compare
 import layout
-import plan
 
 
 def check_expectations(scenario: dict, run: dict) -> tuple[list[dict], list[str]]:
@@ -80,8 +79,7 @@ def check_steps(scenario_id: str, run: dict, references: pathlib.Path, folder: p
 
 
 def validate_scenario(scenario: dict, regression: pathlib.Path, references: pathlib.Path, evidence: pathlib.Path) -> dict:
-    result = {'id': scenario['id'], 'title': scenario['title'], 'text': scenario['text'], 'ok': False, 'problems': [], 'expectations': [], 'steps': [],
-              'plan_status': '', 'plan_changes': []}
+    result = {'id': scenario['id'], 'title': scenario['title'], 'text': scenario['text'], 'ok': False, 'problems': [], 'expectations': [], 'steps': []}
     source = regression / scenario['id']
     if not (source / 'scenario.json').is_file():
         result['problems'].append('o job Regression não gerou evidência para este cenário')
@@ -98,9 +96,6 @@ def validate_scenario(scenario: dict, regression: pathlib.Path, references: path
     result['problems'] += expectation_problems
     result['steps'] = check_steps(scenario['id'], run, references, folder)
     result['problems'] += [f'passo {s["n"]}: {p}' for s in result['steps'] for p in s['problems']]
-    accepted = plan.read_plan(references / scenario['id'] / 'plan.json')
-    result['plan_status'] = 'sem plano aceito' if accepted is None else ('igual ao aceito' if accepted == run.get('plan') else 'mudou desde a aceitação')
-    result['plan_changes'] = [] if accepted is None else plan.diff(accepted, run.get('plan', []))
     result['ok'] = not result['problems']
     return result
 
@@ -122,7 +117,7 @@ def validate_all(scenarios: dict, coverage: dict, regression: pathlib.Path, test
                'allowed_missing': coverage['allowed_missing'], 'ok': all(r['ok'] for r in results) and bool(results) and installer is not None}
     (evidence / 'results.json').write_text(json.dumps(summary, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     for r in results:
-        print('PASS' if r['ok'] else 'FAIL', r['id'], r['title'], f'(plano: {r["plan_status"]})')
-        for p in r['problems'] + [f'plano {c}' for c in r['plan_changes']]:
+        print('PASS' if r['ok'] else 'FAIL', r['id'], r['title'])
+        for p in r['problems']:
             print('   -', p)
     return summary

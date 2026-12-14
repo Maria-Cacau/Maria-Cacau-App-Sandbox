@@ -2,8 +2,8 @@
 
 import re
 
-import reading
-from screens import copied, open_screen
+from scenes import reading
+from scenes.common import copied, open_screen
 
 DATE = 'deliveries.date.field'
 EMPTY = 'deliveries.empty_state'

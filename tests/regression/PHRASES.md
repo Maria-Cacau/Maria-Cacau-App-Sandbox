@@ -9,10 +9,10 @@ Gerada do dicionário do app (`tests/regression/steps`), nunca à mão: um teste
 | Dado que há pedidos em <dias> | Dado que há pedidos em 07, 08 e 15/12/2026 | Confere na planilha falsa que há pedidos nesses dias. |  |
 | Dado que consultei Entregas em <data> | Dado que consultei Entregas em 07/12/2026 | Abre Entregas, escolhe o dia e consulta. | Dado que consultei <data> |
 | Dado que em <data> tudo está pago | Dado que em 07/12/2026 tudo está pago | Confere na planilha falsa que nada está a pagar no dia. |  |
-| Dado que em <data> há <n> pedidos, <n> deles pendente | Dado que em 07/12/2026 há 3 pedidos, 3 deles pendente | Confere na planilha falsa os pedidos do dia e quantos estão pendentes. |  |
+| Dado que em <data> há <qpedidos>, <n> deles pendente | Dado que em 07/12/2026 há 3 pedidos, 3 deles pendente | Confere na planilha falsa os pedidos do dia e quantos estão pendentes. |  |
 | Dado que <data> tem <tipos> | Dado que 07/12/2026 tem 2 pedidos de Retirada | Confere na planilha falsa quantos pedidos do dia há de cada tipo de entrega. |  |
 | Dado que escolhi <data> em Entregas | Dado que escolhi 07/12/2026 em Entregas | Abre Entregas e escolhe o dia, sem consultar. | Dado que escolhi <data> |
-| Dado que em <data> faltam <valor>, <valor>, <valor> e um pagou <valor> a mais | Dado que em 07/12/2026 faltam R$ 80,00, R$ 80,00, R$ 80,00 e um pagou R$ 80,00 a mais | Confere na planilha falsa que o dia tem pedidos com estes valores a pagar, um deles pago a mais. |  |
+| Dado que em <data> faltam <valores>( e um pagou <valor> a mais) | Dado que em 07/12/2026 faltam R$ 80,00 | Confere na planilha falsa que o dia tem pedidos com estes valores a pagar e, se o texto diz, um pago a mais. |  |
 | Dado que o pedido <pedido> tem <valor> a pagar | Dado que o pedido 91001,0 tem R$ 80,00 a pagar | Confere na planilha falsa o valor a pagar do pedido. |  |
 | Dado que busquei o pedido <pedido> e a Meta <meta> | Dado que busquei o pedido 91001,0 e a Meta está fora do ar | Busca o pedido e faz a Meta simulada cair ou recusar daqui em diante. |  |
 | Dado que busquei o pedido <pedido>, pronto para enviar | Dado que busquei o pedido 91001,0, pronto para enviar | Abre Meta, busca o pedido e confere que a situação é "Pronto para enviar". |  |
@@ -32,7 +32,7 @@ Gerada do dicionário do app (`tests/regression/steps`), nunca à mão: um teste
 | Dado que um pedido tem <n> <palavra> e outro tem <n> <palavra> | Dado que um pedido tem 3 Brownie e outro tem 3 Brownie | Confere na planilha falsa os dois pedidos do mesmo produto escrito com maiúsculas diferentes. |  |
 | Dado que um pedido com <itens> tem "<txt>" em Outro Espec. | Dado que um pedido com Bombom 30, Pirulito 25 tem "texto" em Outro Espec. | Confere na planilha falsa o pedido com esses produtos e esse Outro Espec. |  |
 | Dado que estou em Produtos, com o período de <data> a <data> | Dado que estou em Produtos, com o período de 07/12/2026 a 07/12/2026 | Abre Produtos e preenche as duas datas, sem consultar. |  |
-| Dado que pedidos diferentes do período têm <quantidades> | Dado que pedidos diferentes do período têm Pirulito (20 e 5) | Confere na planilha falsa as quantidades de cada produto nos pedidos da semana. |  |
+| Dado que pedidos diferentes do período têm <quantidades> | Dado que pedidos diferentes do período têm Pirulito (20 e 5) | Confere na planilha falsa as quantidades de cada produto nos pedidos do período que o cenário consulta. |  |
 | Dado que o certificado "<txt>" está configurado | Dado que o certificado "texto" está configurado | Abre Configurações e seleciona o certificado válido pela tela. |  |
 | Dado que a planilha "<txt>" está em uso e a planilha "<txt>" está salva | Dado que a planilha "texto" está em uso e a planilha "texto" está salva | Abre Configurações com estas duas planilhas salvas, a primeira em uso (a pasta de dados já vem assim). | Dado que a loja tem "<txt>" em uso e "<txt>" salva<br>Dado que "<txt>" está em uso e "<txt>" também está salva |
 | Dado que abri o formulário de conectar | Dado que abri o formulário de conectar | Abre Configurações e o formulário de conectar uma planilha, e guarda o que há salvo para comparar depois. |  |
@@ -45,7 +45,7 @@ Gerada do dicionário do app (`tests/regression/steps`), nunca à mão: um teste
 | Frase | Exemplo | O que faz no app | Também aceita |
 |---|---|---|---|
 | Quando clico em <botao> | Quando clico em Consultar | Clica no botão da tela aberta: Consultar, Copiar, Salvar ou Enviar. |  |
-| Quando consulto Entregas em <data> | Quando consulto Entregas em 07/12/2026 | Escolhe o dia e consulta. | Quando consulto <data> |
+| Quando consulto Entregas em <data> | Quando consulto Entregas em 07/12/2026 | Abre Entregas, escolhe o dia e consulta. | Quando consulto <data> |
 | Quando busco o pedido <pedido> | Quando busco o pedido 91001,0 | Digita o número no campo da tela Meta e busca (sem número, o pedido do Dado). | Quando busco o pedido<br>Quando busco o <pedido> |
 | Quando busco o pedido de novo | Quando busco o pedido de novo | Busca outra vez o último pedido. |  |
 | Quando busco o <pedido> e depois o <pedido> | Quando busco o 91001,0 e depois o 91001,0 | Busca um pedido e depois o outro; a tela do primeiro fica numa imagem extra se uma linha adiante a lê. |  |
@@ -71,18 +71,18 @@ Gerada do dicionário do app (`tests/regression/steps`), nunca à mão: um teste
 
 | Frase | Exemplo | O que faz no app | Também aceita |
 |---|---|---|---|
-| Então a barra de status mostra "<txt>" | Então a barra de status mostra "texto" | A barra de status traz o texto. | Então a barra mostra "<txt>" |
+| Então a barra de status mostra "<txt>" | Então a barra de status mostra "texto" | A barra de status traz o texto, inteiro: um segmento dela ou uma parte de um segmento. | Então a barra mostra "<txt>" |
 | Então os tipos do card são as barras do gráfico | Então os tipos do card são as barras do gráfico | O card de tipos de entrega é o número de barras do gráfico. |  |
 | Então os pendentes do card são as linhas da tabela | Então os pendentes do card são as linhas da tabela | O card de pendências é o número de linhas da tabela. |  |
-| Então o texto traz o dia, a quantidade por tipo e a pendência com o telefone | Então o texto traz o dia, a quantidade por tipo e a pendência com o telefone | O texto copiado tem o dia, a quantidade por tipo e cada pendência com o telefone, como a planilha diz. |  |
-| Então vejo <n> entregas, uma de <nome> e uma de <nome> | Então vejo 3 entregas, uma de Motoboy e uma de Motoboy | O card de total e o gráfico têm uma entrega de cada tipo. |  |
+| Então o texto traz o dia, a quantidade por tipo e a pendência com o telefone | Então o texto traz o dia, a quantidade por tipo e a pendência com o telefone | O texto copiado tem o dia, a quantidade por tipo e cada pendência com o telefone e o valor, como a planilha diz, nada mais. |  |
 | Então o gráfico mostra <itens> | Então o gráfico mostra Bombom 30, Pirulito 25 | Lê as barras do gráfico de entregas por tipo (lidas por OCR). |  |
 | Então vejo <pedido>, <nome>, <nome>, <tel> e <valor> | Então vejo 91001,0, Motoboy, Motoboy, 11 90000-0001 e R$ 80,00 | A tabela de pendências tem uma linha só, com pedido, cliente, entrega (lida do selo por OCR), telefone e valor. |  |
-| Então vejo <n> pendências: a de <valores> | Então vejo 3 pendências: a de R$ 80,00 | O card de pendências e a coluna de valor da tabela. |  |
+| Então vejo <qpendencias>: a de <valores> | Então vejo 3 pendências: a de R$ 80,00 | O card de pendências e a coluna de valor da tabela. |  |
 | Então os pagamentos pendentes são <n> | Então os pagamentos pendentes são 3 | Lê o card de pagamentos pendentes. |  |
 | Então vejo "<txt>" no lugar da tabela | Então vejo "texto" no lugar da tabela | A mensagem aparece e a tabela de pendências não existe. |  |
 | Então a soma do gráfico é igual ao total de entregas | Então a soma do gráfico é igual ao total de entregas | A soma das barras do gráfico é o card de total. |  |
 | Então o total de entregas é <n> | Então o total de entregas é 3 | Lê o card de total de entregas. |  |
+| Então vejo <qentregas>, <umade> | Então vejo 3 entregas, uma de Motoboy e uma de Correio | O card de total e o gráfico têm uma entrega de cada tipo citado. |  |
 | Então a busca mostra o pedido com Enviar <estado> | Então a busca mostra o pedido com Enviar fica desativado | O botão Enviar estava assim quando o pedido foi buscado. |  |
 | Então aparece o diálogo "<txt>" e a tela volta a ficar vazia, sem poder enviar o pedido anterior | Então aparece o diálogo "texto" e a tela volta a ficar vazia, sem poder enviar o pedido anterior | Abre o diálogo de erro, a tela da Meta fica vazia e o Enviar não pode ser usado. |  |
 | Então o envio mostra "Não foi possível enviar" com o motivo | Então o envio mostra "Não foi possível enviar" com o motivo | O envio falhou e a tela diz o motivo da resposta que a Meta simulada deu. | Então a situação mostra "Não foi possível enviar" com o motivo |
@@ -95,10 +95,10 @@ Gerada do dicionário do app (`tests/regression/steps`), nunca à mão: um teste
 | Então a janela aparece autenticada, com a planilha ativa | Então a janela aparece autenticada, com a planilha ativa | Lê a barra de status: credenciais configuradas e planilha selecionada. |  |
 | Então a consulta mostra o erro <cod> e a tela continua vazia | Então a consulta mostra o erro DS18 e a tela continua vazia | O diálogo de erro traz o código e Produtos segue no estado vazio. |  |
 | Então a janela abre e pode ser usada | Então a janela abre e pode ser usada | A janela está visível e a barra lateral responde. |  |
-| Então os cards mostram <n> pedidos, <n> itens e <n> produtos | Então os cards mostram 3 pedidos, 3 itens e 3 produtos | Lê os três cards de Produtos. | Então vejo <n> pedidos, <n> itens e <n> produtos |
-| Então o texto copiado traz o período, os totais e os produtos | Então o texto copiado traz o período, os totais e os produtos | O texto da área de transferência tem o período, a contagem de pedidos e uma linha por produto da planilha. |  |
+| Então os cards mostram <qpedidos>, <qitens> e <qprodutos> | Então os cards mostram 3 pedidos, 3 itens e 3 produtos | Lê os três cards de Produtos. | Então vejo <qpedidos>, <qitens> e <qprodutos> |
+| Então o texto copiado traz o período, os totais e os produtos | Então o texto copiado traz o período, os totais e os produtos | O primeiro bloco do texto da área de transferência é o período, a contagem de pedidos e uma linha por produto da planilha, nada mais. |  |
 | Então o pedido de <dia> fica de fora | Então o pedido de 07/12 fica de fora | Na aba Por Pedido estão os pedidos do período e nenhum do dia. |  |
-| Então <dia> mostra <n> pedido(s) e <n> itens | Então 07/12 mostra 3 pedido e 3 itens | Lê o título e o subtítulo do grupo do dia na aba Por Dia. |  |
+| Então <dia> mostra <qpedidos> e <qitens> | Então 07/12 mostra 3 pedidos e 3 itens | Lê o título e o subtítulo do grupo do dia na aba Por Dia. |  |
 | Então os itens somam <n> nos cards, na tabela e nas duas abas | Então os itens somam 3 nos cards, na tabela e nas duas abas | Cards, total da tabela, soma de Por Dia e soma de Por Pedido são iguais ao número. |  |
 | Então a tabela tem uma linha só, com <n> | Então a tabela tem uma linha só, com 3 | A tabela tem uma única linha, com essa quantidade (e o produto do Dado, se ele o disse). | Então vejo uma linha só, com <n> |
 | Então os pedidos são <n> no card, em Por Dia e em Por Pedido | Então os pedidos são 3 no card, em Por Dia e em Por Pedido | O card, a soma de Por Dia e a contagem de Por Pedido são iguais ao número. |  |
@@ -138,9 +138,15 @@ Gerada do dicionário do app (`tests/regression/steps`), nunca à mão: um teste
 | <palavra> | `[\wÀ-ú]+` |
 | <pedido> | `\d{5},\d` |
 | <pedidos> | `(?:o \|os pedidos )?\d{5},\d(?:(?:,\| e) (?:o )?\d{5},\d)*` |
+| <qentregas> | `\d+ (?:entregas\|entrega)` |
+| <qitens> | `\d+ (?:itens\|item)` |
+| <qpedidos> | `\d+ (?:pedidos\|pedido)` |
+| <qpendencias> | `\d+ (?:pendências\|pendência)` |
+| <qprodutos> | `\d+ (?:produtos\|produto)` |
 | <quantidades> | `[A-ZÀ-Ú]\S* \(\d+(?: e \d+)*\)(?:(?:,\| e) [A-ZÀ-Ú]\S* \(\d+(?: e \d+)*\))*` |
 | <tel> | `\d{2} \d{5}-\d{4}` |
 | <tipos> | `\d+ (?:pedidos? )?de \w+(?:(?:,\| e) \d+ de \w+)*` |
 | <txt> | `[^"]+` |
+| <umade> | `uma de [A-ZÀ-Ú][\wÀ-ú]*(?: [A-ZÀ-Ú][\wÀ-ú]*)*(?:(?:,\| e) uma de [A-ZÀ-Ú][\wÀ-ú]*(?: [A-ZÀ-Ú][\wÀ-ú]*)*)*` |
 | <valor> | `R\$ \d[\d.]*,\d{2}` |
 | <valores> | `R\$ \d[\d.]*,\d{2}(?:(?:,\| e) (?:a de )?R\$ \d[\d.]*,\d{2})*` |

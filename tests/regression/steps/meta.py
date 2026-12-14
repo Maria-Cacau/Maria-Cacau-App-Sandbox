@@ -2,9 +2,9 @@
 com Meta, Google e a planilha simulados; o que o pedido é vem da planilha falsa."""
 
 from netmock import SIMULATION, today
-from screens import current_screen, wait_dialog
-from screens_meta import can_send, note, notice, open_meta, search, send, send_label, short
-from screens_meta_world import meta_posts, settle_posts
+from scenes.common import current_screen, wait_dialog
+from scenes.meta import can_send, note, notice, open_meta, search, send, send_label, short
+from scenes.meta_world import meta_posts, settle_posts
 
 from . import DICTIONARY as d
 from . import world
@@ -64,7 +64,7 @@ def _situation(ctx, number) -> tuple[dict, str]:
 
 
 def _state(ctx, seen: dict, wanted: str) -> None:
-    state = 'ativo' if seen['can'] else ('oculto' if wanted == 'oculto' and seen['hidden'] else 'desativado')
+    state = 'ativo' if seen['can'] else 'oculto' if seen['hidden'] else 'desativado'
     ctx.check('Enviar', wanted, state)
 
 
@@ -251,7 +251,7 @@ def recusado_sem_envio(ctx, t):
     """O envio falhou com este motivo e a Meta não recebeu nada."""
     envio = ctx.mem['envio']
     ctx.check('Situação do envio', FAILED, envio['notice'])
-    ctx.check('Motivo', t, envio['note'], t in (envio['note'] or ''))
+    ctx.check('Motivo', t, envio['note'], t.rstrip('.') == (envio['note'] or '').rstrip('.'))  # the screen ends the reason with a period
     ctx.check('Envios recebidos pela Meta', [], meta_posts())
 
 
@@ -275,6 +275,6 @@ def busca_com_enviar(ctx, s):
 def dialogo_e_tela_vazia(ctx, t):
     """Abre o diálogo de erro, a tela da Meta fica vazia e o Enviar não pode ser usado."""
     texts = wait_dialog(ctx.app, t)
-    ctx.check('Diálogo', t, t if any(t in x for x in texts) else texts)
+    ctx.check('Diálogo', t, t if t in texts else texts)
     ctx.check('Tela da Meta vazia', True, 'meta.empty_state' in ctx.app.ids())
     ctx.check('Enviar sem poder usar', False, can_send(ctx.app))

@@ -67,9 +67,7 @@ def _world(monkeypatch, tmp_path, **seed):
     return simulation
 
 
-def test_the_dado_of_the_refused_certificate_holds_only_with_a_certificate_and_a_sheet(monkeypatch, tmp_path):
-    assert _world(monkeypatch, tmp_path / "ok", certificate="unreadable").assert_certificate_and_sheet_stored()["certificate"]
-    with pytest.raises(AssertionError):  # the world of "Abrir sem certificado"
-        _world(monkeypatch, tmp_path / "no-certificate", certificate="").assert_certificate_and_sheet_stored()
-    with pytest.raises(AssertionError):  # the world of "Abrir com certificado e sem planilha"
-        _world(monkeypatch, tmp_path / "no-sheet", certificate="valid", sheets=(), active="").assert_certificate_and_sheet_stored()
+def test_what_the_app_finds_on_disk_is_what_the_world_seeded(monkeypatch, tmp_path):
+    assert _world(monkeypatch, tmp_path / "ok", certificate="unreadable").stored()["certificate"]
+    assert not _world(monkeypatch, tmp_path / "no-certificate", certificate="").stored()["certificate"]  # the world of "no certificate"
+    assert _world(monkeypatch, tmp_path / "no-sheet", certificate="valid", sheets=(), active="").stored()["sheets"] == []  # the world of "no sheet"

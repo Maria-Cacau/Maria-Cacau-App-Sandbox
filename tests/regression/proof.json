@@ -1,9 +1,0 @@
-{
- "extra": [
-  {
-   "id": "MCBDD-9001",
-   "title": "FIXTURE new scenario made of known phrases (not in Notion)",
-   "text": "Dado que em 08/12/2026 há 2 pedidos, 1 deles pendente\nQuando consulto 08/12/2026\nEntão o gráfico mostra Motoboy 1 e Correio 1\nE vejo 90002,0, Cliente Dois, Motoboy, 11 90000-0002 e R$ 50,00"
-  }
- ]
-}

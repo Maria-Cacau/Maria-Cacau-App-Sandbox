@@ -6,6 +6,9 @@ import plan
 from phrases import Dictionary, PhraseError
 
 
+ENTAO = 'Quando abro o app\nEntão o total é 3'
+
+
 def build() -> Dictionary:
     d = Dictionary()
     d.type('n', r'\d+', int, '3')
@@ -136,13 +139,6 @@ class PlanTests(unittest.TestCase):
     def setUp(self):
         self.d = build()
 
-    def test_the_plan_is_the_phrase_and_the_values_of_each_line_and_a_change_of_value_shows(self):
-        old = plan.serial(self.d.read('Quando abro o app\nEntão o total é 3')[0])
-        new = plan.serial(self.d.read('Quando abro o app\nEntão vejo 4 no total')[0])
-        self.assertEqual(old[1], [['test_phrases.total', {'n': 3}]])
-        self.assertEqual(plan.diff(old, new), ["linha 2: [['test_phrases.total', {'n': 3}]] -> [['test_phrases.total', {'n': 4}]]"])
-        self.assertEqual(plan.diff(old, old + [[]]), ['linha 3: (não havia) -> []'])
-
     def test_a_scenario_starts_fresh_if_a_phrase_needs_it_and_from_the_one_state_the_phrases_name_otherwise(self):
         d = Dictionary()
         for name, start in (('a', 'launch'), ('b', 'products-empty'), ('c', 'deliveries-empty'), ('e', None)):
@@ -175,24 +171,33 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(plan.derive(d.read('Então aparece "Erro DS1"\nE aparece "Erro DS1"\nE aparece "Outro"')[0])[0]['dialogs'], ['Erro DS1', 'Outro'])
 
     def test_a_scenario_with_an_unknown_phrase_fails_unless_its_id_is_accepted_and_then_it_is_only_listed(self):
-        scenarios = [{'id': 'MCBDD-1', 'title': 'a', 'text': 'Quando abro o app'}, {'id': 'MCBDD-2', 'title': 'b', 'text': 'Quando faço o impossível'}]
+        scenarios = [{'id': 'T-1', 'title': 'a', 'text': ENTAO}, {'id': 'T-2', 'title': 'b', 'text': 'Quando faço o impossível'}]
         report = plan.check(scenarios, self.d, [])
         self.assertTrue(report['failing'])
-        self.assertEqual([c['id'] for c in report['covered']], ['MCBDD-1'])
+        self.assertEqual([c['id'] for c in report['covered']], ['T-1'])
         self.assertIn('linha 1: frase desconhecida (quando)', report['problems'][0]['why'][0])
-        accepted = plan.check(scenarios, self.d, ['MCBDD-2'])
-        self.assertEqual((accepted['failing'], [m['id'] for m in accepted['missing']]), (False, ['MCBDD-2']))
-        self.assertEqual([c['id'] for c in plan.check(scenarios[:1], self.d, ['MCBDD-1'])['covered']], ['MCBDD-1'])  # accepted but matched: it runs
+        accepted = plan.check(scenarios, self.d, ['T-2'])
+        self.assertEqual((accepted['failing'], [m['id'] for m in accepted['missing']]), (False, ['T-2']))
+        self.assertEqual([c['id'] for c in plan.check(scenarios[:1], self.d, ['T-1'])['covered']], ['T-1'])  # accepted but matched: it runs
+
+    def test_a_scenario_with_no_line_or_no_entao_checks_nothing_and_is_a_problem_even_when_every_phrase_is_known(self):
+        scenarios = [{'id': 'T-1', 'title': 'empty', 'text': ''}, {'id': 'T-2', 'title': 'no then', 'text': 'Quando abro o app\nE clico em Consultar'},
+                     {'id': 'T-3', 'title': 'fine', 'text': ENTAO}]
+        report = plan.check(scenarios, self.d, [])
+        self.assertEqual([p['id'] for p in report['problems']], ['T-1', 'T-2'])
+        self.assertIn('nenhuma linha', report['problems'][0]['why'][0])
+        self.assertIn('nenhuma linha Então', report['problems'][1]['why'][0])
+        self.assertEqual(([c['id'] for c in report['covered']], report['failing']), (['T-3'], True))
 
     def test_references_of_a_scenario_that_is_gone_are_listed_and_never_a_failure(self):
         import pathlib
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
-            for name in ('MCBDD-1', 'MCBDD-77'):
+            for name in ('T-1', 'T-77'):
                 (pathlib.Path(tmp) / name).mkdir()
-            report = plan.check([{'id': 'MCBDD-1', 'title': 'a', 'text': 'Quando abro o app'}], self.d, [], pathlib.Path(tmp))
-        self.assertEqual((report['unused_references'], report['failing']), (['MCBDD-77'], False))
-        self.assertIn('MCBDD-77', plan.markdown(report))
+            report = plan.check([{'id': 'T-1', 'title': 'a', 'text': ENTAO}], self.d, [], pathlib.Path(tmp))
+        self.assertEqual((report['unused_references'], report['failing']), (['T-77'], False))
+        self.assertIn('T-77', plan.markdown(report))
 
 
 if __name__ == '__main__':

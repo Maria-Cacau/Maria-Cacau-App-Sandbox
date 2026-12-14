@@ -1,6 +1,6 @@
 """Produtos: consultar um período, os cards, a tabela, as abas Por Dia e Por Pedido, copiar e salvar."""
 
-from screens import (FILES, cards, choose_file, copied, day_groups, open_products, open_tab, order_groups, query, set_period, table_rows,
+from scenes.common import (FILES, cards, choose_file, copied, day_groups, open_products, open_tab, order_groups, query, set_period, table_rows,
                      total_geral)
 
 from . import DICTIONARY as d
@@ -110,13 +110,25 @@ def escolher_arquivo(ctx):
         raise RuntimeError(f'{SAVED} was not created; open dialogs: {ctx.app.dialogs()}')
 
 
+PERIOD_PHRASES = ('products.periodo', 'products.consultado', 'products.consultar_periodo')
+
+
+def _scenario_period(ctx) -> tuple[str, str]:
+    """The period the scenario consults, read from its own lines: a Dado that talks about "o período" comes before the line that sets it."""
+    for line in ctx.lines:
+        for action in line['actions']:
+            if action['pattern'].id in PERIOD_PHRASES:
+                return action['params']['a'], action['params']['b']
+    raise AssertionError('o cenário fala do período, mas nenhuma linha dele define um')
+
+
 @d.dado('que pedidos diferentes do período têm {a:quantidades}')
 def soma_produtos(ctx, a):
-    """Confere na planilha falsa as quantidades de cada produto nos pedidos da semana."""
-    week = world.between(*world.WEEK)
+    """Confere na planilha falsa as quantidades de cada produto nos pedidos do período que o cenário consulta."""
+    orders = world.between(*_scenario_period(ctx))
     for name, units in a.items():
-        found = sorted(q for row in week for n, q in world.items(row) if n == name)
-        ctx.check(f'{name} nos pedidos da semana', sorted(units), found)
+        found = sorted(q for row in orders for n, q in world.items(row) if n == name)
+        ctx.check(f'{name} nos pedidos do período', sorted(units), found)
 
 
 @d.dado('que um pedido com {a:itens} tem "{b:txt}" em Outro Espec.')
@@ -144,7 +156,7 @@ def vazio(ctx):
     ctx.check('Produtos vazio', True, 'products.empty_state' in ctx.app.ids())
 
 
-@d.entao('os cards mostram {a:n} pedidos, {b:n} itens e {c:n} produtos', alias=('vejo {a:n} pedidos, {b:n} itens e {c:n} produtos',))
+@d.entao('os cards mostram {a:qpedidos}, {b:qitens} e {c:qprodutos}', alias=('vejo {a:qpedidos}, {b:qitens} e {c:qprodutos}',))
 def cards_mostram(ctx, a, b, c):
     """Lê os três cards de Produtos."""
     got = cards(ctx.app)
@@ -175,7 +187,7 @@ def total(ctx, n):
     ctx.check('Total geral', n, total_geral(ctx.app)['total'])
 
 
-@d.entao('{dia:dia} mostra {a:n} pedido[s] e {b:n} itens')
+@d.entao('{dia:dia} mostra {a:qpedidos} e {b:qitens}')
 def dia_mostra(ctx, dia, a, b):
     """Lê o título e o subtítulo do grupo do dia na aba Por Dia."""
     groups = day_groups(ctx.app)
@@ -199,17 +211,20 @@ def dia_fora(ctx, dia):
     start, end = ctx.mem['period']
     open_tab(ctx.app, 'Por Pedido', TABS['Por Pedido'])
     shown = set(order_groups(ctx.app))
+    of_day = {o['pedido'] for o in world.orders() if o['data'].startswith(f'{dia}/')}
+    ctx.check(f'A planilha tem pedidos em {dia}', True, bool(of_day))  # a day with no order would be "left out" by any result
     ctx.check('Pedidos do período', sorted(o['pedido'] for o in world.between(start, end)), sorted(shown))
-    ctx.check(f'Pedidos de {dia} no resultado', [], sorted(shown & {o['pedido'] for o in world.orders() if o['data'].startswith(f'{dia}/')}))
+    ctx.check(f'Pedidos de {dia} no resultado', [], sorted(shown & of_day))
 
 
 @d.entao('o texto copiado traz o período, os totais e os produtos')
 def copiado(ctx):
-    """O texto da área de transferência tem o período, a contagem de pedidos e uma linha por produto da planilha."""
+    """O primeiro bloco do texto da área de transferência é o período, a contagem de pedidos e uma linha por produto da planilha, nada mais."""
     start, end = ctx.mem['period']
-    wanted = [f'Entre {start} e {end} há {len(world.between(start, end))} pedido(s)'] + [f'{units} -> {name}' for name, units in world.products(start, end).items()]
     text = ctx.mem['copied']
-    ctx.check('Texto copiado com período, totais e produtos', wanted, [w for w in wanted if w in text])
+    head, *lines = [line.strip() for line in text.split('\n\n')[0].splitlines()] or ['']
+    ctx.check('Período e pedidos do texto copiado', f'Entre {start} e {end} há {len(world.between(start, end))} pedido(s)', head)
+    ctx.check('Produtos do texto copiado', sorted(f'{units} -> {name}' for name, units in world.products(start, end).items()), sorted(lines))
     return {'área de transferência': text}
 
 

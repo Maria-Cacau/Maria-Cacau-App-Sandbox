@@ -8,7 +8,7 @@ import datetime
 import netmock.session as session
 
 FORMAT = '%d/%m/%Y'
-WEEK = ('07/12/2026', '13/12/2026')  # the week of the fake orders that Produtos and Entregas phrases without a period talk about
+WEEK = ('07/12/2026', '13/12/2026')  # the week of the fake orders that a phrase with no period of its own consults
 
 
 def day(text: str) -> datetime.date:

@@ -14,7 +14,6 @@ from dataclasses import dataclass, field
 
 QUOTES = str.maketrans({'“': '"', '”': '"', '‘': "'", '’': "'", ' ': ' '})
 KEYWORDS = {'Dado': 'dado', 'Quando': 'quando', 'Então': 'então'}  # "E" repeats the keyword before it
-KINDS = ('dado', 'quando', 'então')
 _TOKEN = re.compile(r'\{(\w+):(\w+)\}|\[|\]')
 
 

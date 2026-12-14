@@ -65,6 +65,8 @@ jobs:
         env:
           HEAD_REF: ${{ github.ref_name }}
           RUN_DIR: regression-run
+          RUN_ID: ${{ inputs.run-id }}
+          GH_TOKEN: ${{ github.token }}
           IDS: ${{ inputs.ids }}
 
       - uses: Kings-Platform/KingsActions/actions/snapshot-commit@v2

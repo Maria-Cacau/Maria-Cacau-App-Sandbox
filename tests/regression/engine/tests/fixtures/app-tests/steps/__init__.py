@@ -30,7 +30,7 @@ def _configured(ctx):
     ctx.check('Planilha selecionada', True, 'Planilha selecionada:' in bar)
 
 
-@d.dado('que existe uma credencial salva e uma planilha conectada', start='launch')
+@d.dado('que o app abre configurado', start='launch')
 def padrao(ctx):
     """O app abre no ambiente de teste."""
     _configured(ctx)
@@ -42,19 +42,19 @@ def abrir(ctx):
     ctx.app.close_dialogs()
 
 
-@d.entao('a janela aparece autenticada, com a planilha ativa')
+@d.entao('a barra mostra o app configurado')
 def autenticada(ctx):
     """Lê a barra de status."""
     _configured(ctx)
 
 
-@d.entao('Produtos está no estado vazio')
+@d.entao('Produtos está vazio')
 def vazio(ctx):
     """Produtos sem resultado."""
     ctx.check('Produtos vazio', True, 'products.empty_state' in ctx.app.ids())
 
 
-@d.dado('que estou em Produtos, com o período de {a:data} a {b:data}', start='products-empty')
+@d.dado('que o período é de {a:data} a {b:data}', start='products-empty')
 def periodo(ctx, a, b):
     """Abre Produtos e preenche as datas."""
     screens.open_products(ctx.app)
@@ -69,20 +69,20 @@ def consultar(ctx):
     screens.query(ctx.app)
 
 
-@d.quando('consulto de {a:data} a {b:data}', start='products-empty')
+@d.quando('consulto o período {a:data} a {b:data}', start='products-empty')
 def consultar_periodo(ctx, a, b):
     """Preenche o período e consulta."""
     screens.set_period(ctx.app, a, b)
     screens.query(ctx.app)
 
 
-@d.dado('que pedidos diferentes do período têm {a:txt}')
+@d.dado('que a planilha tem {a:txt}')
 def soma_produtos(ctx, a):
     """Confere a planilha."""
     ctx.check('Pedidos', True, bool(a))
 
 
-@d.entao('os cards mostram {a:n} pedidos, {b:n} itens e {c:n} produtos')
+@d.entao('os cards trazem {a:n} pedidos, {b:n} itens e {c:n} produtos')
 def cards(ctx, a, b, c):
     """Lê os cards."""
     got = screens.cards(ctx.app)
@@ -91,13 +91,13 @@ def cards(ctx, a, b, c):
     ctx.check('Produtos', c, got['products'])
 
 
-@d.entao('a tabela mostra {l:itens}')
+@d.entao('a tabela traz {l:itens}')
 def tabela(ctx, l):
     """Lê a tabela."""
     ctx.check('Tabela', l, screens.table_rows(ctx.app))
 
 
-@d.entao('o total geral é {n:n}')
+@d.entao('a soma da tabela é {n:n}')
 def total(ctx, n):
     """Soma das linhas."""
     ctx.check('Total geral', n, screens.total_geral(ctx.app)['total'])

@@ -13,7 +13,7 @@ import tempfile
 
 import numpy as np
 
-SCRIPT = pathlib.Path(__file__).with_name('ocr.ps1')
+SCRIPT = pathlib.Path(__file__).resolve().parent.parent / 'scripts' / 'ocr.ps1'
 SCALE = 3  # the engine reads small text better when it is enlarged
 ROW_TOLERANCE = 0.6  # words whose vertical centres are closer than this fraction of a word's height share a row
 

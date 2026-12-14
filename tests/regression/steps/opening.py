@@ -1,7 +1,7 @@
 """Abertura do app: o que a janela mostra logo que abre e o que acontece quando falta certificado ou planilha."""
 
 from netmock import SHEET_ID, SIMULATION
-from screens import status, wait_dialog
+from scenes.common import status, wait_dialog
 
 from . import DICTIONARY as d
 from .worlds import world as simulated
@@ -61,7 +61,7 @@ def janela_usavel(ctx):
 def erro_vazio(ctx, e):
     """O diálogo de erro traz o código e Produtos segue no estado vazio."""
     texts = wait_dialog(ctx.app, f'Erro {e}')
-    ctx.check(f'Diálogo com o erro {e}', True, any(f'Erro {e}' in t for t in texts))
+    ctx.check(f'Diálogo com o erro {e}', True, f'Erro {e}' in texts)
     ctx.check('Produtos vazio', True, 'products.empty_state' in ctx.app.ids())
 
 

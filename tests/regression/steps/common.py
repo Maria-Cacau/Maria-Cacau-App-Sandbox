@@ -1,6 +1,8 @@
 """Phrases that mean the same on more than one screen."""
 
-from screens import current_screen, status
+import re
+
+from scenes.common import current_screen, status
 
 from . import DICTIONARY as d
 from . import world
@@ -17,11 +19,18 @@ def botao(ctx, b):
     BUTTONS[(screen, b)](ctx)
 
 
+def _pieces(bar: str) -> set[str]:
+    """The segments of the status bar and the parts of each one ("label: value — id"): the text of a scenario is one of them, whole."""
+    segments = re.split(r'\s{2,}', bar.strip())
+    parts = [part for segment in segments for part in segment.split(' — ')]
+    return {*segments, *parts, *(piece for part in parts for piece in part.split(': '))}
+
+
 @d.entao('a barra de status mostra "{t:txt}"', alias=('a barra mostra "{t:txt}"',))
 def barra(ctx, t):
-    """A barra de status traz o texto."""
+    """A barra de status traz o texto, inteiro: um segmento dela ou uma parte de um segmento."""
     bar = status(ctx.app)
-    ctx.check('Barra de status', t, bar, t in bar)
+    ctx.check('Barra de status', t, bar, t in _pieces(bar))
 
 
 @d.dado('que há pedidos em {dias:dias}')

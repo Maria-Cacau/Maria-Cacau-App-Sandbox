@@ -15,8 +15,8 @@ TEXT = 'Dado que a\nQuando b\nEntão vejo 3 pedidos e 80 itens'
 CHECKS = [{'label': 'Pedidos', 'expected': 3, 'read': 3, 'ok': True}, {'label': 'Itens a expedir', 'expected': 80, 'read': 80, 'ok': True}]
 
 
-def write_run(root, checks=CHECKS, image_value=250, ok=True, dialogs=(), plan=None):
-    folder = root / 'reg' / 'MCBDD-9'
+def write_run(root, checks=CHECKS, image_value=250, ok=True, dialogs=()):
+    folder = root / 'reg' / 'T-9'
     folder.mkdir(parents=True)
     steps = []
     for n, (keyword, kind, text) in enumerate([('Dado', 'dado', 'que a'), ('Quando', 'quando', 'b'), ('Então', 'então', 'vejo 3 pedidos e 80 itens')], 1):
@@ -24,15 +24,15 @@ def write_run(root, checks=CHECKS, image_value=250, ok=True, dialogs=(), plan=No
         found = checks if n in (1, 3) else []
         steps.append({'n': n, 'keyword': keyword, 'kind': kind, 'text': text, 'shot': f'{n:02d}.png', 'ok': ok, 'error': '', 'checks': found,
                       'reads': {c['label']: c['read'] for c in found}, 'masks': [], 'dialogs': list(dialogs) if n == 3 else []})
-    (folder / 'scenario.json').write_text(json.dumps({'text_hash': 'h', 'steps': steps, 'session': 'launched', 'plan': plan or [[['a.b', {}]], [['a.c', {}]], [['a.d', {'n': 3}]]]}))
-    refs = root / 'refs' / 'MCBDD-9'
+    (folder / 'scenario.json').write_text(json.dumps({'text_hash': 'h', 'steps': steps, 'session': 'launched'}))
+    refs = root / 'refs' / 'T-9'
     refs.mkdir(parents=True)
     for n in (1, 2, 3):
         Image.fromarray(np.full((40, 60, 3), 250, np.uint8)).save(refs / f'{n:02d}.png')
 
 
 def run(root):
-    return validate.validate_scenario({'id': 'MCBDD-9', 'title': 't', 'text': TEXT, 'text_hash': 'h'}, root / 'reg', root / 'refs', root / 'ev')
+    return validate.validate_scenario({'id': 'T-9', 'title': 't', 'text': TEXT, 'text_hash': 'h'}, root / 'reg', root / 'refs', root / 'ev')
 
 
 class ValidateTests(unittest.TestCase):
@@ -43,7 +43,7 @@ class ValidateTests(unittest.TestCase):
             return run(root)
 
     def edit_step(self, root, n, **changes):
-        path = root / 'reg' / 'MCBDD-9' / 'scenario.json'
+        path = root / 'reg' / 'T-9' / 'scenario.json'
         data = json.loads(path.read_text())
         data['steps'][n - 1].update(changes)
         path.write_text(json.dumps(data))
@@ -68,7 +68,7 @@ class ValidateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
             write_run(root)
-            (root / 'reg' / 'MCBDD-9' / '03.png').unlink()
+            (root / 'reg' / 'T-9' / '03.png').unlink()
             result = run(root)
             self.assertFalse(result['ok'])
             self.assertIn('não foi gravada', str(result['problems']))
@@ -77,12 +77,12 @@ class ValidateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
             write_run(root)
-            Image.fromarray(np.full((40, 60, 3), 250, np.uint8)).save(root / 'reg' / 'MCBDD-9' / '03-falha.png')
+            Image.fromarray(np.full((40, 60, 3), 250, np.uint8)).save(root / 'reg' / 'T-9' / '03-falha.png')
             self.edit_step(root, 3, photos=[{'shot': '03-falha.png', 'masks': [], 'size': [60, 40]}])
             self.assertIn('sem imagem de referência', str(run(root)['problems']))
-            Image.fromarray(np.full((40, 60, 3), 250, np.uint8)).save(root / 'refs' / 'MCBDD-9' / '03-falha.png')
+            Image.fromarray(np.full((40, 60, 3), 250, np.uint8)).save(root / 'refs' / 'T-9' / '03-falha.png')
             self.assertTrue(run(root)['ok'])
-            Image.fromarray(np.full((40, 60, 3), 100, np.uint8)).save(root / 'reg' / 'MCBDD-9' / '03-falha.png')
+            Image.fromarray(np.full((40, 60, 3), 100, np.uint8)).save(root / 'reg' / 'T-9' / '03-falha.png')
             self.assertIn('03-falha.png', str(run(root)['problems']))
 
     def test_everything_matches(self):
@@ -100,39 +100,33 @@ class ValidateTests(unittest.TestCase):
         self.assertIn('a linha 3', str(result['problems']))
         self.assertNotIn('a linha 2', str(result['problems']))  # a Quando line may compare nothing
 
+    def test_a_run_of_another_text_than_the_one_validated_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            write_run(root)
+            result = validate.validate_scenario({'id': 'T-9', 'title': 't', 'text': TEXT, 'text_hash': 'edited'}, root / 'reg', root / 'refs', root / 'ev')
+        self.assertFalse(result['ok'])
+        self.assertIn('texto de cenário diferente', str(result['problems']))
+
     def test_wrong_read_value_fails(self):
         result = self.check(checks=[{'label': 'Pedidos', 'expected': 3, 'read': 4, 'ok': False}])
         self.assertFalse(result['ok'])
         self.assertIn('valor lido diferente', str(result['problems']))
-
-    def test_the_plan_is_compared_with_the_one_accepted(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = pathlib.Path(tmp)
-            write_run(root)
-            self.assertEqual((run(root)['plan_status'], run(root)['plan_changes']), ('sem plano aceito', []))
-            accepted = [[['a.b', {}]], [['a.c', {}]], [['a.d', {'n': 2}]]]
-            (root / 'refs' / 'MCBDD-9' / 'plan.json').write_text(json.dumps(accepted))
-            result = run(root)
-            self.assertEqual(result['plan_status'], 'mudou desde a aceitação')
-            self.assertEqual(result['plan_changes'], ["linha 3: [['a.d', {'n': 2}]] -> [['a.d', {'n': 3}]]"])
-            self.assertTrue(result['ok'])  # a changed plan is information; the images and the values judge
-            (root / 'refs' / 'MCBDD-9' / 'plan.json').write_text(json.dumps([[['a.b', {}]], [['a.c', {}]], [['a.d', {'n': 3}]]]))
-            self.assertEqual(run(root)['plan_status'], 'igual ao aceito')
 
     def test_altered_image_fails_and_leaves_reference_and_diff(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
             write_run(root, image_value=0)
             self.assertFalse(run(root)['ok'])
-            self.assertTrue((root / 'ev' / 'MCBDD-9' / 'ref-03.png').is_file())
-            self.assertTrue((root / 'ev' / 'MCBDD-9' / 'diff-03.png').is_file())
-            self.assertFalse((root / 'ev' / 'MCBDD-9' / 'ref-01.png').exists())
+            self.assertTrue((root / 'ev' / 'T-9' / 'ref-03.png').is_file())
+            self.assertTrue((root / 'ev' / 'T-9' / 'diff-03.png').is_file())
+            self.assertFalse((root / 'ev' / 'T-9' / 'ref-01.png').exists())
 
     def test_missing_reference_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
             write_run(root)
-            (root / 'refs' / 'MCBDD-9' / '02.png').unlink()
+            (root / 'refs' / 'T-9' / '02.png').unlink()
             self.assertIn('sem imagem de referência', str(run(root)['problems']))
 
     def test_unexpected_dialog_fails(self):
@@ -144,7 +138,7 @@ class ValidateTests(unittest.TestCase):
     def test_missing_run_folder_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
-            result = validate.validate_scenario({'id': 'MCBDD-9', 'title': 't', 'text': TEXT, 'text_hash': 'h'}, root / 'reg', root / 'refs', root / 'ev')
+            result = validate.validate_scenario({'id': 'T-9', 'title': 't', 'text': TEXT, 'text_hash': 'h'}, root / 'reg', root / 'refs', root / 'ev')
             self.assertFalse(result['ok'])
 
 
@@ -172,7 +166,7 @@ class VerdictTests(unittest.TestCase):
         self.assertFalse(verdict.verdict(results(missing=missing, allowed=['B']))[0])
 
     def test_references_of_a_scenario_that_is_gone_are_reported_and_never_red(self):
-        self.assertTrue(verdict.verdict(results(unused=['MCBDD-9']))[0])
+        self.assertTrue(verdict.verdict(results(unused=['T-9']))[0])
 
     def test_a_scenario_with_an_unknown_phrase_is_red_even_with_the_allowed_list(self):
         self.assertFalse(verdict.verdict(results(problems=[{'id': 'B'}]))[0])
@@ -231,11 +225,11 @@ class EvidenceTests(unittest.TestCase):
     def test_report_is_an_index_plus_one_self_contained_page_per_scenario(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
-            self.evidence_dir(root, missing=[{'id': 'MCBDD-9', 'title': 'x</script>'}])
+            self.evidence_dir(root, missing=[{'id': 'T-9', 'title': 'x</script>'}])
             index = evidence.report(root)
             page = index.read_text(encoding='utf-8')
             self.assertEqual(index.name, 'index.html')
-            self.assertIn('MCBDD-9', page)
+            self.assertIn('T-9', page)
             self.assertNotIn('x</script>', page)  # the data cannot close the script tag
             self.assertIn('Essenciais sem frase ainda', page)
             self.assertIn('${esc(r.id)}.html', page)  # the index links each scenario page

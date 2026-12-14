@@ -1,7 +1,7 @@
 """mitmdump addon that stands in for Meta's Graph API, Google OAuth and Google Sheets.
 
 The behaviour of each service is read from control.json on every request, so a test can change it while the
-app is open: {"meta": "accept|refuse|auth|ratelimit|down|drop", "google": "ok|invalid|drop", "sheets": "ok|drop|quota|forbidden"}.
+app is open: {"meta": "accept|refuse|down", "sheets": "ok|drop"}.
 Every request is appended to flows.jsonl. A host that is not simulated is killed and no connection to a real
 server is ever opened."""
 
@@ -99,8 +99,6 @@ def jwt_is_signed_by_the_fake_account(jwt: str) -> bool:
 
 META_ERRORS = {
     'down': (503, {'error': {'message': 'Service temporarily unavailable', 'type': 'OAuthException', 'code': 2, 'is_transient': True, 'fbtrace_id': 'MOCKdown'}}),
-    'ratelimit': (400, {'error': {'message': '(#4) Application request limit reached', 'type': 'OAuthException', 'code': 4, 'fbtrace_id': 'MOCKrate'}}),
-    'auth': (400, {'error': {'message': 'Error validating access token: Session has expired', 'type': 'OAuthException', 'code': 190, 'error_subcode': 463, 'fbtrace_id': 'MOCKauth'}}),
     'refuse': (400, {'error': {'message': 'Invalid parameter', 'type': 'OAuthException', 'code': 100, 'error_subcode': 2804003, 'fbtrace_id': 'MOCKrefuse'}}),
 }
 
@@ -130,20 +128,13 @@ class Simulation:
         entry.update(scenario=f'meta:{mode}', event_name=event.get('event_name'), user_data=sorted(event.get('user_data', {})),
                      order=event.get('custom_data', {}).get('order_id') or event.get('event_id'), token_seen=bool(form.get('access_token')))
         log(**entry)
-        if mode == 'drop':
-            return flow.kill()
         if mode in META_ERRORS:
             return answer(flow, *META_ERRORS[mode])
         answer(flow, 200, {'events_received': 1, 'messages': [], 'fbtrace_id': 'MOCKok'})
 
     def oauth(self, flow: http.HTTPFlow, entry: dict) -> None:
-        mode = control().get('google', 'ok')
-        entry.update(scenario=f'google-oauth:{mode}', jwt_signature_verified=jwt_is_signed_by_the_fake_account((parse_qs(flow.request.get_text()).get('assertion') or [''])[0]))
+        entry.update(scenario='google-oauth', jwt_signature_verified=jwt_is_signed_by_the_fake_account((parse_qs(flow.request.get_text()).get('assertion') or [''])[0]))
         log(**entry)
-        if mode == 'drop':
-            return flow.kill()
-        if mode == 'invalid':
-            return answer(flow, 400, {'error': 'invalid_grant', 'error_description': 'Invalid JWT Signature.'})
         answer(flow, 200, {'access_token': 'netmock-fake-access-token', 'expires_in': 3599, 'token_type': 'Bearer'})
 
     def sheets(self, flow: http.HTTPFlow, entry: dict) -> None:
@@ -152,10 +143,6 @@ class Simulation:
         log(**entry)
         if mode == 'drop':
             return flow.kill()
-        if mode == 'quota':
-            return answer(flow, 429, {'error': {'code': 429, 'message': 'Quota exceeded', 'status': 'RESOURCE_EXHAUSTED'}})
-        if mode == 'forbidden':
-            return answer(flow, 403, {'error': {'code': 403, 'message': 'The caller does not have permission', 'status': 'PERMISSION_DENIED'}})
         url = urlparse(flow.request.url)
         path, query = unquote(url.path), parse_qs(url.query)
         major = query.get('majorDimension', ['ROWS'])[0]

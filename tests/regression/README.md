@@ -10,9 +10,8 @@ O workflow chamador é o `.github/workflows/regression.yml`; só um PR de uma br
 | `engine/` | O motor: ler os cenários do Notion, dirigir o app, validar, relatório, veredito, aceitar imagens. `engine/tests/` são os testes dele (`python engine/cli.py selftest`, pacotes fixados em `engine/requirements-linux.txt`) |
 | `steps/` | O dicionário de frases: um padrão com valores, uma função que age no app ou lê dele. Um módulo por tela (`products.py`, `deliveries.py`, `meta.py`, `settings.py`, `opening.py`), `common.py` para o que vale em mais de uma, `values.py` (os tipos de valor), `worlds.py` (os mundos simulados) e `world.py` (o que a planilha falsa diz) |
 | `PHRASES.md` | A lista das frases que o teste entende, escrita do dicionário (`python engine/cli.py phrases`); um teste confere que está em dia |
-| `screens.py` | Leituras e ações da tela de Produtos e o que toda tela usa (abas, copiar, diálogos de arquivo, cliques por posição) |
-| `screens_deliveries.py`, `screens_settings.py`, `screens_meta.py`, `screens_opening.py`, `screens_meta_world.py` | O mesmo para Entregas, Configurações, Meta e a abertura do app |
-| `reading.py`, `ocr.ps1` | O que a árvore da UI Automation não expõe: texto que o app desenha (OCR do Windows) e o aspecto de um controle (selo "Em uso", botão desativado) |
+| `scenes/` | Como chegar em cada tela e ler dela, para as frases usarem: `common.py` (o que toda tela usa e Produtos), `deliveries.py`, `settings.py`, `meta.py` e `meta_world.py` (o que a Meta simulada recebeu), e `reading.py` (o que a árvore da UI Automation não expõe: texto que o app desenha, lido por OCR, e o aspecto de um controle, como o selo "Em uso") |
+| `scripts/` | `ocr.ps1`, o OCR do Windows que o `reading.py` chama |
 | `netmock/` | O app instalado em modo normal contra Meta, Google OAuth e Google Sheets simulados por um `mitmdump` local (opcional, por frase) |
 | `references/<id>/NN.png` | Imagens aceitas, geradas pelo CI (ver [Imagens de referência](#imagens-de-referência)) |
 
@@ -23,7 +22,7 @@ próprio ambiente fixado e seus testes rodam no job `Scenarios` da regressão. O
 
 Quem define qual cenário existe, está ativo, entra ou sai é o Notion (Essencial e Ativo). O job `Scenarios` lê os textos ao vivo e casa **cada
 linha inteira** com uma frase do dicionário; uma linha pode juntar frases conhecidas com " e " ou " e depois " (viram ações do mesmo
-passo). Frase desconhecida reprova nesse job, antes de qualquer build, com o cenário, a linha e as 3 frases mais parecidas.
+passo). Frase desconhecida reprova nesse job, antes de qualquer build, com o cenário, a linha e as 3 frases mais parecidas. Um cenário sem nenhuma linha (o título "Cenário" mudou, ou o texto está dentro de uma coluna) ou sem nenhum `Então` também reprova aí: nada nele compara o que o app mostra.
 Os cenários de `allowed-missing` que ainda não têm todas as frases só são listados. Não existe arquivo, registro nem hash por cenário.
 
 **Adicionar, editar, desativar ou tirar um cenário feito de frases conhecidas não muda código.** O que um cenário precisa além das
@@ -33,7 +32,7 @@ muda sozinho em cada tela (máscaras opcionais do dicionário). Os valores esper
 **Frase nova** = uma função decorada no módulo da tela, com o que ela faz no docstring:
 
 ```python
-@d.entao('os cards mostram {a:n} pedidos, {b:n} itens e {c:n} produtos', alias=('vejo {a:n} pedidos, {b:n} itens e {c:n} produtos',))
+@d.entao('os cards mostram {a:qpedidos}, {b:qitens} e {c:qprodutos}', alias=('vejo {a:qpedidos}, {b:qitens} e {c:qprodutos}',))
 def cards_mostram(ctx, a, b, c):
     """Lê os três cards de Produtos."""
     got = cards(ctx.app)
@@ -43,7 +42,8 @@ def cards_mostram(ctx, a, b, c):
 ```
 
 - `{nome:tipo}` é um valor (os tipos estão em `steps/values.py`), `[trecho]` é opcional (o valor dele vem `None`), `alias=` são outras
-  redações que existem nos textos (a canônica é a primeira).
+  redações que existem nos textos (a canônica é a primeira). Singular e plural (`qpedidos` aceita "1 pedido" e "3 pedidos") e listas de
+  qualquer tamanho (`valores`, `itens`, `umade`) são do tipo do valor, não de redações a mais.
 - Todo `Dado` e `Então` precisa comparar algo (`ctx.check`); um que não compara reprova no Validate. Um valor da frase que a função
   nunca usa é recusado quando o dicionário é carregado. Um `Dado` que descreve dados confere a planilha falsa (`steps/world.py`), e um
   que descreve o app confere o que o app mostra.
@@ -54,9 +54,8 @@ def cards_mostram(ctx, a, b, c):
 
 Cenário novo: não tem imagem de referência. Abra o PR de release (ou rode em uma branch `release/X.Y.Z`), espere o `Regression` e rode o
 workflow **regression-accept** na branch de release (Actions → regression-accept → Run workflow) com o id da execução do `Regression`.
-Ele commita as imagens do artefato e o `plan.json` (a frase e os valores de cada linha) em `references/<id>/` com o bot; revise o diff
-das imagens no PR. Um texto editado mantém a comparação com as imagens aceitas; o relatório mostra quais linhas mudaram desde a
-última aceitação. Referência de cenário que saiu do Notion só é listada.
+Ele commita as imagens do artefato em `references/<id>/` com o bot, e só aceita uma execução da própria branch de release; revise o diff
+das imagens no PR. Um texto editado mantém a comparação com as imagens aceitas. Referência de cenário que saiu do Notion só é listada.
 
 **Reaproveitar o app aberto:** cenários que começam do mesmo estado (`start='products-empty'`) não reabrem o
 app: o motor chama a função de `d.states`. O app reabre quando o cenário pede `launch`, quando o anterior falhou ou

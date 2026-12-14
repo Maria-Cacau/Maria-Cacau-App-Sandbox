@@ -3,17 +3,29 @@
     gh run download <run id> -n regression -D /tmp/regression-run
     python cli.py accept /tmp/regression-run <references dir> [MCBDD-2 ...]
 
-Each scenario's plan (the phrase and the values of each line) is kept as plan.json next to its images, so a later report shows which line
-changed since. Then commit on a branch and open a PR: a person reviews the image diff there. References must come from the CI
+Then commit on a branch and open a PR: a person reviews the image diff there. References must come from the CI
 machine (the run's own artifact), never from a developer PC. Without ids, every scenario folder is accepted."""
 
 import json
 import pathlib
 import shutil
+import urllib.error
+import urllib.request
 
 
 class AcceptError(RuntimeError):
     pass
+
+
+def run_branch(token: str, repository: str, run_id: str, opener=urllib.request.urlopen) -> str:
+    """The branch a workflow run was started on, through the GitHub REST API (needs actions: read)."""
+    request = urllib.request.Request(f'https://api.github.com/repos/{repository}/actions/runs/{run_id}',
+                                     headers={'Authorization': f'Bearer {token}', 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'})
+    try:
+        with opener(request, timeout=30) as answer:
+            return json.load(answer)['head_branch']
+    except urllib.error.HTTPError as error:
+        raise AcceptError(f'GitHub refused the lookup of run {run_id} (HTTP {error.code})') from None
 
 
 def accept(run: pathlib.Path, references: pathlib.Path, ids: list[str]) -> list[str]:
@@ -29,7 +41,4 @@ def accept(run: pathlib.Path, references: pathlib.Path, ids: list[str]) -> list[
         target.mkdir(parents=True)
         for png in sorted(folder.glob('[0-9][0-9]*.png')):
             shutil.copy(png, target / png.name)
-        record = json.loads((folder / 'scenario.json').read_text(encoding='utf-8'))
-        if 'plan' in record:
-            (target / 'plan.json').write_text(json.dumps(record['plan'], ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     return [p.name for p in folders]

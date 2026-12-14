@@ -4,10 +4,10 @@ normal, com a pasta de dados preparada pelo mundo da frase e Google e a planilha
 import json
 import time
 
-import reading
 from netmock import OTHER_ID, OTHER_NAME, SHEET_ID, SHEET_NAME, SIMULATION
-from screens import open_products, query, set_period, wait_dialog
-from screens_settings import (account_file, certificate_rows, close_the_window, connect, fill_form, link, not_a_certificate, open_form, open_settings,
+from scenes import reading
+from scenes.common import open_products, query, set_period, wait_dialog
+from scenes.settings import (account_file, certificate_rows, close_the_window, connect, fill_form, link, not_a_certificate, open_form, open_settings,
                               pick_certificate_file, remove, rows, select_certificate, settings_state, status, use)
 
 from . import DICTIONARY as d
@@ -72,6 +72,7 @@ def formulario_aberto(ctx):
     """Abre Configurações e o formulário de conectar uma planilha, e guarda o que há salvo para comparar depois."""
     open_settings(ctx.app)
     open_form(ctx.app)
+    ctx.app.blur()  # the link field has the focus and its caret blinks: the image would differ by a few pixels at random
     ctx.mem['before'] = {'rows': [[r['name'], r['in_use']] for r in rows(ctx.app)], 'stored': SIMULATION.stored()}
     ctx.check('Formulário aberto', True, 'settings.link.field' in ctx.app.ids())
 

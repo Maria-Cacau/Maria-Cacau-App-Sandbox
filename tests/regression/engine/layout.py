@@ -1,7 +1,7 @@
 """Where the app-specific part lives, under the tests folder of the repository (the folder that holds this engine).
 
   steps/           the dictionary of phrases (`steps/__init__.py` exports DICTIONARY) and the code each phrase runs
-  references/      <scenario id>/NN.png and plan.json, the accepted images and what the text meant when they were accepted
+  references/      <scenario id>/NN.png, the accepted images
 """
 
 import importlib
@@ -26,5 +26,5 @@ def references(tests: pathlib.Path, env: dict) -> pathlib.Path:
 
 def dictionary(tests: pathlib.Path):
     """The app's dictionary of phrases. Importing it brings no Windows module, so the Scenarios job reads it on Linux."""
-    sys.path[:0] = [str(tests.resolve())]  # the app's own helper modules (screens, reading, netmock) sit next to `steps`
+    sys.path[:0] = [str(tests.resolve())]  # the app's own helper modules (scenes, netmock) sit next to `steps`
     return importlib.import_module('steps').DICTIONARY

@@ -3,19 +3,14 @@
 The sheets table lists names and ids to UI Automation, but its badge and its buttons are not in the tree, so the
 "Em uso" mark and the state of Usar come from the pixels of the row and the buttons are clicked by position."""
 
-import json
 import pathlib
 
-import reading
 from netmock import SIMULATION
-from screens import FILES, choose_file, click_point, open_screen, paste_into, press_in_dialog, wait_dialog
+from scenes import reading
+from scenes.common import FILES, choose_file, click_point, open_screen, paste_into, press_in_dialog, wait_dialog
 
 STATUS = 'status_bar.text'
-SETTINGS_MASK = ('updates.details',)  # the version, branch, commit and build date change with every build
 BUTTON_OFFSETS = {'use': 260, 'rename': 169, 'remove': 61}  # centre of each button, counted from the right edge of the Ações cell
-ACCOUNT = 'store@example.com'
-SHEET_ID, SHEET_NAME = 'planilha-de-teste', 'Planilha de teste'
-OTHER_ID, OTHER_NAME = 'outra-planilha', 'Outra planilha'
 
 
 def link(sheet_id: str) -> str:
@@ -105,15 +100,6 @@ def certificate_rows(app) -> list[str]:
     return reading.read_rows(app, 'settings.cert_details')
 
 
-def certificate_file(name: str = 'cert.json', account: str = ACCOUNT) -> pathlib.Path:
-    """A fake certificate (no key material) the file dialog can pick."""
-    FILES.mkdir(parents=True, exist_ok=True)
-    path = FILES / name
-    path.write_text(json.dumps({'type': 'service_account', 'project_id': 'example-project', 'client_email': account,
-                                'private_key': 'fake-test-certificate-no-key-material'}), encoding='utf-8')
-    return path
-
-
 def not_a_certificate(name: str = 'invalid.json') -> pathlib.Path:
     FILES.mkdir(parents=True, exist_ok=True)
     path = FILES / name
@@ -131,12 +117,6 @@ def select_certificate(app, path: pathlib.Path) -> None:
     pick_certificate_file(app, path)
     if not app.until(lambda: 'settings.cert_card' in app.ids(), 20):
         raise RuntimeError('the certificate card did not show after selecting the file')
-
-
-def clear_certificate(app) -> None:
-    app.click('settings.cert_clear')
-    wait_dialog(app, 'Limpar certificado')
-    press_in_dialog(app, 'Limpar')
 
 
 def account_file(name: str) -> pathlib.Path:
