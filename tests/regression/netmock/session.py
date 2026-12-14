@@ -19,7 +19,7 @@ import zoneinfo
 
 HERE = pathlib.Path(__file__).parent
 PORT = 18081
-TIMEZONE = zoneinfo.ZoneInfo('America/Sao_Paulo')  # the zone the app counts "today" and the 7-day Meta window in
+TIMEZONE_NAME = 'America/Sao_Paulo'  # the zone the app counts "today" and the 7-day Meta window in
 DATA_FOLDER = '.mariacacau'
 SHEET_ID, SHEET_NAME = 'planilha-de-teste', 'Planilha de teste'
 OTHER_ID, OTHER_NAME = 'outra-planilha', 'Outra planilha'
@@ -29,15 +29,17 @@ GENERIC_READY = 'Credenciais'
 
 
 def today() -> datetime.date:
-    return datetime.datetime.now(TIMEZONE).date()
+    """Today in the app's zone. Needs tzdata on Windows, which `install_tools` brings."""
+    return datetime.datetime.now(zoneinfo.ZoneInfo(TIMEZONE_NAME)).date()
+
+
+def install_tools() -> None:
+    """The pinned packages the simulation needs (mitmproxy, cryptography, tzdata); a no-op when they are there."""
+    subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', '-r', str(HERE / 'requirements.txt')], check=True)
 
 
 def mitmdump() -> str:
-    found = shutil.which('mitmdump') or str(pathlib.Path(sys.executable).parent / 'Scripts' / 'mitmdump.exe')
-    if not pathlib.Path(found).is_file():
-        subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', '-r', str(HERE / 'requirements.txt')], check=True)
-        found = shutil.which('mitmdump') or str(pathlib.Path(sys.executable).parent / 'Scripts' / 'mitmdump.exe')
-    return found
+    return shutil.which('mitmdump') or str(pathlib.Path(sys.executable).parent / 'Scripts' / 'mitmdump.exe')
 
 
 def shifted_sheet() -> list[list[str]]:
@@ -77,6 +79,7 @@ class Simulation:
     def start(self) -> None:
         if self.process and self.process.poll() is None:
             return
+        install_tools()
         shutil.rmtree(self.work, ignore_errors=True)
         (self.work / 'fixtures').mkdir(parents=True)
         self.account = service_account(self.work)
