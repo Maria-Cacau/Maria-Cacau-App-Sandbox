@@ -2,15 +2,38 @@
 
 import re
 
+from phrases import PhraseError
+
 MONEY = r'R\$ \d[\d.]*,\d{2}'
 ORDER = r'\d{5},\d'
-PRODUCT = r'[A-ZÀ-Ú][\wÀ-ú]*(?: [\wÀ-ú]+)*?'
 NAME = r'[A-ZÀ-Ú][\wÀ-ú]*(?: [A-ZÀ-Ú][\wÀ-ú]*)*'
 
 
+ITEM_NAME = r'[A-ZÀ-Ú]\S*(?: \S+)*?'
+ITEM = rf'{ITEM_NAME} \d+'
+NEXT_ITEM = re.compile(rf'({ITEM_NAME}) (\d+)(?=,| e |$)')  # the same item as ITEM, now with its two parts; ends at a separator or the end
+
+
 def pairs(text: str) -> dict[str, int]:
-    """'Bombom 30, Pirulito 25 e Trufa 25' -> {'Bombom': 30, 'Pirulito': 25, 'Trufa': 25}"""
-    return {name: int(number) for name, number in re.findall(rf'({PRODUCT}) (\d+)(?=,| e |$)', text)}
+    """'Bombom 30, Pirulito 25 e Trufa 25' -> {'Bombom': 30, 'Pirulito': 25, 'Trufa': 25}. A name repeated, or text left that
+    is not an item, is refused: every word of the line must end up in the result."""
+    found: dict[str, int] = {}
+    position = 0
+    while position < len(text):
+        item = NEXT_ITEM.match(text, position)
+        if not item:
+            raise PhraseError(f'"{text[position:]}" não é um item (produto e quantidade) em "{text}"')
+        name = item.group(1)
+        if name.casefold() in {n.casefold() for n in found}:
+            raise PhraseError(f'"{name}" aparece mais de uma vez em "{text}"')
+        found[name] = int(item.group(2))
+        position = item.end()
+        if position < len(text):
+            separator = re.match(r', | e ', text[position:])
+            if not separator:
+                raise PhraseError(f'depois de "{item.group(0)}" vem "{text[position:]}", que não é um item em "{text}"')
+            position += separator.end()
+    return found
 
 
 def register(d) -> None:
@@ -29,8 +52,7 @@ def register(d) -> None:
     d.type('nome', NAME, sample='Motoboy')
     d.type('palavra', r'[\wÀ-ú]+', sample='Brownie')
     d.type('cod', r'DS\d{2}', sample='DS18')
-    item = r'[A-ZÀ-Ú]\S*(?: \S+)*? \d+'
-    d.type('itens', rf'{item}(?:(?:,| e) {item})*', pairs, 'Bombom 30, Pirulito 25')
+    d.type('itens', rf'{ITEM}(?:(?:,| e) {ITEM})*', pairs, 'Bombom 30, Pirulito 25')
     counted('qpedidos', 'pedido', 'pedidos')
     counted('qitens', 'item', 'itens')
     counted('qprodutos', 'produto', 'produtos')

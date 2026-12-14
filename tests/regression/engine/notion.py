@@ -33,25 +33,33 @@ def plain(rich_text: list[dict]) -> str:
     return ''.join(part.get('plain_text', '') for part in rich_text)
 
 
-def scenario_text(blocks: list[dict]) -> str:
-    """The paragraphs under the heading "Cenário", up to the next heading."""
+def scenario_text(blocks: list[dict], who: str = '') -> str:
+    """The paragraphs under the heading "Cenário", up to the next heading. A block there that cannot be read whole (it holds
+    other blocks, as an indented line or a column does, or it is a kind with no text) fails: its lines would be dropped."""
     lines: list[str] = []
     inside = False
     for block in blocks:
         kind = block['type']
         if kind.startswith('heading_'):
             inside = plain(block[kind].get('rich_text', [])).strip() == SECTION
+            if inside and block.get('has_children'):
+                raise NotionError(f'{who}: the heading "{SECTION}" has blocks inside it: write the steps as paragraphs right under it')
             continue
-        if inside and 'rich_text' in block.get(kind, {}):
-            lines.append(plain(block[kind]['rich_text']))
+        if not inside:
+            continue
+        if block.get('has_children') or 'rich_text' not in block.get(kind, {}):
+            raise NotionError(f'{who}: under "{SECTION}" there is a {kind} block that holds other blocks or has no text, so its lines would be '
+                              f'dropped: write every step as a paragraph of its own, not indented and not in a column')
+        lines.append(plain(block[kind]['rich_text']))
     return normalize('\n'.join(lines))
 
 
 def scenario_from_page(page: dict, blocks: list[dict]) -> dict:
     props = page['properties']
     unique = props['ID']['unique_id']
-    text = scenario_text(blocks)
-    return {'id': f'{unique["prefix"]}-{unique["number"]}', 'title': plain(props['Cenário']['title']),
+    scenario_id = f'{unique["prefix"]}-{unique["number"]}'
+    text = scenario_text(blocks, f'{scenario_id} {plain(props["Cenário"]["title"])!r}')
+    return {'id': scenario_id, 'title': plain(props['Cenário']['title']),
             'text': text, 'text_hash': text_hash(text), 'last_edited': page['last_edited_time']}
 
 

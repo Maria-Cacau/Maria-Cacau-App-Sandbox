@@ -169,10 +169,13 @@ def copiado(ctx):
     for row in rows:
         kinds[row['modalidade']] = kinds.get(row['modalidade'], 0) + 1
     text = ctx.mem['copied']
-    top, _, bottom = text.partition('\n\nFalta(m) pagar:\n')
+    top, _, bottom = text.partition('\n\n')  # the day and the types, then the pending payments or "Sem nenhuma pendência!"
     head, *lines = [line.strip() for line in top.splitlines()] or ['']
-    pending = {body: float(value) if value else None for body, _, value in (line.strip().partition(' | $: ') for line in bottom.splitlines() if line.strip())}
+    closing = [line.strip() for line in bottom.splitlines() if line.strip()]
+    due = [r for r in rows if world.to_pay(r) > 0]
+    got = sorted((body, float(value) if value else None) for body, _, value in (line.partition(' | $: ') for line in closing[1:]))
     ctx.check('Dia e pedidos do texto copiado', f'Para o dia {day[:6]}{day[8:]} temos: {len(rows)} pedido(s)', head)
     ctx.check('Tipos do texto copiado', sorted(f'{k} = {n}' for k, n in kinds.items()), sorted(lines))
-    ctx.check('Pendências do texto copiado', {f'{r["pedido"]} -> {r["nome comprador"]} | {r["modalidade"]} | {r["tel"]}': world.to_pay(r) for r in rows if world.to_pay(r) > 0}, pending)
+    ctx.check('Fecho do texto copiado', ['Falta(m) pagar:'] if due else ['Sem nenhuma pendência!'], closing[:1] if due else closing)
+    ctx.check('Pendências do texto copiado, uma linha por pedido', sorted((f'{r["pedido"]} -> {r["nome comprador"]} | {r["modalidade"]} | {r["tel"]}', world.to_pay(r)) for r in due), got)
     return {'área de transferência': text}

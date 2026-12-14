@@ -20,10 +20,11 @@ def botao(ctx, b):
 
 
 def _pieces(bar: str) -> set[str]:
-    """The segments of the status bar and the parts of each one ("label: value — id"): the text of a scenario is one of them, whole."""
+    """The segments of the status bar, the parts of each one ("label: value — id") and the value after a label: the text of a
+    scenario is one of them, whole. A label alone ("Planilha selecionada") is not one: it passes with any value."""
     segments = re.split(r'\s{2,}', bar.strip())
     parts = [part for segment in segments for part in segment.split(' — ')]
-    return {*segments, *parts, *(piece for part in parts for piece in part.split(': '))}
+    return {*segments, *parts, *(part.partition(': ')[2] for part in parts if ': ' in part)}
 
 
 @d.entao('a barra de status mostra "{t:txt}"', alias=('a barra mostra "{t:txt}"',))

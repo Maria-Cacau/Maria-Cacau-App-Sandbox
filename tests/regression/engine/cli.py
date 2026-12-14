@@ -16,6 +16,7 @@ import os
 import pathlib
 import sys
 
+REGRESSION_WORKFLOW = '.github/workflows/regression.yml'
 COMMANDS = ('selftest', 'scenarios', 'resolution', 'run', 'validate', 'verdict', 'result', 'accept', 'phrases')
 
 
@@ -84,9 +85,13 @@ def accept_job(env: dict) -> int:
         return 1
     ids = env.get('IDS', '').replace(',', ' ').split()
     try:
-        branch = accept.run_branch(env.get('GH_TOKEN', ''), env.get('GITHUB_REPOSITORY', ''), env.get('RUN_ID', ''))
-        if branch != env['HEAD_REF']:  # the images of a run of another branch are not the ones this release was tested with
-            raise accept.AcceptError(f'run {env["RUN_ID"]} is of the branch {branch!r}, not of {env["HEAD_REF"]!r}: accept a run of this release')
+        origin = accept.run_origin(env.get('GH_TOKEN', ''), env.get('GITHUB_REPOSITORY', ''), env.get('RUN_ID', ''))
+        if origin['branch'] != env['HEAD_REF']:  # the images of a run of another branch are not the ones this release was tested with
+            raise accept.AcceptError(f'run {env["RUN_ID"]} is of the branch {origin["branch"]!r}, not of {env["HEAD_REF"]!r}: accept a run of this release')
+        if origin['repository'] != env['GITHUB_REPOSITORY']:  # a fork can have a branch of the same name
+            raise accept.AcceptError(f'run {env["RUN_ID"]} is of the repository {origin["repository"]!r}, not of {env["GITHUB_REPOSITORY"]!r}')
+        if origin['workflow'] != REGRESSION_WORKFLOW:  # any other workflow's artifact is not a regression run
+            raise accept.AcceptError(f'run {env["RUN_ID"]} is of the workflow {origin["workflow"]!r}, not of the regression ({REGRESSION_WORKFLOW})')
         done = accept.accept(pathlib.Path(env['RUN_DIR']), layout.references(pathlib.Path(env['TESTS_DIR']), env), ids)
     except accept.AcceptError as error:
         print(f'::error::{error}')

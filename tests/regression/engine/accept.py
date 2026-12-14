@@ -17,13 +17,15 @@ class AcceptError(RuntimeError):
     pass
 
 
-def run_branch(token: str, repository: str, run_id: str, opener=urllib.request.urlopen) -> str:
-    """The branch a workflow run was started on, through the GitHub REST API (needs actions: read)."""
+def run_origin(token: str, repository: str, run_id: str, opener=urllib.request.urlopen) -> dict[str, str]:
+    """Where a workflow run came from, through the GitHub REST API (needs actions: read): its branch, the repository of that
+    branch (a fork's run has the same branch name) and the workflow file (`path` may carry an `@ref` suffix)."""
     request = urllib.request.Request(f'https://api.github.com/repos/{repository}/actions/runs/{run_id}',
                                      headers={'Authorization': f'Bearer {token}', 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'})
     try:
         with opener(request, timeout=30) as answer:
-            return json.load(answer)['head_branch']
+            run = json.load(answer)
+            return {'branch': run['head_branch'], 'repository': run['head_repository']['full_name'], 'workflow': run['path'].split('@')[0]}
     except urllib.error.HTTPError as error:
         raise AcceptError(f'GitHub refused the lookup of run {run_id} (HTTP {error.code})') from None
 

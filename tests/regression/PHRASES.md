@@ -96,7 +96,7 @@ Gerada do dicionário do app (`tests/regression/steps`), nunca à mão: um teste
 | Então a consulta mostra o erro <cod> e a tela continua vazia | Então a consulta mostra o erro DS18 e a tela continua vazia | O diálogo de erro traz o código e Produtos segue no estado vazio. |  |
 | Então a janela abre e pode ser usada | Então a janela abre e pode ser usada | A janela está visível e a barra lateral responde. |  |
 | Então os cards mostram <qpedidos>, <qitens> e <qprodutos> | Então os cards mostram 3 pedidos, 3 itens e 3 produtos | Lê os três cards de Produtos. | Então vejo <qpedidos>, <qitens> e <qprodutos> |
-| Então o texto copiado traz o período, os totais e os produtos | Então o texto copiado traz o período, os totais e os produtos | O primeiro bloco do texto da área de transferência é o período, a contagem de pedidos e uma linha por produto da planilha, nada mais. |  |
+| Então o texto copiado traz o período, os totais e os produtos | Então o texto copiado traz o período, os totais e os produtos | O texto copiado tem as três seções do app (período, dias, pedidos), cada uma igual à da planilha, nada mais. |  |
 | Então o pedido de <dia> fica de fora | Então o pedido de 07/12 fica de fora | Na aba Por Pedido estão os pedidos do período e nenhum do dia. |  |
 | Então <dia> mostra <qpedidos> e <qitens> | Então 07/12 mostra 3 pedidos e 3 itens | Lê o título e o subtítulo do grupo do dia na aba Por Dia. |  |
 | Então os itens somam <n> nos cards, na tabela e nas duas abas | Então os itens somam 3 nos cards, na tabela e nas duas abas | Cards, total da tabela, soma de Por Dia e soma de Por Pedido são iguais ao número. |  |

@@ -22,7 +22,7 @@ próprio ambiente fixado e seus testes rodam no job `Scenarios` da regressão. O
 
 Quem define qual cenário existe, está ativo, entra ou sai é o Notion (Essencial e Ativo). O job `Scenarios` lê os textos ao vivo e casa **cada
 linha inteira** com uma frase do dicionário; uma linha pode juntar frases conhecidas com " e " ou " e depois " (viram ações do mesmo
-passo). Frase desconhecida reprova nesse job, antes de qualquer build, com o cenário, a linha e as 3 frases mais parecidas. Um cenário sem nenhuma linha (o título "Cenário" mudou, ou o texto está dentro de uma coluna) ou sem nenhum `Então` também reprova aí: nada nele compara o que o app mostra.
+passo). Frase desconhecida reprova nesse job, antes de qualquer build, com o cenário, a linha e as 3 frases mais parecidas. Uma linha sob "Cenário" que o motor não leria inteira (recuada sob outra, dentro de uma coluna ou em um bloco sem texto) reprova aí com o cenário, em vez de sumir. Um cenário sem nenhuma linha (o título "Cenário" mudou) ou sem nenhum `Então` também reprova aí: nada nele compara o que o app mostra.
 Os cenários de `allowed-missing` que ainda não têm todas as frases só são listados. Não existe arquivo, registro nem hash por cenário.
 
 **Adicionar, editar, desativar ou tirar um cenário feito de frases conhecidas não muda código.** O que um cenário precisa além das

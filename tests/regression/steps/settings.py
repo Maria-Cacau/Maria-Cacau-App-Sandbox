@@ -33,6 +33,12 @@ def _card(app) -> str:
     return ' '.join(certificate_rows(app))
 
 
+def _shows_file(card: str, name: str) -> bool:
+    """The card ends with the "Arquivo" row (the app adds it last) and that row is the whole name, with the tolerance of `compact`
+    for what OCR splits or drops: a shortened name, or one with more before it, is another file."""
+    return reading.compact(card).endswith(reading.compact('Arquivo') + reading.compact(name))
+
+
 @d.dado('que a planilha "{a:txt}" está em uso e a planilha "{b:txt}" está salva',
         alias=('que a loja tem "{a:txt}" em uso e "{b:txt}" salva', 'que "{a:txt}" está em uso e "{b:txt}" também está salva'),
         start='launch', world=lambda p: sheets(p['a'], p['b'], active=p['a']))
@@ -63,7 +69,7 @@ def tudo_configurado(ctx, a):
     connect(app, OTHER_ID, OTHER_NAME)
     use(app, a)
     ctx.mem['before'] = state = settings_state(app)
-    ctx.check('Certificado Configurado, com o arquivo', True, 'Configurado' in state['certificate'] and reading.compact('valid.json') in reading.compact(state['certificate']))
+    ctx.check('Certificado Configurado, com o arquivo', True, 'Configurado' in state['certificate'] and _shows_file(state['certificate'], 'valid.json'))
     ctx.check('Planilhas salvas e a em uso', [[n, i, n == a] for n, i in SHEETS.items()], [list(s) for s in state['sheets']])
 
 
@@ -92,7 +98,7 @@ def certificado_configurado(ctx, f):
     select_certificate(ctx.app, account_file(f))
     text = _card(ctx.app)
     ctx.check('Certificado Configurado', True, 'Configurado' in text)
-    ctx.check('Arquivo do certificado', True, reading.compact(f) in reading.compact(text))
+    ctx.check('Arquivo do certificado', True, _shows_file(text, f))
 
 
 @d.quando('seleciono o arquivo do certificado da loja')
@@ -161,7 +167,7 @@ def certificado_com_conta(ctx):
     text, account = _card(ctx.app), json.loads(SIMULATION.account)['client_email']
     ctx.check('Certificado Configurado', True, 'Configurado' in text)
     ctx.check('Conta do certificado', account, account if account in text else text)
-    ctx.check('Arquivo do certificado', True, reading.compact(ctx.mem['certificate_file']) in reading.compact(text))
+    ctx.check('Arquivo do certificado', True, _shows_file(text, ctx.mem['certificate_file']))
 
 
 @d.entao('"{n:txt}" está em uso na tabela e na barra de status', alias=('"{n:txt}" fica em uso e a barra de status mostra o nome dela',))
@@ -249,4 +255,4 @@ def certificado_continua(ctx, f):
     open_settings(ctx.app)
     text = _card(ctx.app)
     ctx.check('Certificado Configurado', True, 'Configurado' in text)
-    ctx.check('Arquivo do certificado', True, reading.compact(f) in reading.compact(text))
+    ctx.check('Arquivo do certificado', True, _shows_file(text, f))

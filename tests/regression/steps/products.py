@@ -217,14 +217,40 @@ def dia_fora(ctx, dia):
     ctx.check(f'Pedidos de {dia} no resultado', [], sorted(shown & of_day))
 
 
+def _lines(block: str) -> list[str]:
+    return sorted(line.strip() for line in block.splitlines() if line.strip())
+
+
+def _units(totals: dict[str, int]) -> list[str]:
+    return sorted(f'{units} -> {name}' for name, units in totals.items())
+
+
 @d.entao('o texto copiado traz o período, os totais e os produtos')
 def copiado(ctx):
-    """O primeiro bloco do texto da área de transferência é o período, a contagem de pedidos e uma linha por produto da planilha, nada mais."""
+    """O texto copiado tem as três seções do app (período, dias, pedidos), cada uma igual à da planilha, nada mais."""
     start, end = ctx.mem['period']
     text = ctx.mem['copied']
-    head, *lines = [line.strip() for line in text.split('\n\n')[0].splitlines()] or ['']
-    ctx.check('Período e pedidos do texto copiado', f'Entre {start} e {end} há {len(world.between(start, end))} pedido(s)', head)
-    ctx.check('Produtos do texto copiado', sorted(f'{units} -> {name}' for name, units in world.products(start, end).items()), sorted(lines))
+    sections = text.split('\n\n' + '-' * 55)
+    ctx.check('Seções do texto copiado', 3, len(sections))
+    if len(sections) != 3:
+        return {'área de transferência': text}
+    orders = world.between(start, end)
+    head, *lines = [line.strip() for line in sections[0].strip().splitlines()] or ['']
+    ctx.check('Período e pedidos do texto copiado', f'Entre {start} e {end} há {len(orders)} pedido(s)', head)
+    ctx.check('Produtos do texto copiado', _units(world.totals(orders)), sorted(lines))
+    days = {day: [o for o in orders if o['data'] == day] for day in {o['data'] for o in orders}}
+    totals, details = sections[1].split('>> Dia '), sections[2].split('>> Dia ')
+    ctx.check('Texto fora dos dias do texto copiado', ['', ''], [totals[0].strip(), details[0].strip()])
+    ctx.check('Produtos de cada dia do texto copiado', sorted((f'{day} - {len(rows)} pedido(s)', _units(world.totals(rows))) for day, rows in days.items()),
+              sorted((header.strip(), _lines(body)) for header, _, body in (block.partition('\n') for block in totals[1:])))
+    wanted = sorted((f'{day} - {len(rows)} pedido(s)', sorted((f'{o["pedido"]} | {o["modalidade"]} | {o["tel"]}', sorted(f'{q} -> {n}' for n, q in world.order_products(o))) for o in rows)) for day, rows in days.items())
+    seen = []
+    for block in details[1:]:
+        header, _, rest = block.partition('\n')
+        before, *each = rest.split('Pedido: ')
+        ctx.check(f'Texto fora dos pedidos de {header.strip()}', '', before.strip())
+        seen.append((header.strip(), sorted((first.strip(), _lines(body)) for first, _, body in (one.partition('\n') for one in each))))
+    ctx.check('Pedidos de cada dia do texto copiado', wanted, sorted(seen))
     return {'área de transferência': text}
 
 

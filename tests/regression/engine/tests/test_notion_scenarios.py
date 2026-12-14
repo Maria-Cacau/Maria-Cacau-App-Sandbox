@@ -22,6 +22,20 @@ class ParsingTests(unittest.TestCase):
                   block('paragraph', 'Quando b'), block('heading_2', 'Teste'), block('paragraph', 'x')]
         self.assertEqual(notion.scenario_text(blocks), 'Dado que a\nQuando b')
 
+    def test_a_line_that_would_be_dropped_fails_naming_the_scenario(self):
+        indented = {**block('paragraph', 'Dado que a'), 'has_children': True}
+        column = {'type': 'column_list', 'column_list': {}, 'has_children': True}
+        unread = {'type': 'table', 'table': {'table_width': 2}}
+        for under in (indented, column, unread, {**block('heading_2', 'Cenário'), 'has_children': True}):
+            blocks = [block('heading_2', 'Fluxo'), block('heading_2', 'Cenário'), block('paragraph', 'Quando b'), under]
+            with self.subTest(kind=under['type']), self.assertRaisesRegex(notion.NotionError, r"T-7 'Pedido atrasado'.*Cenário"):
+                notion.scenario_from_page({**page(7), 'properties': {**page(7)['properties'], 'Cenário': {'title': [{'plain_text': 'Pedido atrasado'}]}}}, blocks)
+
+    def test_a_block_with_blocks_outside_the_section_is_not_a_problem(self):
+        blocks = [{**block('paragraph', 'Nota'), 'has_children': True}, {'type': 'column_list', 'column_list': {}},
+                  block('heading_2', 'Cenário'), block('paragraph', 'Quando b'), block('heading_2', 'Teste'), {'type': 'table', 'table': {}}]
+        self.assertEqual(notion.scenario_text(blocks), 'Quando b')
+
     def test_hash_ignores_cosmetic_whitespace_but_not_words(self):
         self.assertEqual(notion.text_hash('Dado  a\n\nQuando b '), notion.text_hash('Dado a\nQuando b'))
         self.assertNotEqual(notion.text_hash('Dado a'), notion.text_hash('Dado b'))

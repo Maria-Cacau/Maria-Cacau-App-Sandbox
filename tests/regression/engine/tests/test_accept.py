@@ -8,7 +8,7 @@ from unittest import mock
 
 import support  # noqa: F401
 import cli
-from accept import run_branch
+from accept import run_origin
 
 
 def run_dir(root: pathlib.Path) -> pathlib.Path:
@@ -24,10 +24,10 @@ def run_dir(root: pathlib.Path) -> pathlib.Path:
     return run
 
 
-def accept(root: pathlib.Path, branch: str = 'release/6.0.0', **env) -> tuple[int, str]:
+def accept(root: pathlib.Path, branch: str = 'release/6.0.0', repository: str = 'o/r', workflow: str = '.github/workflows/regression.yml', **env) -> tuple[int, str]:
     out = io.StringIO()
     base = {'HEAD_REF': 'release/6.0.0', 'RUN_DIR': str(run_dir(root)), 'TESTS_DIR': str(root / 'tests'), 'RUN_ID': '7', 'GH_TOKEN': 't', 'GITHUB_REPOSITORY': 'o/r'}
-    with contextlib.redirect_stdout(out), mock.patch('accept.run_branch', return_value=branch):
+    with contextlib.redirect_stdout(out), mock.patch('accept.run_origin', return_value={'branch': branch, 'repository': repository, 'workflow': workflow}):
         code = cli.main(['cli.py', 'accept'], {**base, **env})
     return code, out.getvalue()
 
@@ -87,15 +87,32 @@ class AcceptJobTests(unittest.TestCase):
             self.assertIn("is of the branch 'release/5.9.0'", text)
             self.assertFalse((root / 'tests').exists())
 
-    def test_the_branch_of_a_run_is_read_from_github(self):
-        answer = io.BytesIO(json.dumps({'head_branch': 'release/6.0.0'}).encode())
+    def test_a_run_of_another_repository_is_refused_even_with_the_same_branch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            code, text = accept(root, repository='fork/r')
+            self.assertEqual(code, 1)
+            self.assertIn("repository 'fork/r'", text)
+            self.assertFalse((root / 'tests').exists())
+
+    def test_a_run_of_another_workflow_is_refused_and_nothing_is_written(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            code, text = accept(root, workflow='.github/workflows/other.yml')
+            self.assertEqual(code, 1)
+            self.assertIn("workflow '.github/workflows/other.yml'", text)
+            self.assertFalse((root / 'tests').exists())
+
+    def test_the_origin_of_a_run_is_read_from_github(self):
+        run = {'head_branch': 'release/6.0.0', 'head_repository': {'full_name': 'o/r'}, 'path': '.github/workflows/regression.yml@refs/pull/7/merge'}
+        answer = io.BytesIO(json.dumps(run).encode())
         seen = []
 
         def opener(request, timeout):
             seen.append((request.full_url, request.get_header('Authorization')))
             return contextlib.closing(answer)
 
-        self.assertEqual(run_branch('tok', 'o/r', '7', opener), 'release/6.0.0')
+        self.assertEqual(run_origin('tok', 'o/r', '7', opener), {'branch': 'release/6.0.0', 'repository': 'o/r', 'workflow': '.github/workflows/regression.yml'})
         self.assertEqual(seen, [('https://api.github.com/repos/o/r/actions/runs/7', 'Bearer tok')])
 
     def test_a_branch_that_is_not_a_release_is_refused_and_nothing_is_written(self):
@@ -110,10 +127,9 @@ class AcceptJobTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
             (root / 'run').mkdir()
-            out = io.StringIO()
-            with contextlib.redirect_stdout(out):
-                code = cli.main(['cli.py', 'accept'], {'HEAD_REF': 'release/6.0.0', 'RUN_DIR': str(root / 'run'), 'TESTS_DIR': str(root / 'tests'), 'RUN_ID': '7'})
+            code, text = accept(root)
             self.assertEqual(code, 1)
+            self.assertIn('no scenario folder to accept', text)
 
 
 if __name__ == '__main__':
