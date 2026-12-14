@@ -6,6 +6,7 @@ from PIL import Image
 # Same machine class produces both images, so noise is expected to be ~0; the budget absorbs sub-pixel text jitter only.
 TOLERANCE = {'channel': 8, 'pixels': 30, 'tile': 16}  # per-channel delta, changed px per image, changed px per 32x32 tile
 TILE = 32
+NO_REFERENCE = 'sem imagem de referência: aceite uma com o comando accept e revise no PR'
 
 
 def mask_array(shape: tuple, masks: list[list[int]]) -> np.ndarray:
@@ -45,7 +46,7 @@ def diff_image(current: np.ndarray, changed: np.ndarray, masks: list[list[int]])
 def compare_files(reference_path, current_path, masks: list[list[int]], diff_path=None, tolerance: dict = TOLERANCE) -> dict:
     """Result dict (no arrays). `identical` is true on equal bytes; the diff image is written only when pixels differ."""
     if not reference_path.is_file():
-        return {'ok': False, 'why': 'sem imagem de referência: aceite uma com o comando accept e revise no PR', 'identical': False,
+        return {'ok': False, 'why': NO_REFERENCE, 'identical': False,
                 'changed': -1, 'tile': -1, 'maxdelta': -1}
     if reference_path.read_bytes() == current_path.read_bytes():
         return {'ok': True, 'why': '', 'identical': True, 'changed': 0, 'tile': 0, 'maxdelta': 0}

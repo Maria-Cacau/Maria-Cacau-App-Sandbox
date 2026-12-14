@@ -196,7 +196,7 @@ class RunWithFakeAppTests(unittest.TestCase):
             self.assertFalse(record['steps'][2]['ok'])
             result = validate.validate_scenario(wrong, out, self.references(out, tmp), pathlib.Path(tmp) / 'ev')
             self.assertFalse(result['ok'])
-            self.assertIn("esperado Pedidos = 4: valor lido diferente do esperado (lido 3)", result['problems'])
+            self.assertEqual(result['problems'], ['passo 3: o passo falhou durante a execução: Pedidos: a tela mostra 3, o cenário diz 4'])
 
     def test_a_scenario_with_an_unknown_phrase_does_not_run_and_says_so(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -15,6 +15,7 @@ import time
 import layout
 import overlay
 import plan
+import validate
 
 SAMPLE_SECONDS = 0.15
 SLOW_ACTION_SECONDS = 5.0  # an action slower than this is named in the log, so the log shows where a step spends its time
@@ -139,7 +140,7 @@ class Context:
             masks, error = [], error or f'mask: {exc!r}'[:400]
         failed = next((c for c in self.checks if not c['ok']), None)
         if failed and not error:
-            error = f'{failed["label"]}: a tela mostra {failed["read"]!r}, o cenário diz {failed["expected"]!r}'
+            error = validate.mismatch(failed)
         name = f'{index + 1:02d}.png'
         size = self.app.shot(self.folder / name)
         promise = next((a['pattern'].dialog(a['params']) for a in line['actions'] if a['pattern'].dialog), '')

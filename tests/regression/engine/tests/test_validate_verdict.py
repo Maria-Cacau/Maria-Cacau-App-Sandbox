@@ -8,6 +8,7 @@ import numpy as np
 from PIL import Image
 
 import support  # noqa: F401
+import compare
 import evidence
 import validate
 import verdict
@@ -129,6 +130,43 @@ class ValidateTests(unittest.TestCase):
             write_run(root)
             (root / 'refs' / 'T-9' / '02.png').unlink()
             self.assertIn('sem imagem de referência', str(run(root)['problems']))
+
+    def test_the_steps_without_a_reference_share_one_line(self):
+        for gone, line in (((1, 2, 3), 'passos 1 a 3: '), ((1, 3), 'passos 1 e 3: '), ((2,), 'passo 2: imagem: ')):
+            with self.subTest(gone), tempfile.TemporaryDirectory() as tmp:
+                root = pathlib.Path(tmp)
+                write_run(root)
+                for n in gone:
+                    (root / 'refs' / 'T-9' / f'{n:02d}.png').unlink()
+                self.assertEqual(run(root)['problems'], [line + compare.NO_REFERENCE])
+
+    def test_a_different_error_never_joins_the_missing_references(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            write_run(root)
+            for n in (1, 2, 3):
+                (root / 'refs' / 'T-9' / f'{n:02d}.png').unlink()
+            self.edit_step(root, 1, ok=False, error='erro um')
+            self.edit_step(root, 3, ok=False, error='erro dois')
+            self.assertEqual(run(root)['problems'], ['passo 1: o passo falhou durante a execução: erro um', 'passo 3: o passo falhou durante a execução: erro dois',
+                                                     f'passos 1 a 3: {compare.NO_REFERENCE}'])
+
+    def test_the_same_error_in_two_steps_keeps_one_line_for_each(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            write_run(root)
+            for n in (1, 2):
+                self.edit_step(root, n, ok=False, error='a janela fechou')
+            self.assertEqual(run(root)['problems'], [f'passo {n}: o passo falhou durante a execução: a janela fechou' for n in (1, 2)])
+
+    def test_a_wrong_value_the_step_already_tells_is_not_repeated_and_the_others_stay(self):
+        wrong = [{'label': 'Pedidos', 'expected': 3, 'read': 4, 'ok': False}, {'label': 'Itens a expedir', 'expected': 80, 'read': 79, 'ok': False}]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            write_run(root)
+            self.edit_step(root, 3, ok=False, error=validate.mismatch(wrong[0]), checks=wrong)
+            self.assertEqual(run(root)['problems'], ['esperado Itens a expedir = 80: valor lido diferente do esperado (lido 79)',
+                                                     'passo 3: o passo falhou durante a execução: Pedidos: a tela mostra 4, o cenário diz 3'])
 
     def test_unexpected_dialog_fails(self):
         self.assertFalse(self.check(dialogs=['Erro | falhou'])['ok'])

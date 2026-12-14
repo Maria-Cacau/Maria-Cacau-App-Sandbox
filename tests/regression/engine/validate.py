@@ -12,6 +12,26 @@ import compare
 import layout
 
 
+def mismatch(check: dict) -> str:
+    """What a step that read a wrong value says. A step names only the first wrong value it read."""
+    return f'{check["label"]}: a tela mostra {check["read"]!r}, o cenário diz {check["expected"]!r}'
+
+
+def listed(numbers: list[int]) -> str:
+    if len(numbers) > 2 and numbers[-1] - numbers[0] == len(numbers) - 1:
+        return f'{numbers[0]} a {numbers[-1]}'
+    return f'{", ".join(map(str, numbers[:-1]))} e {numbers[-1]}'
+
+
+def step_problems(steps: list[dict]) -> list[str]:
+    """One line per problem. Only a missing reference image, the same task in every step, shares a line."""
+    missing = f'imagem: {compare.NO_REFERENCE}'
+    without = [s['n'] for s in steps if missing in s['problems']]
+    if len(without) < 2:
+        return [f'passo {s["n"]}: {p}' for s in steps for p in s['problems']]
+    return [f'passo {s["n"]}: {p}' for s in steps for p in s['problems'] if p != missing] + [f'passos {listed(without)}: {compare.NO_REFERENCE}']
+
+
 def check_expectations(scenario: dict, run: dict) -> tuple[list[dict], list[str]]:
     """One row per comparison a step made. A Dado or Então line that compared nothing is a failure: it promised something no
     check covers."""
@@ -24,7 +44,7 @@ def check_expectations(scenario: dict, run: dict) -> tuple[list[dict], list[str]
         for item in step.get('checks', []):
             status = 'ok' if item['ok'] else 'valor lido diferente do esperado'
             rows.append({'key': item['label'], 'label': item['label'], 'value': item['expected'], 'read': item['read'], 'line': index, 'status': status})
-            if not item['ok']:
+            if not item['ok'] and (step['ok'] or step.get('error') != mismatch(item)):
                 problems.append(f'esperado {item["label"]} = {item["expected"]!r}: {status} (lido {item["read"]!r})')
         if step.get('kind', 'quando') != 'quando' and not step.get('checks'):
             problems.append(f'a linha {index + 1} ({step["text"]!r}) promete algo, mas nenhuma verificação a cobre')
@@ -95,7 +115,7 @@ def validate_scenario(scenario: dict, regression: pathlib.Path, references: path
     result['expectations'], expectation_problems = check_expectations(scenario, run)
     result['problems'] += expectation_problems
     result['steps'] = check_steps(scenario['id'], run, references, folder)
-    result['problems'] += [f'passo {s["n"]}: {p}' for s in result['steps'] for p in s['problems']]
+    result['problems'] += step_problems(result['steps'])
     result['ok'] = not result['problems']
     return result
 
