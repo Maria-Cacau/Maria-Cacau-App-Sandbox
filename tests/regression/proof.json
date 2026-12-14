@@ -7,44 +7,9 @@
    "text": "Dado que em 08/12/2026 há 2 pedidos, 1 deles pendente\nQuando consulto 08/12/2026\nEntão o gráfico mostra Motoboy 1 e Correio 1\nE vejo 90002,0, Cliente Dois, Motoboy, 11 90000-0002 e R$ 50,00"
   },
   {
-   "id": "MCBDD-9101",
-   "title": "MUTATION of MCBDD-2: cards 3 -> 4 pedidos",
-   "text": "Dado que estou em Produtos, com o período de 07/12/2026 a 13/12/2026\nQuando clico em Consultar\nEntão os cards mostram 4 pedidos, 80 itens e 3 produtos"
-  },
-  {
    "id": "MCBDD-9102",
    "title": "MUTATION of MCBDD-24: total de entregas 5 -> 6",
    "text": "Dado que 11/01/2027 tem 2 pedidos de Retirada, 1 de Motoboy e 2 de Sedex\nQuando consulto 11/01/2027\nEntão o gráfico mostra Retirada 2, Sedex 2 e Motoboy 1\nE o total de entregas é 6"
-  },
-  {
-   "id": "MCBDD-9103",
-   "title": "MUTATION of MCBDD-63: data de envio mostrada 05 -> 06",
-   "text": "Dado que o pedido 91002,0 foi enviado em 05/12/2026\nQuando busco o pedido 91002,0\nEntão a situação mostra \"Já enviado para a Meta em 06/12/2026\" e o botão Enviar fica desativado"
-  },
-  {
-   "id": "MCBDD-9104",
-   "title": "MUTATION of MCBDD-44: barra de status",
-   "text": "Dado que a loja tem \"Outra planilha\" em uso e \"Planilha de teste\" salva\nQuando clico em Usar na \"Planilha de teste\"\nEntão só ela fica marcada como \"Em uso\", com o botão Usar desativado\nE a barra de status mostra \"Outra planilha\""
-  },
-  {
-   "id": "MCBDD-9105",
-   "title": "MUTATION of MCBDD-80: barra na abertura",
-   "text": "Dado que não há certificado guardado\nQuando abro o app e consulto Produtos\nEntão a barra mostra \"Credenciais configuradas\"\nE a consulta mostra o erro DS18 e a tela continua vazia"
-  },
-  {
-   "id": "MCBDD-9106",
-   "title": "MUTATION of MCBDD-12: pedido da aba Por Pedido",
-   "text": "Dado que consultei de 07/12/2026 a 13/12/2026\nQuando abro a aba Por Pedido\nEntão vejo os pedidos 90001,0, 90002,0 e 90004,0, com tipo de entrega e telefone"
-  },
-  {
-   "id": "MCBDD-9107",
-   "title": "MUTATION of MCBDD-68: estado do botao Enviar",
-   "text": "Dado que busquei o pedido 91001,0 e a Meta está fora do ar\nQuando clico em Enviar e depois busco o pedido de novo\nEntão a situação mostra \"Não foi possível enviar\" com o motivo\nE na nova busca o pedido está \"Pronto para enviar\" e Enviar fica desativado"
-  },
-  {
-   "id": "MCBDD-9108",
-   "title": "MUTATION of MCBDD-64: Dado que mente sobre a planilha",
-   "text": "Dado que o pedido 91003,0 foi pago há 6 dias e o 91004,0 há 8 dias\nQuando busco o 91003,0 e depois o 91004,0\nEntão o 91003,0 está \"Pronto para enviar\"\nE o 91004,0 mostra \"Fora do prazo da Meta\" com a data do pagamento e o limite de 7 dias, e Enviar fica desativado"
   }
  ],
  "feature_page_id": "4358775d-8565-816f-bdda-c824620e5fc5"

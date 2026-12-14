@@ -1,0 +1,29 @@
+[
+ [
+  [
+   "meta.enviado_em",
+   {
+    "p": "91002,0",
+    "dia": "05/12/2026"
+   }
+  ]
+ ],
+ [
+  [
+   "meta.buscar",
+   {
+    "p": "91002,0"
+   }
+  ]
+ ],
+ [
+  [
+   "meta.situacao",
+   {
+    "t": "Já enviado para a Meta em 05/12/2026",
+    "detalhe": null,
+    "s": "desativado"
+   }
+  ]
+ ]
+]

@@ -1,0 +1,28 @@
+[
+ [
+  [
+   "meta.buscado_pronto",
+   {
+    "p": "91001,0"
+   }
+  ]
+ ],
+ [
+  [
+   "meta.enviar_duplo",
+   {}
+  ]
+ ],
+ [
+  [
+   "meta.recebe",
+   {}
+  ],
+  [
+   "meta.situacao_data",
+   {
+    "s": null
+   }
+  ]
+ ]
+]

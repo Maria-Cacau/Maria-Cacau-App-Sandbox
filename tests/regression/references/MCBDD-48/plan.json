@@ -1,0 +1,35 @@
+[
+ [
+  [
+   "settings.duas_planilhas",
+   {
+    "a": "Outra planilha",
+    "b": "Planilha de teste"
+   }
+  ]
+ ],
+ [
+  [
+   "settings.remover",
+   {
+    "n": "Outra planilha"
+   }
+  ]
+ ],
+ [
+  [
+   "settings.so_na_tabela",
+   {
+    "n": "Planilha de teste"
+   }
+  ]
+ ],
+ [
+  [
+   "common.barra",
+   {
+    "t": "Nenhuma planilha selecionada"
+   }
+  ]
+ ]
+]

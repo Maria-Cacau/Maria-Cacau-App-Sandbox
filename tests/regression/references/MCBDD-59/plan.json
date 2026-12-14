@@ -1,0 +1,32 @@
+[
+ [
+  [
+   "settings.certificado_configurado",
+   {
+    "f": "valid.json"
+   }
+  ]
+ ],
+ [
+  [
+   "settings.selecionar_invalido",
+   {}
+  ]
+ ],
+ [
+  [
+   "settings.erro_no_dialogo",
+   {
+    "t": "Dados inválidos. Confirme se o arquivo está correto e tente novamente."
+   }
+  ]
+ ],
+ [
+  [
+   "settings.certificado_continua",
+   {
+    "f": "valid.json"
+   }
+  ]
+ ]
+]

@@ -1,0 +1,27 @@
+[
+ [
+  [
+   "products.maiusculas",
+   {
+    "a": 5,
+    "x": "Brownie",
+    "b": 3,
+    "y": "brownie"
+   }
+  ]
+ ],
+ [
+  [
+   "products.consultar_periodo_dos_dois",
+   {}
+  ]
+ ],
+ [
+  [
+   "products.linha_unica",
+   {
+    "n": 8
+   }
+  ]
+ ]
+]

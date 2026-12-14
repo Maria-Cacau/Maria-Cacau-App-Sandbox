@@ -1,0 +1,42 @@
+[
+ [
+  [
+   "settings.sem_nada",
+   {}
+  ]
+ ],
+ [
+  [
+   "settings.selecionar_certificado",
+   {}
+  ]
+ ],
+ [
+  [
+   "settings.conectar",
+   {
+    "n": "Outra planilha"
+   }
+  ]
+ ],
+ [
+  [
+   "settings.certificado_com_conta",
+   {}
+  ]
+ ],
+ [
+  [
+   "settings.em_uso_tabela_e_barra",
+   {
+    "n": "Outra planilha"
+   }
+  ]
+ ],
+ [
+  [
+   "settings.consulta_funciona",
+   {}
+  ]
+ ]
+]

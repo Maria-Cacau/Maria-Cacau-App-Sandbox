@@ -1,0 +1,36 @@
+[
+ [
+  [
+   "deliveries.dia_pendente",
+   {
+    "dia": "08/12/2026",
+    "n": 2,
+    "m": 1
+   }
+  ]
+ ],
+ [
+  [
+   "deliveries.consultar",
+   {
+    "dia": "08/12/2026"
+   }
+  ]
+ ],
+ [
+  [
+   "deliveries.total",
+   {
+    "n": 2
+   }
+  ]
+ ],
+ [
+  [
+   "deliveries.pendentes",
+   {
+    "n": 1
+   }
+  ]
+ ]
+]

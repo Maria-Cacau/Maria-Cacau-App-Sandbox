@@ -1,0 +1,32 @@
+[
+ [
+  [
+   "opening.certificado_ilegivel",
+   {}
+  ]
+ ],
+ [
+  [
+   "opening.abrir",
+   {}
+  ],
+  [
+   "products.consultar",
+   {}
+  ]
+ ],
+ [
+  [
+   "opening.janela_usavel",
+   {}
+  ]
+ ],
+ [
+  [
+   "opening.erro_vazio",
+   {
+    "e": "DS18"
+   }
+  ]
+ ]
+]

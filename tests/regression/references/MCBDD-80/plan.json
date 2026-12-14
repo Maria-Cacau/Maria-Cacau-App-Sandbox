@@ -1,0 +1,34 @@
+[
+ [
+  [
+   "opening.sem_certificado",
+   {}
+  ]
+ ],
+ [
+  [
+   "opening.abrir",
+   {}
+  ],
+  [
+   "products.consultar",
+   {}
+  ]
+ ],
+ [
+  [
+   "common.barra",
+   {
+    "t": "Credenciais não configuradas"
+   }
+  ]
+ ],
+ [
+  [
+   "opening.erro_vazio",
+   {
+    "e": "DS18"
+   }
+  ]
+ ]
+]

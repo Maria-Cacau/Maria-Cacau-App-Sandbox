@@ -1,0 +1,33 @@
+[
+ [
+  [
+   "settings.duas_planilhas",
+   {
+    "a": "Outra planilha",
+    "b": "Planilha de teste"
+   }
+  ]
+ ],
+ [
+  [
+   "settings.usar",
+   {
+    "n": "Planilha de teste"
+   }
+  ]
+ ],
+ [
+  [
+   "settings.so_em_uso",
+   {}
+  ]
+ ],
+ [
+  [
+   "common.barra",
+   {
+    "t": "Planilha de teste"
+   }
+  ]
+ ]
+]

@@ -1,0 +1,26 @@
+[
+ [
+  [
+   "meta.planilha_caiu",
+   {
+    "p": "91001,0"
+   }
+  ]
+ ],
+ [
+  [
+   "meta.buscar",
+   {
+    "p": "91003,0"
+   }
+  ]
+ ],
+ [
+  [
+   "meta.dialogo_e_tela_vazia",
+   {
+    "t": "Erro DS06"
+   }
+  ]
+ ]
+]

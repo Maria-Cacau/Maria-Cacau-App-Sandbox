@@ -1,0 +1,43 @@
+[
+ [
+  [
+   "deliveries.entregas_por_tipo",
+   {
+    "dia": "11/01/2027",
+    "a": {
+     "Retirada": 2,
+     "Motoboy": 1,
+     "Sedex": 2
+    }
+   }
+  ]
+ ],
+ [
+  [
+   "deliveries.consultar",
+   {
+    "dia": "11/01/2027"
+   }
+  ]
+ ],
+ [
+  [
+   "deliveries.grafico",
+   {
+    "l": {
+     "Retirada": 2,
+     "Sedex": 2,
+     "Motoboy": 1
+    }
+   }
+  ]
+ ],
+ [
+  [
+   "deliveries.total",
+   {
+    "n": 5
+   }
+  ]
+ ]
+]

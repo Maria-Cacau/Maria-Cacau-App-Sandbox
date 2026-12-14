@@ -1,0 +1,40 @@
+[
+ [
+  [
+   "meta.contatos",
+   {
+    "a": "91006,0",
+    "b": "91007,0",
+    "c": "91008,0"
+   }
+  ]
+ ],
+ [
+  [
+   "meta.buscar_varios",
+   {}
+  ]
+ ],
+ [
+  [
+   "meta.situacao",
+   {
+    "p": "91006,0",
+    "t": "Sem telefone e sem e-mail — não é possível enviar",
+    "detalhe": null,
+    "s": "desativado"
+   }
+  ]
+ ],
+ [
+  [
+   "meta.podem_enviar",
+   {
+    "l": [
+     "91007,0",
+     "91008,0"
+    ]
+   }
+  ]
+ ]
+]

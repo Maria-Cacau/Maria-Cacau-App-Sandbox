@@ -1,0 +1,32 @@
+[
+ [
+  [
+   "common.pedidos_em_dias",
+   {
+    "dias": [
+     "07/12/2026",
+     "08/12/2026",
+     "15/12/2026"
+    ]
+   }
+  ]
+ ],
+ [
+  [
+   "deliveries.consultar",
+   {
+    "dia": "08/12/2026"
+   }
+  ]
+ ],
+ [
+  [
+   "deliveries.dois_tipos",
+   {
+    "n": 2,
+    "a": "Motoboy",
+    "b": "Correio"
+   }
+  ]
+ ]
+]

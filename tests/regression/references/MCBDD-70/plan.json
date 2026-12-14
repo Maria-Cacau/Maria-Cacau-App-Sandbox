@@ -1,0 +1,38 @@
+[
+ [
+  [
+   "meta.buscado_meta",
+   {
+    "p": "91001,0",
+    "m": "refuse"
+   }
+  ]
+ ],
+ [
+  [
+   "common.botao",
+   {
+    "b": "enviar"
+   }
+  ],
+  [
+   "meta.buscar_de_novo",
+   {}
+  ]
+ ],
+ [
+  [
+   "meta.falha_com_motivo",
+   {}
+  ]
+ ],
+ [
+  [
+   "meta.nova_busca",
+   {
+    "t": "A Meta recusou este pedido",
+    "s": "desativado"
+   }
+  ]
+ ]
+]

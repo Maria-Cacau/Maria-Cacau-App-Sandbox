@@ -1,0 +1,31 @@
+[
+ [
+  [
+   "deliveries.pedido_deve",
+   {
+    "p": "90002,0",
+    "v": "R$ 50,00"
+   }
+  ]
+ ],
+ [
+  [
+   "deliveries.consultar",
+   {
+    "dia": "08/12/2026"
+   }
+  ]
+ ],
+ [
+  [
+   "deliveries.pendencia_linha",
+   {
+    "p": "90002,0",
+    "c": "Cliente Dois",
+    "e": "Motoboy",
+    "t": "11 90000-0002",
+    "v": "R$ 50,00"
+   }
+  ]
+ ]
+]

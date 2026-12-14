@@ -1,0 +1,36 @@
+[
+ [
+  [
+   "deliveries.escolhido",
+   {
+    "dia": "11/01/2027"
+   }
+  ]
+ ],
+ [
+  [
+   "common.botao",
+   {
+    "b": "consultar"
+   }
+  ]
+ ],
+ [
+  [
+   "deliveries.soma_grafico",
+   {}
+  ]
+ ],
+ [
+  [
+   "deliveries.cards_tabela",
+   {}
+  ]
+ ],
+ [
+  [
+   "deliveries.cards_barras",
+   {}
+  ]
+ ]
+]

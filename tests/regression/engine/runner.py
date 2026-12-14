@@ -17,6 +17,7 @@ import overlay
 import plan
 
 SAMPLE_SECONDS = 0.15
+SLOW_ACTION_SECONDS = 5.0  # an action slower than this is named in the log, so the log shows where a step spends its time
 
 
 class RunError(RuntimeError):
@@ -126,7 +127,10 @@ class Context:
         try:
             for position, action in enumerate(line['actions']):
                 self.more = position < len(line['actions']) - 1
+                action_started = time.time()
                 reads |= action['pattern'].handler(self, **action['params']) or {}
+                if time.time() - action_started >= SLOW_ACTION_SECONDS:
+                    print(f'SLOW {self.scenario["id"]} {action["pattern"].id}: {time.time() - action_started:.1f} s', flush=True)
         except Exception as exc:
             error = repr(exc)[:400]
         try:
@@ -199,6 +203,8 @@ class Session:
         env, ready = environment() if environment else (None, None)
         self.app = self.driver.App()
         self.app.launch(env, ready)
+        if start != 'launch':  # a fresh app is on the screen it opens at: bring it to the state the scenario begins from
+            self.states[start](self.app)
         return f'app aberto: {why}'
 
     def finish(self, clean: bool) -> None:

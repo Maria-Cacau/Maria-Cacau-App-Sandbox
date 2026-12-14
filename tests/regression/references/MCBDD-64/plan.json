@@ -1,0 +1,43 @@
+[
+ [
+  [
+   "meta.pago_ha_dias",
+   {
+    "p": "91003,0",
+    "n": 7,
+    "q": "91004,0",
+    "m": 8
+   }
+  ]
+ ],
+ [
+  [
+   "meta.buscar_dois",
+   {
+    "a": "91003,0",
+    "b": "91004,0"
+   }
+  ]
+ ],
+ [
+  [
+   "meta.situacao",
+   {
+    "p": "91003,0",
+    "t": "Pronto para enviar",
+    "s": null
+   }
+  ]
+ ],
+ [
+  [
+   "meta.situacao",
+   {
+    "p": "91004,0",
+    "t": "Fora do prazo da Meta",
+    "detalhe": "prazo",
+    "s": "desativado"
+   }
+  ]
+ ]
+]

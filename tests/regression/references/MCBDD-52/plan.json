@@ -1,0 +1,34 @@
+[
+ [
+  [
+   "settings.formulario_aberto",
+   {}
+  ]
+ ],
+ [
+  [
+   "settings.salvar_link_ruim",
+   {
+    "t": "not a spreadsheet link"
+   }
+  ]
+ ],
+ [
+  [
+   "settings.salvar_nome_vazio",
+   {}
+  ]
+ ],
+ [
+  [
+   "settings.erros_nos_campos",
+   {}
+  ]
+ ],
+ [
+  [
+   "settings.formulario_aberto_nada_salvo",
+   {}
+  ]
+ ]
+]

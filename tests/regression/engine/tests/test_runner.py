@@ -136,9 +136,24 @@ class RunWithFakeAppTests(unittest.TestCase):
             self.run_all(tmp, ['MCBDD-2'])
             self.assertIn('products.query', fake_app.CLICKS)
 
+    def test_a_scenario_that_begins_from_a_state_finds_it_after_a_fresh_launch_too(self):
+        reached = []
+        session = runner.Session(FakeDriver, {'products-empty': reached.append})
+        session.prepare('launch')
+        session.finish(False)  # the one before failed: the app is restarted, and still has to be put in the state
+        self.assertTrue(session.prepare('products-empty').startswith('app aberto'))
+        self.assertEqual(len(reached), 1)
+
     def test_a_failed_reset_restarts_the_app(self):
         fake_app.LAUNCHES.clear()
-        session = runner.Session(FakeDriver, {'products-empty': lambda app: 1 / 0})
+        calls = []
+
+        def reset(app):
+            calls.append(1)
+            if len(calls) == 1:
+                raise ZeroDivisionError
+
+        session = runner.Session(FakeDriver, {'products-empty': reset})
         self.assertTrue(session.prepare('launch').startswith('app aberto'))
         session.finish(True)
         self.assertIn('não voltou', session.prepare('products-empty'))

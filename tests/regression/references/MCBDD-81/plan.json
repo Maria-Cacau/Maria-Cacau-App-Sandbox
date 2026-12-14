@@ -1,0 +1,34 @@
+[
+ [
+  [
+   "opening.sem_planilha",
+   {}
+  ]
+ ],
+ [
+  [
+   "opening.abrir",
+   {}
+  ],
+  [
+   "products.consultar",
+   {}
+  ]
+ ],
+ [
+  [
+   "common.barra",
+   {
+    "t": "Nenhuma planilha selecionada"
+   }
+  ]
+ ],
+ [
+  [
+   "opening.erro_vazio",
+   {
+    "e": "DS18"
+   }
+  ]
+ ]
+]
