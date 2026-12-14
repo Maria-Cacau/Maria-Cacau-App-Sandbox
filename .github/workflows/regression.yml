@@ -1,0 +1,143 @@
+name: Regression
+# Drives the installed app through the essential scenarios of a release PR, validates the evidence and asks for approval.
+on:
+  pull_request:
+    branches: [test/regression-base]
+  workflow_dispatch:
+    inputs:
+      allow-missing:
+        description: Essential scenarios without a test are listed but do not fail the run
+        type: boolean
+        default: false
+concurrency:
+  group: regression-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+  checks: read
+  actions: read
+env:
+  # Sandbox proof: PRs tolerate the scenarios that have no test yet. In the real repository PRs use 'false'.
+  ALLOW_MISSING: ${{ github.event_name == 'pull_request' && 'true' || inputs.allow-missing }}
+  RELEASE_PREFIX: test/regression-release
+  INSTALLER_RUN: '49184274570'
+  INSTALLER_ARTIFACT: installer-6.0.0
+  PYTHONUTF8: '1'
+jobs:
+  scenarios:
+    name: Scenarios
+    runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.scope.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - id: scope
+        run: scripts/regression/scope.sh
+        env:
+          EVENT: ${{ github.event_name }}
+          HEAD_REF: ${{ github.head_ref }}
+      - if: steps.scope.outputs.release == 'true' && github.event_name == 'pull_request'
+        run: scripts/regression/wait-premerge.sh "${{ github.event.pull_request.head.sha }}"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+      - if: steps.scope.outputs.release == 'true'
+        run: python3 scripts/regression/scenarios.py out/scenarios.json tests/regression/notion-snapshot.json
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+      - if: steps.scope.outputs.release == 'true'
+        run: python3 scripts/regression/registry.py out/scenarios.json tests/regression/registry.json tests/regression/scenario_tests.py out/coverage.json "$ALLOW_MISSING"
+      - if: always() && steps.scope.outputs.release == 'true'
+        uses: actions/upload-artifact@v7
+        with: {name: scenarios, path: out, if-no-files-found: ignore}
+  build:
+    name: Build
+    needs: scenarios
+    if: needs.scenarios.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with: {name: "${{ env.INSTALLER_ARTIFACT }}", path: installer, run-id: "${{ env.INSTALLER_RUN }}", github-token: "${{ github.token }}"}
+      - uses: actions/upload-artifact@v7
+        with: {name: installer, path: installer}
+  installer:
+    name: Installer
+    needs: build
+    runs-on: windows-2025
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v7
+        with: {python-version: '3.13'}
+      - uses: actions/download-artifact@v8
+        with: {name: installer, path: installer}
+      - run: python -m pip install -r scripts/regression/requirements-windows.txt
+      - run: python scripts/regression/resolution.py
+      - id: check
+        shell: bash
+        run: python scripts/regression/check_install.py installer/*-setup.exe
+  regression:
+    name: Regression
+    needs: [scenarios, installer]
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v7
+        with: {python-version: '3.13'}
+      - uses: actions/download-artifact@v8
+        with: {name: installer, path: installer}
+      - uses: actions/download-artifact@v8
+        with: {name: scenarios, path: scenarios}
+      - run: python -m pip install -r scripts/regression/requirements-windows.txt
+      - run: python scripts/regression/resolution.py
+      - shell: bash
+        run: python scripts/regression/run.py installer/*-setup.exe scenarios/scenarios.json scenarios/coverage.json tests/regression regression
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: {name: regression, path: regression, if-no-files-found: ignore}
+  validate:
+    name: Validate
+    needs: [scenarios, installer, regression]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - uses: actions/download-artifact@v8
+        with: {name: scenarios, path: scenarios}
+      - uses: actions/download-artifact@v8
+        with: {name: regression, path: regression}
+      - run: python -m pip install -r scripts/regression/requirements-linux.txt
+      - run: python -m unittest discover -s tests/regression/unit
+      - run: python scripts/regression/validate.py scenarios/scenarios.json scenarios/coverage.json regression tests/regression/references evidence
+      - run: python scripts/regression/report.py evidence "${{ needs.installer.outputs.version }}" scenarios/scenarios.json
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      - run: python scripts/regression/sums.py evidence
+      - run: python scripts/regression/summary.py evidence >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with: {name: "evidencias-${{ needs.installer.outputs.version }}", path: evidence}
+      - run: python scripts/regression/verdict.py evidence
+  approval:
+    name: Approval
+    needs: validate
+    runs-on: ubuntu-latest
+    environment: release-evidence-test
+    steps:
+      - run: echo "Evidence validated; a person reviews evidencias-<version> and approves this job."
+  result:
+    name: Result
+    needs: [scenarios, build, installer, regression, validate, approval]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: scripts/regression/result.sh "${{ needs.scenarios.outputs.release }}" "${{ needs.scenarios.result }}" "${{ needs.build.result }}" "${{ needs.installer.result }}" "${{ needs.regression.result }}" "${{ needs.validate.result }}" "${{ needs.approval.result }}"
