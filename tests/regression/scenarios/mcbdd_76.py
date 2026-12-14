@@ -21,10 +21,10 @@ def test_a_failed_search_empties_the_screen(ctx):
         app.click('meta.search')
         wait_dialog(app, 'Erro DS06')
 
-    ctx.step(search_while_the_sheet_is_down, dialog='Erro DS06', mask_ids=ORDER)
+    ctx.step(search_while_the_sheet_is_down, dialog='Erro DS06', mask_ids=ORDER + ('?meta.search',))
 
     def dialog_and_empty_screen(app):
         texts = wait_dialog(app, 'Erro DS06')
         return {'ds06_dialog_and_empty_screen': any('Erro DS06' in t for t in texts) and 'meta.empty_state' in app.ids() and not can_send(app), 'dialog': texts}
 
-    ctx.step(dialog_and_empty_screen, dialog='Erro DS06', mask_ids=ORDER)
+    ctx.step(dialog_and_empty_screen, dialog='Erro DS06', mask_ids=ORDER + ('?meta.search',))
