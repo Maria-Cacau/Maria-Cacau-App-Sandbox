@@ -45,9 +45,9 @@ def snap(label: str) -> str:
     return name
 
 
-def note(text: str, **extra: object) -> None:
-    log.append({'t': round(time.time() - T0, 1), 'text': text, **extra})
-    print(text, extra, flush=True)
+def note(event: str, **extra: object) -> None:
+    log.append({'t': round(time.time() - T0, 1), 'event': event, **extra})
+    print(event, extra, flush=True)
 
 
 def sample_connections(pids: Callable[[], list[int]]) -> None:
@@ -171,7 +171,7 @@ def main() -> None:
             return
         until(lambda: 'status_bar.text' in {e.element_info.automation_id for e in window.descendants()}, 40)
         time.sleep(8)
-        note('status bar', text=read(window, 'status_bar.text'), file=snap('start'))
+        note('status bar', status=read(window, 'status_bar.text'), file=snap('start'))
         window.child_window(auto_id='sidebar.item.meta').click_input()
         time.sleep(2)
         note('meta screen', file=snap('meta-screen'))
