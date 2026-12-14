@@ -13,6 +13,7 @@ import threading
 import time
 from collections.abc import Callable
 
+import psutil
 from PIL import Image, ImageGrab
 from pywinauto import Desktop
 
@@ -56,6 +57,7 @@ class Recorder:
 
 recorder = Recorder()
 scenarios: list[dict] = []
+diag: list = []
 current: dict = {}
 main_window = None
 PID = 0
@@ -70,16 +72,32 @@ def snap() -> str:
     return name
 
 
-def step(text: str, action: Callable[[], object]) -> None:
-    """Runs one step; an exception or a falsy return is a failed assertion."""
+def probe() -> str:
+    """What the UIA side currently reads from the status bar, with the window it reads from."""
+    try:
+        fresh = Desktop(backend='uia').window(handle=main_window.handle).child_window(auto_id='status_bar.text')
+        return f'pid={PID} hwnd={main_window.handle} status="{fresh.window_text()}"'
+    except Exception as error:
+        return f'probe-error={error!r}'[:150]
+
+
+def step(text: str, action: Callable[[], object], expect_fail: bool = False) -> None:
+    """Runs one step. Only exactly True (or None) passes; an exception or anything else is a failed
+    assertion. With expect_fail the step is a negative control: it passes only when the assertion fails."""
     start = time.time()
     try:
         result = action()
-        ok, info = (True, '') if result is None or result is True else (bool(result), str(result))
+        asserted = result is None or result is True
+        info = '' if asserted else repr(result)
     except Exception as error:
-        ok, info = False, repr(error)[:300]
-    current['steps'].append({'text': text, 'ok': ok, 'info': info, 'seconds': round(time.time() - start, 2), 'shot': snap()})
-    print('PASS' if ok else 'FAIL', current['name'], '|', text, info, flush=True)
+        asserted, info = False, repr(error)[:300]
+    ok = (not asserted) if expect_fail else asserted
+    if expect_fail:
+        info = f'expected failure, assertion {"held (BAD)" if asserted else "failed as intended"}: {info}'
+    seen = probe() if main_window is not None else ''
+    current['steps'].append({'text': text, 'ok': ok, 'info': info, 'seconds': round(time.time() - start, 2),
+                             'shot': snap(), 'uia': seen})
+    print('PASS' if ok else 'FAIL', current['name'], '|', text, info, '|', seen, flush=True)
 
 
 def scenario(name: str) -> None:
@@ -114,22 +132,22 @@ def ids() -> set[str]:
     return {e.element_info.automation_id for e in main_window.descendants()}
 
 
-def selected(key: str) -> str:
-    """Toggle state of a sidebar item as text, so a failure explains itself."""
-    item = find(f'sidebar.item.{key}', 2)
-    try:
-        return f'toggle={item.get_toggle_state()}'
-    except Exception as error:
-        return f'toggle-error={error!r}'[:120] + f' selected={item.is_selected() if hasattr(item, "is_selected") else "?"}'
+def screen_ids(key: str) -> set[str]:
+    return {i for i in ids() if i.startswith(f'{key}.') and not i.startswith('sidebar.')}
 
 
-def open_screen(key: str) -> object:
+def only_screen(key: str) -> object:
+    others = {k for k in ('products', 'deliveries', 'meta', 'settings') if k != key and screen_ids(k)}
+    return not others or sorted(others)
+
+
+def open_screen(key: str) -> bool:
+    """Clicks the sidebar item; true only when that screen's own identifiers are in a freshly read tree."""
     find(f'sidebar.item.{key}').click_input()
-    until(lambda: selected(key) == 'toggle=1', 10)
-    time.sleep(1)
+    reached = until(lambda: bool(screen_ids(key)), 10)
     current_ids = sorted(i for i in ids() if i and not i.startswith(('sidebar.', 'status_bar', 'QApplication')))
     (OUT / f'ids-{key}.json').write_text(json.dumps(current_ids, indent=1))
-    return selected(key) == 'toggle=1' or selected(key)
+    return reached
 
 
 def dialog_texts() -> list[str]:
@@ -148,6 +166,23 @@ def setup() -> None:
     step('Given the installer runs silently', lambda: subprocess.run(
         [str(INSTALLER), '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'], timeout=300).returncode == 0)
     step('Then the app exe is installed per user', EXE.is_file)
+    def instances(label: str) -> list:
+        rows = []
+        for p in psutil.process_iter(['pid', 'ppid', 'name', 'create_time']):
+            if p.info['name'] == f'{NAME}.exe':
+                try:
+                    flag = p.environ().get('MC_ENVIRONMENT')
+                except Exception as error:
+                    flag = repr(error)[:40]
+                rows.append({'pid': p.info['pid'], 'ppid': p.info['ppid'], 'MC_ENVIRONMENT': flag})
+        diag.append({label: rows})
+        print(label, rows, flush=True)
+        return rows
+
+    time.sleep(5)
+    instances('after-install')
+    subprocess.run(['taskkill', '/F', '/IM', f'{NAME}.exe'], capture_output=True)
+    until(lambda: not instances('wait-gone'), 15)
     global PID
     proc = subprocess.Popen([str(EXE)], env=dict(os.environ, MC_ENVIRONMENT='test'))
 
@@ -162,6 +197,9 @@ def setup() -> None:
         return False
 
     step('When the app is launched with fake data (MC_ENVIRONMENT=test)', lambda: until(attach, 60))
+    time.sleep(3)
+    instances('after-launch')
+    diag.append({'windows': [(w.element_info.process_id, w.handle, w.window_text()) for w in Desktop(backend='uia').windows()]})
     step('Then the UIA tree is readable', lambda: main_window is not None and until(lambda: 'status_bar.trailing' in ids(), 30))
     if main_window is not None:
         rows = [{'type': e.element_info.control_type, 'name': e.element_info.name, 'id': e.element_info.automation_id,
@@ -174,12 +212,13 @@ def scenarios_run() -> None:
     step('Given the app is open', lambda: main_window.exists())
     step('And the fake sheet finishes loading (up to 60s)', lambda: until(lambda: 'Planilha selecionada' in text_of('status_bar.text'), 60) or text_of('status_bar.text'))
     step('Then the footer shows v6.0.0', lambda: text_of('status_bar.trailing') == 'v6.0.0' or text_of('status_bar.trailing'))
+    step('Negative control: the footer shows v9.9.9', lambda: text_of('status_bar.trailing') == 'v9.9.9', expect_fail=True)
     step('And the status bar says credentials are configured', lambda: text_of('status_bar.text').startswith('Credenciais: configuradas') or text_of('status_bar.text'))
 
     scenario('2. Navigate the four screens through the sidebar')
     for key, label in (('products', 'Produtos'), ('deliveries', 'Entregas'), ('meta', 'Meta'), ('settings', 'Configurações')):
         step(f'When I click {label}', lambda key=key: open_screen(key))
-        step(f'Then the {label} item is selected', lambda key=key: selected(key) == 'toggle=1' or selected(key))
+        step(f'Then only {label} identifiers are in the tree (no other screen)', lambda key=key: only_screen(key))
 
     scenario('3. Query Produtos with fake data')
     step('Given I am on Produtos', lambda: open_screen('products'))
@@ -209,6 +248,7 @@ def report() -> None:
     (OUT / 'report.html').write_text(
         '<meta charset="utf-8"><style>body{font-family:sans-serif}td{border:1px solid #ccc;padding:4px;vertical-align:top}</style>'
         f'<h1>BDD on the installed app</h1><p>Total {time.time() - T0:.0f}s</p><img src="run.gif" width="640">{body}', encoding='utf-8')
+    (OUT / 'diag.json').write_text(json.dumps(diag, ensure_ascii=False, indent=1, default=str))
     (OUT / 'summary.json').write_text(json.dumps(scenarios, ensure_ascii=False, indent=1), encoding='utf-8')
 
 
