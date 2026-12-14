@@ -38,7 +38,8 @@ def pending_rows(app, carrier: bool = False) -> list[dict]:
         row = {'order': order.window_text(), 'name': name.window_text(), 'phone': phone.window_text(), 'value': value.window_text()}
         if carrier:
             r = badge.rectangle()
-            row['carrier'] = ' '.join(reading.ocr_rows(reading.crop(app, [r.left - left, r.top - top, r.right - left, r.bottom - top]))).strip()
+            seen = ' '.join(reading.ocr_rows(reading.crop(app, [r.left - left, r.top - top, r.right - left, r.bottom - top])))
+            row['carrier'] = (re.findall(r'[^\W\d_]+', seen) or [''])[-1]  # the badge draws a dot before the name
         rows.append(row)
     return rows
 
