@@ -80,8 +80,8 @@
   "hash": "sha256:a3d134a01cdac87809521a3f6382d1eaf17dd838e071f15d871087338e00a5ea"
  },
  "MCBDD-44": {
-  "test": "test_using_the_sheet_already_in_use_changes_nothing",
-  "hash": "sha256:594e317937268fec767a2d475355bf5a0ec7bc59e67081514577795065b4c021"
+  "test": "test_using_another_sheet_moves_the_mark",
+  "hash": "sha256:f426930900a53bacdf0874bac641dca6d1717da7c48ae336b446fc11f1f6a528"
  },
  "MCBDD-48": {
   "test": "test_removing_the_sheet_in_use_leaves_none_selected",
@@ -160,7 +160,7 @@
   "hash": "sha256:40df5888bd22deceb64f39380cb25a0ab0258f365c9563211c29c7aecc5689d3"
  },
  "MCBDD-117": {
-  "test": "test_using_another_sheet_moves_the_mark",
-  "hash": "sha256:f426930900a53bacdf0874bac641dca6d1717da7c48ae336b446fc11f1f6a528"
+  "test": "test_using_the_sheet_already_in_use_changes_nothing",
+  "hash": "sha256:594e317937268fec767a2d475355bf5a0ec7bc59e67081514577795065b4c021"
  }
 }
