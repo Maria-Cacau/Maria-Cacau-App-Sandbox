@@ -35,14 +35,14 @@ where = ["."]
 include = ["maria_cacau*"]
 
 
-[tool.ruff.lint]
-# A ordem dos imports é do isort (rodado pelo CI na develop e nas épicas); o formato dele difere do ruff.
-ignore = ["I"]
+[tool.coverage.run]
+source         = ["maria_cacau"]
+branch         = true
+relative_files = true
+omit           = ["maria_cacau/testing/*"]
 
-[tool.ruff.lint.per-file-ignores]
-"__init__.py" = ["F401"]
-# ViewModels rodam no ThreadPoolExecutor: todo erro precisa virar signal de erro para a UI.
-"**/viewmodel.py" = ["BLE001"]
+[tool.coverage.report]
+exclude_also = ["if TYPE_CHECKING:", "@abstractmethod"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

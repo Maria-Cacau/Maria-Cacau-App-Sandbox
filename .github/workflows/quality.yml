@@ -1,0 +1,112 @@
+name: quality
+
+on:
+  pull_request:
+    branches: ['quality/**']
+
+concurrency:
+  group: quality-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions: {}
+
+env:
+  MIN_NEW_CODE: '80'
+  MIN_TOTAL: '80'
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: python -m pip install ruff==0.17.7 pylint diff-cover
+      - name: Ruff, only on the lines of the PR
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: |
+          mkdir quality
+          diff-quality --violations=ruff.check --compare-branch="$BASE" --format json:quality/ruff-new.json
+          ruff check maria_cacau --output-format json > quality/ruff-all.json || true
+      - name: Pylint, what ruff does not cover
+        run: pylint maria_cacau --output-format=json > quality/pylint.json || true
+      - uses: actions/upload-artifact@v7
+        with:
+          name: lint
+          path: quality
+
+  tests:
+    name: Tests and coverage
+    runs-on: windows-2025
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: python -m pip install -e ".[test]" pytest-cov
+      - run: python -m pytest -q --cov --cov-report=xml --cov-report=term
+      - uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: coverage.xml
+
+  report:
+    name: Quality gate
+    needs: [lint, tests]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v8
+        with:
+          path: quality
+          merge-multiple: true
+      - run: python -m pip install diff-cover
+      - name: Build the report
+        id: report
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: |
+          diff-cover quality/coverage.xml --compare-branch="$BASE" --format json:quality/cover-new.json
+          python .github/quality/report.py quality > quality/comment.md && echo "passed=true" >> "$GITHUB_OUTPUT" || echo "passed=false" >> "$GITHUB_OUTPUT"
+          cat quality/comment.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Comment on the PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq '.[] | select(.body | startswith("<!-- quality -->")) | .id' | head -1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@quality/comment.md --silent
+          else
+            gh api "repos/$REPO/issues/$PR/comments" -F body=@quality/comment.md --silent
+          fi
+      - name: Gate
+        if: ${{ steps.report.outputs.passed != 'true' }}
+        run: |
+          echo "::error::O código novo não passou na qualidade; o comentário do PR mostra onde."
+          exit 1
