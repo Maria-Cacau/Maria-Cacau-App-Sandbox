@@ -15,8 +15,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'tests' / 'regression'))
 import scenario_tests  # noqa: E402
 
-SNAPSHOT = {s['id']: s for s in json.loads((ROOT / 'tests' / 'regression' / 'notion-snapshot.json').read_text(encoding='utf-8'))['scenarios']}
-REGISTRY = json.loads((ROOT / 'tests' / 'regression' / 'registry.json').read_text(encoding='utf-8'))
+SNAPSHOT = {s['id']: s for s in json.loads((ROOT / 'tests' / 'regression' / 'unit' / 'fixture-snapshot.json').read_text(encoding='utf-8'))['scenarios']}
+REGISTRY = json.loads((ROOT / 'tests' / 'regression' / 'unit' / 'fixture-registry.json').read_text(encoding='utf-8'))
 
 
 class RunWithFakeAppTests(unittest.TestCase):
