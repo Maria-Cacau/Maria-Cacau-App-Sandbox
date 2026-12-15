@@ -1,0 +1,24 @@
+name: regression
+
+# Sandbox proof of the one-Windows-job regression: only a pull request from a release/* head does the work.
+on:
+  pull_request:
+    branches: [test/k317-regression-base]
+    types: [opened, reopened]
+
+permissions: {}
+
+jobs:
+  regression:
+    permissions:
+      contents: read
+      checks: read
+    uses: Maria-Cacau/Maria-Cacau-Actions/.github/workflows/app-regression.yml@ktk-317-regression-one-windows-job
+    with:
+      app-id: D68E7972-373F-4899-9F20-06DF1460B5F2
+      include-package-data: tzdata mc_designsystem
+      allowed-missing: MCBDD-87 MCBDD-88 MCBDD-89 MCBDD-90 MCBDD-91 MCBDD-92 MCBDD-93 MCBDD-94 MCBDD-108
+      references-dir: ''
+      approval-environment: release-evidence-test
+    secrets:
+      notion-token: ${{ secrets.NOTION_EVIDENCE_TOKEN }}

@@ -1,8 +1,9 @@
 """Observabilidade da camada de network."""
 
 import time
+from collections.abc import Callable
 from enum import Enum
-from typing import Callable, TypeVar
+from typing import TypeVar
 
 from ..observability import observability
 from ._request import HTTPRequest
@@ -20,7 +21,7 @@ def track(request: HTTPRequest, action: Callable[[], T]) -> T:
     start = time.perf_counter()
 
     response = action()
-    
+
     duration_s = round(time.perf_counter() - start, 3)
     observability.log(
         NetworkEvent.HTTP_REQUEST,

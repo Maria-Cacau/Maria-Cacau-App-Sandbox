@@ -1,7 +1,7 @@
 """Comunicação alto nivel para chamadas de api"""
 
 from abc import ABC, abstractmethod
-from typing import Type, TypeVar, final
+from typing import TypeVar, final
 
 from ._config import get_client
 from ._errors import HTTPResponseError
@@ -30,6 +30,6 @@ class API(ABC):
         return response
 
     @final
-    def entity(self, cls: Type[EntityT]) -> EntityT:
+    def entity(self, cls: type[EntityT]) -> EntityT:
         """O tipo precisa aceitar **kwargs (dataclass ou similar)."""
         return cls(**self.call().json())

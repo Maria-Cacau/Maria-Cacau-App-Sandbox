@@ -12,7 +12,7 @@ flowchart TD
     UC -->|get_by_period| R[SummaryRepository]
     R -->|OrdersSummaryAPI| B[Backend]
     B -->|HTTPResponse| R
-    R -->|"list[OrderDetail]"| UC
+    R -->|"list[OrderModel]"| UC
     UC -->|ProductsSummary| VM
     VM -->|signals.report_generated| C
     C -->|update_data| V
@@ -25,10 +25,10 @@ flowchart TD
 | `SummaryView` | presentation | Renderiza UI, expõe signals de domínio, gerencia estado dos botões e do gráfico |
 | `SummaryController` | presentation | Conecta signals da view ao ViewModel e respostas do domínio à view |
 | `SummaryViewModel` | presentation | Executa UseCase em background thread, monta `ProductsViewData`, emite via signals |
-| `SummaryUseCase` | domain | Agrega `list[OrderDetail]` em `ProductsSummary` por dia e global |
+| `SummaryUseCase` | domain | Agrega `list[OrderModel]` em `ProductsSummary` por dia e global |
 | `SummaryRepository` | data | Chama a API, captura erros HTTP e converte para `ErrorModel` via `ErrorMapper` |
 | `OrdersSummaryAPI` | data | Define path e parâmetros do endpoint `GET /orders` |
-| `OrdersSummaryMapper` | data | Converte `HTTPResponse → list[OrderDetail]` |
+| `OrdersSummaryMapper` | data | Converte `HTTPResponse → list[OrderModel]` |
 | `ErrorMapper` | data | Converte `HTTPResponseError → ErrorModel` lendo o JSON do backend |
 
 ## Fluxo principal
@@ -50,7 +50,7 @@ sequenceDiagram
     UC->>R: get_by_period(start, end)
     R->>B: GET /orders?start=...&end=...
     B-->>R: JSON orders
-    R-->>UC: list[OrderDetail]
+    R-->>UC: list[OrderModel]
     UC-->>VM: ProductsSummary
     VM->>VM: _build_view_data() → ProductsViewData
     VM->>C: signals.report_generated (signal)

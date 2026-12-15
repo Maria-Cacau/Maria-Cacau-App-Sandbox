@@ -1,11 +1,8 @@
 #!/usr/bin/env bash
 # Setup do projeto: instala direnv, cria o venv e instala as dependências.
-# Use: ./scripts/build.sh [extra]  (macOS/Linux/Git Bash) — extra é o grupo de
-# dependências opcionais do pyproject.toml (default: dev)
+# Use: ./scripts/build.sh [extra]  (macOS/Linux/Git Bash)
+# extra: grupo de dependências opcionais do pyproject.toml a instalar (default: dev)
 # Windows nativo: use scripts\build.bat
-#
-# SANDBOX: mudança temporária de teste do fluxo de release via Actions —
-# quando promover pro -App de verdade, aplicar o mesmo ajuste lá.
 
 VENV_NAME="venv"
 EXTRA="${1:-dev}"

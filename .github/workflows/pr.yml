@@ -1,0 +1,13 @@
+name: pr
+
+# Sandbox stand-in for the app pipeline: only produces the check `pipeline / Result`.
+on:
+  pull_request:
+    branches: [test/k317-regression-base]
+
+permissions: {}
+
+jobs:
+  pipeline:
+    permissions: {}
+    uses: ./.github/workflows/stand-in-pipeline.yml

@@ -1,0 +1,17 @@
+name: stand-in-pipeline
+
+# Stand-in for the app pipeline in the Sandbox: the caller job `pipeline` + this job `Result` give the check
+# `pipeline / Result` that the regression waits for.
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  result:
+    name: Result
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - run: echo "stand-in for the pre-merge pipeline"
