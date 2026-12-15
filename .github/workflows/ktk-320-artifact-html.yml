@@ -7,24 +7,24 @@ permissions:
 jobs:
   report:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - name: Build a one-file report
-        run: |
-          python3 - <<'PY'
-          import base64, struct, zlib
-          def png(w, h, rgb):
-              raw = b''.join(b'\x00' + bytes(rgb) * w for _ in range(h))
-              chunk = lambda t, d: struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d))
-              return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(raw)) + chunk(b'IEND', b'')
-          img = base64.b64encode(png(120, 60, (180, 90, 40))).decode()
-          html = f'<!doctype html><meta charset="utf-8"><title>Relatório de teste</title><h1>Relatório de teste (KTK-320)</h1><p>Imagem embutida abaixo:</p><img src="data:image/png;base64,{img}"><details><summary>Cenário 1</summary><p>passou</p></details>'
-          open('relatorio-regressao.html', 'w').write(html)
-          PY
+      - uses: actions/checkout@v7
+        with:
+          repository: Maria-Cacau/Maria-Cacau-App
+          ref: feature/ktk-320-report-single-file
+          persist-credentials: false
+      # The evidence of a regression that already ran: nothing is tested again here.
+      - run: gh run download 49471524734 -R Maria-Cacau/Maria-Cacau-App -n evidencias-6.0.0 -D evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: python3 -c "import sys, pathlib; sys.path.insert(0, 'tests/regression/engine'); import evidence; print(evidence.bundle(pathlib.Path('evidence')))"
       - id: up
         uses: actions/upload-artifact@v7
         with:
-          path: relatorio-regressao.html
+          path: evidencias-6.0.0.html
           archive: false
-      - run: echo "Relatório - $URL" >> "$GITHUB_STEP_SUMMARY"
+          retention-days: 7
+      - run: echo "[Abrir as evidências no navegador]($URL)" >> "$GITHUB_STEP_SUMMARY"
         env:
           URL: ${{ steps.up.outputs.artifact-url }}
