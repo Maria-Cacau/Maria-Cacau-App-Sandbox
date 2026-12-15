@@ -18,7 +18,8 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;
 const capital = s => s.charAt(0).toUpperCase() + s.slice(1);
 const badge = ok => `<span class="res ${ok ? 'ok' : 'nok'}">${ok ? 'Aprovado' : 'Reprovado'}</span>`;
 const seconds = s => (s ?? 0).toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ' s';
-const plain = v => v === true ? 'Sim' : v === false ? 'Não' : v === null || v === undefined ? '—'
+const empty = v => v === null || v === undefined || (typeof v === 'string' && !v.trim()) || (typeof v === 'object' && !Object.keys(v).length);
+const plain = v => v === true ? 'Sim' : v === false ? 'Não' : empty(v) ? 'vazio'
   : Array.isArray(v) ? v.map(plain).join(v.some(x => typeof x === 'object') ? '; ' : ', ')
   : typeof v === 'object' ? Object.entries(v).map(([key, x]) => `${key}: ${plain(x)}`).join(', ') : String(v);
 const unpacked = v => {

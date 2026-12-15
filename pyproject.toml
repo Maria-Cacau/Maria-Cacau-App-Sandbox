@@ -4,11 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "maria-cacau"
-version = "6.0.0"
+version = "5.1.0"
 description = "Ferramenta de consultas operacionais Maria Cacau"
 authors = [{name = "Gui Reis", email = "gui.sreis25@gmail.com"}]
 dependencies = [
-    "mc-designsystem==2.0.0",
+    "mc-designsystem==2.1.5",
     "PyQt6",
     "pandas",
     "openpyxl",
@@ -28,21 +28,17 @@ maria-cacau = "maria_cacau.__main__:main"
 [project.optional-dependencies]
 build = ["nuitka", "zstandard"]
 dev   = ["isort", "pillow"]
-test  = ["pytest", "pytest-qt", "pytest-timeout", "pillow"]
+test  = ["pytest", "pytest-qt", "pytest-timeout", "pillow", "pyyaml", "markdown", "jinja2"]
 
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["maria_cacau*"]
 
 
-[tool.ruff.lint]
-# A ordem dos imports é do isort (rodado pelo CI na develop e nas épicas); o formato dele difere do ruff.
-ignore = ["I"]
-
-[tool.ruff.lint.per-file-ignores]
-"__init__.py" = ["F401"]
-# ViewModels rodam no ThreadPoolExecutor: todo erro precisa virar signal de erro para a UI.
-"**/viewmodel.py" = ["BLE001"]
+[tool.coverage.run]
+source         = ["maria_cacau"]
+relative_files = true
+omit           = ["maria_cacau/testing/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

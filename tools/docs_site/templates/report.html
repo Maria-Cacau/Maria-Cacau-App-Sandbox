@@ -1,0 +1,14 @@
+{% from "icons.html" import icon %}
+{% from "shot.html" import shot %}
+{% set detailed = detailed | default(false) %}
+<section class="rep" id="reportar"><div class="cont rep-g"><div><h2>Reportar um problema</h2><p class="quase">Não achou, ou não resolveu?</p><p>Abra o <a href="https://github.com/Maria-Cacau/.github/issues/new?template=bug_report.yml" target="_blank" rel="noopener">formulário de problemas</a> e preencha. É preciso ter uma conta no GitHub.</p>
+{% if detailed %}
+<p>Ajuda muito incluir:</p>
+<ul class="lista"><li>A versão do app, que aparece no canto direito do rodapé</li><li>A mensagem e o código do erro</li><li>O que você estava fazendo quando aconteceu</li></ul>
+{% endif %}
+</div><div><aside class="aviso aviso-alerta"><p class="aviso-t">{{ icon("alert") }} Cuidado</p><p>O formulário é <strong>público</strong>: qualquer pessoa na internet consegue ver. Antes de mandar um print, cubra nome, telefone, e-mail e endereço de clientes. <strong>Nunca</strong> envie o arquivo do certificado.</p>
+</aside>{% if detailed %}<h3>Avise a equipe</h3><p>Se for urgente, mande o link do que você abriu. Assim a conversa fica num lugar só.</p>{% endif %}</div></div>
+{% if detailed %}
+<div class="cont rep-v"><p>A versão fica aqui:</p>{{ shot(version_picture, "Versão do app no rodapé") }}</div>
+{% endif %}
+</section>

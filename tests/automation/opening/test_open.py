@@ -3,7 +3,7 @@
 Cenários:
 - MCBDD-80: abrir sem certificado guardado mostra a barra sem credenciais e consultar dá erro;
 - MCBDD-81: abrir com certificado e sem planilha mostra a barra sem planilha e consultar dá erro;
-- MCBDD-82: abrir com certificado que o backend recusa deixa a janela utilizável e consultar dá erro.
+- MCBDD-82: abrir com certificado ilegível deixa a janela utilizável, a barra sem credenciais e consultar dá erro.
 """
 
 from collections.abc import Callable
@@ -80,6 +80,7 @@ class TestOpen:
         # Then
         assert main_window.isVisible()
         assert not session.is_authenticated
+        assert settings.status_bar == strings.SB_SEM_CREDENCIAIS
         products.open()
         products.set_period(*_WEEK)
         with expected_dialog() as dialog:

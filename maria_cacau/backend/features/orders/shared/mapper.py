@@ -104,7 +104,7 @@ class OrderMapper:
             match = item_re.match(item)
             if not match:
                 continue
-            
+
             quantity, name = int(match.group(1)), match.group(2).strip()
             existing = by_lower.get(name.lower())
             if existing:

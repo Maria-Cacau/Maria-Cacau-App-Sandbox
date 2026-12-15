@@ -168,7 +168,7 @@ class PrewarmFailedError(DataSourceError):
 
 class DataSourceNotReadyError(DataSourceError):
     code         = "DS18"
-    user_message = "Planilha e certificado não configurados."
+    user_message = "Planilha ou certificado não configurados."
     dev_message  = "Data source is not ready (no credentials or sheet configured)."
 
     def __init__(self) -> None:

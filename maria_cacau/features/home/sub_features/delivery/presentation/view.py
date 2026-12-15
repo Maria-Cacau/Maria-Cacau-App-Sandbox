@@ -1,3 +1,5 @@
+# As telas de Entregas e de Produtos têm a mesma estrutura; extrair a parte comum fica para depois da v6.
+# pylint: disable=duplicate-code
 """View da feature Delivery: resumo das entregas do dia e pagamentos pendentes."""
 
 from datetime import date

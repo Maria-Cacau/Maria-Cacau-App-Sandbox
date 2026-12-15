@@ -1,3 +1,5 @@
+# As telas de Entregas e de Produtos têm a mesma estrutura; extrair a parte comum fica para depois da v6.
+# pylint: disable=duplicate-code
 """View da feature Summary: resumo de produtos por período."""
 
 from datetime import date, timedelta

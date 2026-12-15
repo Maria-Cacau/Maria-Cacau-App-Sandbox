@@ -23,8 +23,8 @@ def validate(order: dict[str, str], *, now: datetime | None = None) -> None:
 
     try:
         payment_day = to_datetime(order.get(PaymentCols.DATE.slot(1), "").strip()).date()
-    except ValueError:
-        raise NoPaymentDateError()
+    except ValueError as err:
+        raise NoPaymentDateError() from err
 
     now = now or datetime.now(TIMEZONE)
     if (now.date() - payment_day).days > _WINDOW_DAYS:

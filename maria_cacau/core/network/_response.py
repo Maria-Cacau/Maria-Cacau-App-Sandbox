@@ -13,6 +13,6 @@ class HTTPResponse:
         return json.loads(self.body)
 
     @property
-    def is_success(self) -> bool:        
+    def is_success(self) -> bool:
         r"""Indica se a resposta foi bem sucedida (status code 2xx)."""
         return 200 <= self.status_code < 300

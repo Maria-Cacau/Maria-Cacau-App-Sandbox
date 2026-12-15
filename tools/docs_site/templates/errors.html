@@ -1,0 +1,13 @@
+{% from "icons.html" import icon %}
+{% from "error_table.html" import error_table %}
+<section class="balcao balcao-e"><div class="cont"><h1>Mensagens de erro</h1>
+  <div class="busca"><label for="filtro">Procure pela mensagem ou pelo código que apareceu</label><div class="busca-campo">{{ icon("search") }}<input id="filtro" type="search" autocomplete="off" spellcheck="false" aria-describedby="conta"><button type="button" id="limpar" hidden>Limpar</button></div></div></div></section>
+<div class="cont er">
+  <p id="conta" class="conta" role="status"></p>
+  <div id="vazio" class="vazio-b" hidden><h2>Nenhuma mensagem encontrada</h2><p>Confira se o código está igual ao da tela do app, ou procure só por uma ou duas palavras da mensagem.</p><p>Se não encontrar, <a href="#reportar">reporte o problema</a>.</p></div>
+  <nav class="saltos" aria-label="Grupos de mensagens">{% for group in errors.groups %}<a href="#{{ group.anchor }}">{{ group.name }}</a>{% endfor %}</nav>
+  {% for group in errors.groups %}
+  <section class="grupo" id="{{ group.anchor }}"><h2>{{ group.name }}</h2>{% if group.note %}<p>{{ group.note }}</p>{% endif %}{{ error_table(group.errors) }}</section>
+  {% endfor %}
+</div>
+{% with detailed = true %}{% include "report.html" %}{% endwith %}
