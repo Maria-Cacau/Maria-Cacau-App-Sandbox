@@ -7,7 +7,18 @@ on:
 permissions: {}
 
 jobs:
+  # The Sandbox has no RELEASE_SIGNING_KEY: a throwaway Ed25519 key, made for this run only, signs the test manifest.
+  keygen:
+    runs-on: ubuntu-latest
+    permissions: {}
+    outputs:
+      key: ${{ steps.key.outputs.key }}
+    steps:
+      - id: key
+        run: echo "key=$(openssl genpkey -algorithm ed25519 -outform DER | tail -c 32 | base64 | tr -d '\n')" >> "$GITHUB_OUTPUT"
+
   app-distribution:
+    needs: keygen
     permissions:
       contents: write
       pull-requests: read
@@ -30,4 +41,4 @@ jobs:
       install: '.[test]'
     secrets:
       actions-bot-private-key: ${{ secrets.KINGS_ACTIONS_BOT_PRIVATE_KEY }}
-      release-signing-key: ${{ secrets.RELEASE_SIGNING_KEY }}
+      release-signing-key: ${{ needs.keygen.outputs.key }}
