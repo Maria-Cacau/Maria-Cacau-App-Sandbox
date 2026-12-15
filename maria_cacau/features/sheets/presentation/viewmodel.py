@@ -1,5 +1,4 @@
-from concurrent.futures import ThreadPoolExecutor
-
+from maria_cacau.core.background_tasks import BackgroundTasks
 from maria_cacau.core.bus import bus
 from maria_cacau.core.error import unexpected_error
 
@@ -11,7 +10,7 @@ from ..domain.use_case import SheetsUseCase
 class SheetsViewModel:
     def __init__(self) -> None:
         self.use_case = SheetsUseCase()
-        self.executor = ThreadPoolExecutor(max_workers=1)
+        self.tasks = BackgroundTasks()
 
     # --- sync: leitura de cache local, sem necessidade de thread ---
 
@@ -24,7 +23,7 @@ class SheetsViewModel:
     # --- async: cache local ---
 
     def update_name(self, sheet_id: str, new_name: str) -> None:
-        self.executor.submit(lambda: self._update_name(sheet_id, new_name))
+        self.tasks.submit(lambda: self._update_name(sheet_id, new_name))
 
     def _update_name(self, sheet_id: str, new_name: str) -> None:
         try:
@@ -36,7 +35,7 @@ class SheetsViewModel:
     # --- async: operações com I/O (backend) ---
 
     def connect(self, link: str, name: str) -> None:
-        self.executor.submit(lambda: self._connect(link, name))
+        self.tasks.submit(lambda: self._connect(link, name))
 
     def _connect(self, link: str, name: str) -> None:
         try:
@@ -47,7 +46,7 @@ class SheetsViewModel:
 
 
     def select(self, sheet_id: str) -> None:
-        self.executor.submit(lambda: self._select(sheet_id))
+        self.tasks.submit(lambda: self._select(sheet_id))
 
     def _select(self, sheet_id: str) -> None:
         try:
@@ -57,7 +56,7 @@ class SheetsViewModel:
             signals.error.emit(unexpected_error(e))
 
     def remove(self, sheet_id: str) -> None:
-        self.executor.submit(lambda: self._remove(sheet_id))
+        self.tasks.submit(lambda: self._remove(sheet_id))
 
     def _remove(self, sheet_id: str) -> None:
         try:

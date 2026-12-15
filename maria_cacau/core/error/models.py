@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from maria_cacau.design_system.components import DSDialogModel
+from mc_designsystem.components import DSDialogModel
 
 
 @dataclass

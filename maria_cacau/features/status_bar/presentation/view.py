@@ -1,43 +1,42 @@
+from mc_designsystem.components import DSStatusBar
+from mc_designsystem.tokens import DSStatusType
 from PyQt6.QtCore import QTimer
-from PyQt6.QtWidgets import QLabel, QStatusBar
 
+from maria_cacau import __version__
 from maria_cacau.assets import strings
+from maria_cacau.core.ids import StatusBarId
 
 from ..domain.state import StatusBarState
 
 
-class StatusBarView(QStatusBar):
+class StatusBarView(DSStatusBar):
 
     def __init__(self) -> None:
-        super().__init__()
-        self.setSizeGripEnabled(False)
-
-        self._lbl_info = QLabel()
-        self.addWidget(self._lbl_info)
-        self.addPermanentWidget(QLabel(strings.SB_COPYRIGHT))
+        super().__init__(trailing=f'v{__version__}', identifier=StatusBarId.ROOT)
+        # Sem isto, o texto da planilha somado ao acessório viraria a largura mínima da janela; em tela
+        # pequena o texto é que cede espaço.
+        self.setMinimumWidth(1)
 
         self._base_text: str = ''
         self._base_state: StatusBarState = StatusBarState.NO_CREDENTIALS
+        self._base_status: DSStatusType = DSStatusType.WARNING
 
         self.set_state(StatusBarState.NO_CREDENTIALS, strings.SB_SEM_CREDENCIAIS)
 
     def set_state(self, state: StatusBarState, text: str = '') -> None:
-        self._base_state = state
-        self._base_text  = text
-        self._lbl_info.setText(text)
-        self._apply_color(state.color)
+        if state.status is not None:
+            self._base_state  = state
+            self._base_status = state.status
+        self._base_text = text
+        self.set_text(text)
+        self.set_status(self._base_status)
+        self.set_blinking(state.blinking)
 
     def notify_done(self, msg: str) -> None:
-        self._lbl_info.setText(f'{msg}     {self._base_text}')
+        self.set_text(f'{msg}     {self._base_text}')
         QTimer.singleShot(3000, self._restore)
 
     def _restore(self) -> None:
-        self._lbl_info.setText(self._base_text)
-        self._apply_color(self._base_state.color)
-
-    def _apply_color(self, color: str) -> None:
-        self.setStyleSheet(f"""
-            QStatusBar {{ background: {color}; }}
-            QStatusBar::item {{ border: none; }}
-            QLabel {{ color: white; padding: 0 6px; font: 9pt Arial; }}
-        """)
+        self.set_text(self._base_text)
+        self.set_status(self._base_status)
+        self.set_blinking(False)

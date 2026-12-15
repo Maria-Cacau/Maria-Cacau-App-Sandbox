@@ -10,7 +10,7 @@ _service = AuthService()
 
 @auth_bp.post("/auth")
 def connect():
-    body = request.json or {}
+    body = request.get_json(silent=True) or {}
     _service.connect(body.get("credentials"), body.get("sheet_id"))
     return "", 201
 

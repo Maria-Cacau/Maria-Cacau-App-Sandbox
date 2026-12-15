@@ -1,4 +1,4 @@
-"""Models utilizados no módulo"""
+"""Models utilizados no módulo de resumo de entregas."""
 
 from dataclasses import dataclass
 
@@ -16,8 +16,8 @@ class DeliveriesSummary:
     deliveries: list[DeliveryCount]
 
 
-@dataclass
-class PendentOrder:
+@dataclass(frozen=True)
+class PendentRowModel:
     number: str
     name: str
     phone: str
@@ -28,10 +28,37 @@ class PendentOrder:
 @dataclass
 class DeliveryModel:
     deliveries: DeliveriesSummary
-    pendent_orders: list[PendentOrder]
+    pendent_orders: list[PendentRowModel]
+
+
+@dataclass(frozen=True)
+class DeliveryStatsModel:
+    total: int
+    pendent: int
+    carriers: int
+
+
+@dataclass(frozen=True)
+class PendentTableRowModel:
+    number: str
+    name: str
+    carrier: str
+    phone: str
+    amount: str
+
+
+@dataclass(frozen=True)
+class CarrierRowModel:
+    label: str
+    value: int
+    text: str
 
 
 @dataclass
-class DeliveryViewData:
+class DeliverySummaryModel:
+    date: str
+    date_label: str
+    stats: DeliveryStatsModel
+    carrier_rows: list[CarrierRowModel]
+    pendent_rows: list[PendentTableRowModel]
     report: str
-    chart_data: dict

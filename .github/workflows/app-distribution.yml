@@ -1,0 +1,33 @@
+name: app-distribution
+
+# Sandbox proof of the one-Windows-job distribution. Started by hand; the version in pyproject.toml is a test one.
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  app-distribution:
+    permissions:
+      contents: write
+      pull-requests: read
+      actions: write
+    uses: Kings-Platform/KingsActions/.github/workflows/app-distribution.yml@ktk-317-test-nested-ref
+    with:
+      installer: true
+      app-id: D68E7972-373F-4899-9F20-06DF1460B5F2
+      installer-test-user-data-dir: '%USERPROFILE%\.mariacacau'
+      installer-test-app-log: '%USERPROFILE%\.mariacacau\logs.log'
+      installer-test-error-title: '(?i)\b(erro|falha|falhou|exceção|não foi possível|error|fatal|exception|traceback|failed|failure|cannot|unable|crash(ed)?|stopped working|not responding|parou de funcionar|não está respondendo)\b'
+      build-args: build
+      plugins: pyqt6
+      console-mode: disable
+      include-data-dir: '{entry}/assets={entry}/assets'
+      include-package-data: tzdata mc_designsystem
+      ci: true
+      runs-on: windows-2025
+      package: maria_cacau
+      install: '.[test]'
+    secrets:
+      actions-bot-private-key: ${{ secrets.KINGS_ACTIONS_BOT_PRIVATE_KEY }}
+      release-signing-key: ${{ secrets.RELEASE_SIGNING_KEY }}

@@ -1,10 +1,7 @@
 @echo off
 REM Setup do projeto no Windows: cria o venv e instala as dependencias.
-REM Use: scripts\build.bat [extra] — extra e o grupo de dependencias opcionais
-REM do pyproject.toml (default: dev)
-REM
-REM SANDBOX: mudanca temporaria de teste do fluxo de release via Actions —
-REM quando promover pro -App de verdade, aplicar o mesmo ajuste la.
+REM Use: scripts\build.bat [extra]
+REM extra: grupo de dependencias opcionais do pyproject.toml a instalar (default: dev)
 
 set VENV_NAME=venv
 set EXTRA=%1
@@ -27,6 +24,9 @@ REM Instala o pacote e suas dependencias
 call %VENV_NAME%\Scripts\activate.bat
 python -m pip install --upgrade pip
 python -m pip install -e ".[%EXTRA%]"
+
+REM Grava a origem do executavel (branch e commit) para o app saber o canal de atualizacao
+python scripts\write_app_info.py
 
 REM Registra a pasta de hooks do projeto
 git config core.hooksPath .githooks

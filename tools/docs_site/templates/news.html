@@ -1,0 +1,10 @@
+{% from "icons.html" import icon %}
+<div class="cont cab"><nav class="trilha" aria-label="Você está em"><a href="index.html">Início</a><span aria-hidden="true">/</span><span>{{ site.pages.novidades.title }}</span></nav><h1>{{ site.pages.novidades.title }}</h1><p class="lede">{{ site.pages.novidades.summary }}.</p></div>
+<div class="cont versoes">
+{% for version in versions %}
+<details{% if loop.first %} open{% endif %}><summary><span class="v-n">Versão {{ version.number }}</span><span class="v-d">{{ version.date }}</span>{{ icon("down", "v-i") }}</summary>
+{% if version.text %}<div class="v-p">{{ version.text }}</div>{% endif %}
+{% if version.novelties %}<div class="nov-l">{% for novelty in version.novelties %}<section class="nov"><div><h2>{{ novelty.title }}</h2>{{ novelty.body }}</div>{{ novelty.figure }}</section>{% endfor %}</div>{% endif %}</details>
+{% endfor %}
+</div>
+{% include "report.html" %}

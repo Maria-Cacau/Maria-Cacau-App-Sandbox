@@ -4,14 +4,17 @@ import re
 
 from pandas import Series
 
+from .....core.observability import observability
 from ....data_source import (PAYMENT_SLOTS, PRODUCT_SLOTS, PaymentCols,
                              ProductCols, SheetCols)
-from .models import (Address, Customer, Customization, Delivery, Event,
-                     Financial, Order, PaymentItem, ProductItem, Receiver)
+from ....shared import (Address, Customer, Customization, Delivery, Event,
+                        Financial, Meta, Order, PaymentItem, ProductItem,
+                        Receiver)
+from .events import MapperEvent
 
 
 class OrderMapper:
-    """Converte uma linha do DataFrame (vinda do SheetsRepository) em um Order."""
+    """Converte uma linha de pedido (vinda do repository da feature) em um Order."""
 
     @staticmethod
     def to_model(row: Series) -> Order:
@@ -28,6 +31,14 @@ class OrderMapper:
             tiny_code=int(row[SheetCols.TINY]) if row.get(SheetCols.TINY) else None,
             customization=OrderMapper._customization(row),
             products_note=str(row.get(SheetCols.PRODUCTS_NOTE, "")) or None,
+            meta=OrderMapper._meta(row),
+        )
+
+    @staticmethod
+    def _meta(row: Series) -> Meta:
+        return Meta(
+            status=str(row.get(SheetCols.META_STATUS, "")).strip() or None,
+            sent_at=str(row.get(SheetCols.META_SENT, "")).strip() or None,
         )
 
     @staticmethod
@@ -87,6 +98,7 @@ class OrderMapper:
         item_re = re.compile(r"^(\d+)\s+(.+)$")
 
         by_lower = {p.name.lower(): p for p in products}
+        ignored = 0
         for item in re.split(r"\s*//\s*", note):
             item = item.strip()
             if not item:
@@ -94,8 +106,9 @@ class OrderMapper:
 
             match = item_re.match(item)
             if not match:
+                ignored += 1
                 continue
-            
+
             quantity, name = int(match.group(1)), match.group(2).strip()
             existing = by_lower.get(name.lower())
             if existing:
@@ -104,6 +117,9 @@ class OrderMapper:
                 new_product = ProductItem(name=name, quantity=quantity, price=0.0, total=0.0)
                 products.append(new_product)
                 by_lower[name.lower()] = new_product
+
+        if ignored:
+            observability.log(MapperEvent.PRODUCTS_NOTE_IGNORED, ignored=ignored)
 
     @staticmethod
     def _payments(row: Series) -> list[PaymentItem]:

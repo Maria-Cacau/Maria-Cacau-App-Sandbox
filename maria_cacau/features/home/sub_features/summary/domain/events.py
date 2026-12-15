@@ -4,10 +4,9 @@ from enum import Enum
 
 
 class FeatureEvents(Enum):
-    GENERATE_REPORT_ACTION   = 'Generate report triggered'
-    COPY_REPORT_ACTION       = 'Copy report triggered'
-    COPY_GRAPH_ACTION        = 'Copy graph triggered'
-    DOWNLOAD_GRAPH_ACTION    = 'Download graph triggered'
-    CHANGE_CHART_TYPE_ACTION = 'Change chart type triggered'
+    GENERATE_REPORT_ACTION = 'Generate report triggered'
+    COPY_REPORT_ACTION     = 'Copy report triggered'
+    SAVE_REPORT_ACTION     = 'Save report triggered'
 
+    ERROR = 'ERROR  feature=summary'  # extra: code=
     QUERY = 'QUERY  feature=summary'
