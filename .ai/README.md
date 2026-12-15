@@ -9,6 +9,7 @@ projeto e status de demanda **não ficam aqui** — ficam no repo `Maria-Cacau-S
 | [`development.md`](development.md) | Setup do ambiente, como rodar o app, credenciais do Google Sheets |
 | [`conventions.md`](conventions.md) | Convenções de código e estrutura próprias deste repo |
 | [`packaging.md`](packaging.md) | Build do executável e distribuição, automatizados no CI |
+| [`docs-site.md`](docs-site.md) | Site de ajuda: onde ficam os textos e como montar |
 
 ## Onde procurar o resto
 

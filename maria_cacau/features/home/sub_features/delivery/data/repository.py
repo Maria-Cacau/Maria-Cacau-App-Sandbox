@@ -16,7 +16,7 @@ class OrdersRepository:
         try:
             response = DeliveriesAPI().for_date(date).call()
         except HTTPResponseError as e:
-            raise ErrorMapper.from_response(e)
+            raise ErrorMapper.from_response(e) from e
         finally:
             bus.request_finished.emit(Services.DELIVERY)
         return DeliveriesMapper.from_response(response)
@@ -26,7 +26,7 @@ class OrdersRepository:
         try:
             response = PaymentsPendentAPI().for_date(date).call()
         except HTTPResponseError as e:
-            raise ErrorMapper.from_response(e)
+            raise ErrorMapper.from_response(e) from e
         finally:
             bus.request_finished.emit(Services.PAYMENTS)
         return PaymentsMapper.from_response(response)

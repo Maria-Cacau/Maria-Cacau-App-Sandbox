@@ -23,6 +23,6 @@ class MetaConversionRepository:
         try:
             return api.call()
         except HTTPResponseError as e:
-            raise ErrorMapper.from_response(e)
+            raise ErrorMapper.from_response(e) from e
         finally:
             bus.request_finished.emit(Services.META_CONVERSION)

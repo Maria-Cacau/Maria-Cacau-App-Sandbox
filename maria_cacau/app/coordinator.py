@@ -29,7 +29,7 @@ class AppCoordinator:
             seed_storage()
 
         configure(LocalClient(backend=BackendServer()))
-        
+
         self._window.show()
         QTimer.singleShot(0, self._on_launch)
 

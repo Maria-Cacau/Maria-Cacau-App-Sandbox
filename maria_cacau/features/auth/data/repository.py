@@ -29,8 +29,8 @@ class AuthRepository:
         try:
             with open(path, encoding="utf-8") as f:
                 credentials = json.load(f)
-        except ValueError:
-            raise InvalidCertificateFileError("O arquivo não é um JSON válido.")
+        except ValueError as err:
+            raise InvalidCertificateFileError("O arquivo não é um JSON válido.") from err
         if not isinstance(credentials, dict):
             raise InvalidCertificateFileError("O JSON do arquivo não é um objeto.")
 
@@ -41,8 +41,8 @@ class AuthRepository:
         except HTTPResponseError as e:
             error = ErrorMapper.from_response(e)
             if error.code in _REJECTED_CREDENTIALS_CODES:
-                raise InvalidCertificateFileError(error.dev_message)
-            raise error
+                raise InvalidCertificateFileError(error.dev_message) from e
+            raise error from e
         _security.save(json.dumps(credentials), StorageKey.GOOGLE_CREDENTIALS)
         _cache.save(Path(path).name, StorageKey.GOOGLE_CREDENTIALS_FILE)
 

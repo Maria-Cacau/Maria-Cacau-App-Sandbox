@@ -30,7 +30,7 @@ from ._data import (OTHER_ID, OTHER_NAME, SEEDED, SHEET_ID, SHEET_NAME,
 
 _ACCOUNT = "store@example.com"
 _STATUS = "Configurado"
-_NOT_CONFIGURED_MESSAGE = "Planilha e certificado não configurados."
+_NOT_CONFIGURED_MESSAGE = "Planilha ou certificado não configurados."
 _INVALID_FILE_MESSAGE = "Dados inválidos. Confirme se o arquivo está correto e tente novamente."
 
 

@@ -62,7 +62,7 @@ class MetaRepository:
             response = _post(f"{_GRAPH_URL}/{credentials.dataset_id}/events", data, timeout)
             body = response.json()
         except (requests.exceptions.RequestException, ValueError) as exc:
-            raise MetaUnavailableError(str(exc))
+            raise MetaUnavailableError(str(exc)) from exc
 
         if response.ok:
             return body

@@ -1,12 +1,13 @@
 from enum import Enum
 
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify
+from flask import request as flask_request
 
 from ..core.network import HTTPRequest, HTTPResponse
 from ..core.observability import observability
 from .data_source import DataSourceError, current_api_usage, start_api_usage
 from .errors import BackendError, generic_mapper, translate
-from .features import *
+from .features import auth_bp, orders_bp, sheet_bp
 
 _app = Flask(__name__)
 _app.register_blueprint(orders_bp)
@@ -29,7 +30,7 @@ def log_usage(response):
     if usage is not None and (usage.reads or usage.writes):
         observability.log(
             BackendEvent.DATA_SOURCE_API,
-            path=request.path, method=request.method, reads=usage.reads, writes=usage.writes,
+            path=flask_request.path, method=flask_request.method, reads=usage.reads, writes=usage.writes,
         )
     return response
 

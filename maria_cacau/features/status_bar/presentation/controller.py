@@ -13,7 +13,7 @@ class StatusBarController:
         self._state: StatusBarState = StatusBarState.NO_CREDENTIALS
         self._text: str             = strings.SB_SEM_CREDENCIAIS
         self._busy_count: int       = 0
-        
+
         self._setup_signals()
 
     def _setup_signals(self) -> None:
@@ -30,7 +30,8 @@ class StatusBarController:
     # ── Handlers ──────────────────────────────────────────────────────────────
 
     def _on_init_finished(self) -> None:
-        if not session.has_credentials_cached:
+        # Certificado guardado que o app não consegue usar vale como não configurado: a planilha só aparece com ele.
+        if not session.is_authenticated:
             self._set_base(StatusBarState.NO_CREDENTIALS, strings.SB_SEM_CREDENCIAIS)
         else:
             self._set_from_active_sheet()

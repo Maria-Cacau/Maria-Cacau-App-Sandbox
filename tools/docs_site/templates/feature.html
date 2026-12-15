@@ -1,0 +1,14 @@
+{% set band = content.sections | selectattr("in_band") | list %}
+{% set sections = content.sections | rejectattr("in_band") | list %}
+<div class="cont cab"><nav class="trilha" aria-label="Você está em"><a href="index.html">Início</a><span aria-hidden="true">/</span>{% if page in site.first_steps %}<span>Primeira vez no computador</span><span aria-hidden="true">/</span><span>Etapa {{ site.first_steps.index(page) + 1 }} de {{ site.first_steps | length }}</span>{% else %}<span>Funcionalidades</span><span aria-hidden="true">/</span><span>{{ page.title }}</span>{% endif %}</nav><div class="cab-g"><div><h1>{{ page.title }}</h1>{% if page in site.features %}<h2 class="rot">Para que serve</h2>{% endif %}<p class="lede">{{ content.opening }}</p></div><nav class="nesta" aria-label="Nesta página"><p>Nesta página</p><ul>{% for section in content.sections | selectattr("in_index") %}<li><a href="#{{ section.anchor }}">{{ section.title }}</a></li>{% endfor %}</ul></nav></div></div>
+<section class="geral"><div class="cont geral-g">{% for section in band %}<div id="{{ section.anchor }}"><h2>{{ section.title }}</h2>{{ section.body }}</div>{% if section.beside %}<div>{{ section.notes }}</div>{% endif %}{% endfor %}</div>{% for section in band if section.figure %}<div class="cont quando">{{ section.figure }}</div>{% endfor %}</section>
+{% for section in sections %}
+<section class="cont bloco{% if section.beside %} recusou{% endif %}" id="{{ section.anchor }}">{% if section.beside %}<div>{% endif %}<h2>{{ section.title }}</h2>{% if loop.first %}<p class="toque">Toque em um print para ampliar.</p>{% endif %}{{ section.body }}
+{% if section.steps %}
+{% set tag = "ol" if section.steps[0].number else "div" %}
+{% set item = "li" if section.steps[0].number else "div" %}
+<{{ tag }} class="bps">{% for step in section.steps %}<{{ item }} class="bp"><h3>{% if step.number %}<span class="bp-n">{{ step.number }}</span>{% endif %}<span>{{ step.title }}</span></h3>{{ step.body }}</{{ item }}>{% endfor %}</{{ tag }}>
+{% endif %}
+{% if section.beside %}</div><div>{{ section.notes }}</div>{% endif %}</section>
+{% endfor %}
+{% include "report.html" %}

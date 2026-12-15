@@ -16,7 +16,7 @@ class SummaryRepository:
         try:
             response = OrdersSummaryAPI().for_period(start, end).call()
         except HTTPResponseError as e:
-            raise ErrorMapper.from_response(e)
+            raise ErrorMapper.from_response(e) from e
         finally:
             bus.request_finished.emit(Services.SUMMARY)
         return OrdersSummaryMapper.from_response(response)
