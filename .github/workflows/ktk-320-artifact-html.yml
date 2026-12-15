@@ -25,4 +25,6 @@ jobs:
         with:
           path: relatorio-regressao.html
           archive: false
-      - run: echo "Relatório: ${{ steps.up.outputs.artifact-url }}" >> "$GITHUB_STEP_SUMMARY"
+      - run: echo "Relatório - $URL" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          URL: ${{ steps.up.outputs.artifact-url }}
