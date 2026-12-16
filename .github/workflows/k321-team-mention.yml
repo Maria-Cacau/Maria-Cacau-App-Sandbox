@@ -16,7 +16,6 @@ jobs:
           permission-contents: write
           permission-pull-requests: write
       - run: |
-          url=$(gh pr create -R "$GITHUB_REPOSITORY" --draft -B main -H "$GITHUB_REF_NAME" -t "Teste: marcar o time admin" -b "PR descartável, será fechado.")
-          gh pr comment "$url" -b "@Maria-Cacau/admin teste de aviso do bot, pode ignorar."
+          gh pr comment 45 -R "$GITHUB_REPOSITORY" -b "@Maria-Cacau/admin teste 2 de aviso do bot, pode ignorar."
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
