@@ -1,4 +1,0 @@
-{% from "icons.html" import icon %}
-{% macro note(kind, title, body) %}
-<aside class="aviso aviso-{{ kind }}"><p class="aviso-t">{{ icon("alert" if kind == "alerta" else "info") }} {{ title }}</p>{{ body }}</aside>
-{% endmacro %}

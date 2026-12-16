@@ -4,24 +4,12 @@ from typing import Final
 import gspread
 from google.oauth2.service_account import Credentials
 
-from ...core.environment import ENVIRONMENT, AppEnvironment
 from . import _utils as utils
 from ._normalizer import SheetNormalizer
-from ._usage import track_api_usage
 from ._viewmodel import _SheetsViewModel
 from .errors._handler import _guard
 
-_SCOPES = ["https://www.googleapis.com/auth/spreadsheets"] # Leitura e escrita: a conversão grava Meta Status e Meta Dt Envio.
-
-
-def _create_client(credentials: dict) -> gspread.Client:
-    if ENVIRONMENT is AppEnvironment.TEST:
-        from maria_cacau.testing import create_sheets_client
-        return create_sheets_client()
-    creds  = Credentials.from_service_account_info(credentials, scopes=_SCOPES)
-    client = gspread.authorize(creds)
-    track_api_usage(client.http_client)
-    return client
+_SCOPES = ["https://www.googleapis.com/auth/spreadsheets.readonly"]
 
 
 class GoogleSheetsDataSource:
@@ -41,7 +29,8 @@ class GoogleSheetsDataSource:
     def set_credentials(self, credentials: dict) -> None:
         _guard.validate_credentials(credentials)
         with _guard.authentication():
-            self._client = _create_client(credentials)
+            creds        = Credentials.from_service_account_info(credentials, scopes=_SCOPES)
+            self._client = gspread.authorize(creds)
         if self._sheet_id is not None:
             self._setup_vm()
 
@@ -72,16 +61,6 @@ class GoogleSheetsDataSource:
         with self._lock:
             result = self._vm.fetch(utils.date_range(start, end))
             return SheetNormalizer.normalize(result)
-
-    def fetch_order_by_number(self, number: str) -> dict | None:
-        with self._lock:
-            data = self._vm.fetch_by_order_number(number)
-            return SheetNormalizer.normalize([data])[0] if data is not None else None
-
-    def update_order(self, number: str, fields: dict[str, str]) -> None:
-        _guard.validate_writable_fields(fields)
-        with self._lock:
-            self._vm.update_order(number, fields)
 
     ### Interno
 

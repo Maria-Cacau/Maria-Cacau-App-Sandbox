@@ -7,16 +7,7 @@ import gspread
 import requests
 
 from .._utils import normalize_date, to_datetime
-from ..sheet_mapper import WRITABLE_COLS
-from ._errors import (ApiQuotaExceededError, ApiUnexpectedResponseError,
-                      CredentialsFileCorruptedError,
-                      CredentialsFileNotFoundError, CredentialsFormatError,
-                      CredentialsSaveError, InvalidCredentialsError,
-                      InvalidDateFormatError, InvalidDateRangeError,
-                      NetworkTimeoutError, NetworkUnavailableError,
-                      SheetAccessDeniedError, SheetFieldNotWritableError,
-                      SheetIdInvalidError, SheetNotFoundError,
-                      TokenExpiredError)
+from ._errors import *
 
 
 def _is_valid_date(value: str) -> bool:
@@ -31,28 +22,28 @@ class _SheetsGuard:
     def credentials_file(self, path: str):
         try:
             yield
-        except FileNotFoundError as err:
-            raise CredentialsFileNotFoundError(path=path) from err
+        except FileNotFoundError:
+            raise CredentialsFileNotFoundError(path=path)
 
     @contextmanager
     def local_storage(self):
         try:
             yield
-        except OSError as err:
-            raise CredentialsSaveError() from err
+        except OSError:
+            raise CredentialsSaveError()
 
     @contextmanager
     def authentication(self):
         try:
             yield
-        except json.JSONDecodeError as err:
-            raise CredentialsFileCorruptedError() from err
-        except KeyError as err:
-            raise CredentialsFormatError() from err
-        except google.auth.exceptions.TransportError as err:
-            raise NetworkUnavailableError() from err
-        except Exception as err:
-            raise InvalidCredentialsError() from err
+        except json.JSONDecodeError:
+            raise CredentialsFileCorruptedError()
+        except KeyError:
+            raise CredentialsFormatError()
+        except google.auth.exceptions.TransportError:
+            raise NetworkUnavailableError()
+        except Exception:
+            raise InvalidCredentialsError()
 
     # ── Validações ────────────────────────────────────────────────────────
 
@@ -72,11 +63,6 @@ class _SheetsGuard:
         if to_datetime(normalize_date(end)) < to_datetime(normalize_date(start)):
             raise InvalidDateRangeError(start=start, end=end)
 
-    def validate_writable_fields(self, fields: dict[str, str]) -> None:
-        invalid = set(fields) - WRITABLE_COLS
-        if invalid:
-            raise SheetFieldNotWritableError(fields=invalid)
-
 
 _guard = _SheetsGuard()
 
@@ -90,21 +76,30 @@ def handle_api(fn):
             return fn(*args, **kwargs)
         except gspread.exceptions.APIError as e:
             if e.response.status_code == 429:
-                raise ApiQuotaExceededError() from e
-            # Estado reaproveitado entre chamadas (aba aberta, linhas conhecidas) pode ter ficado
-            # inválido — ex.: aba renomeada. Descarta para a próxima chamada começar do zero.
-            if args and hasattr(args[0], "on_api_error"):
-                args[0].on_api_error()
-            raise ApiUnexpectedResponseError(cause=e) from e
-        except gspread.exceptions.SpreadsheetNotFound as err:
-            raise SheetNotFoundError() from err
-        except PermissionError as err:
-            raise SheetAccessDeniedError() from err
-        except google.auth.exceptions.RefreshError as err:
-            raise TokenExpiredError() from err
-        # Timeout before ConnectionError: ConnectTimeout is both, and must stay a timeout.
-        except requests.exceptions.Timeout as err:
-            raise NetworkTimeoutError() from err
-        except (google.auth.exceptions.TransportError, requests.exceptions.ConnectionError) as err:
-            raise NetworkUnavailableError() from err
+                raise ApiQuotaExceededError()
+            raise ApiUnexpectedResponseError(cause=e)
+        except google.auth.exceptions.RefreshError:
+            raise TokenExpiredError()
+        except requests.exceptions.ConnectionError:
+            raise NetworkUnavailableError()
+        except requests.exceptions.Timeout:
+            raise NetworkTimeoutError()
+    return wrapper
+
+
+def handle_sheet_setup(fn):
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        try:
+            return fn(*args, **kwargs)
+        except gspread.exceptions.SpreadsheetNotFound:
+            raise SheetNotFoundError()
+        except gspread.exceptions.APIError as e:
+            if e.response.status_code == 403:
+                raise SheetAccessDeniedError()
+            raise ApiUnexpectedResponseError(cause=e)
+        except requests.exceptions.ConnectionError:
+            raise NetworkUnavailableError()
+        except requests.exceptions.Timeout:
+            raise NetworkTimeoutError()
     return wrapper

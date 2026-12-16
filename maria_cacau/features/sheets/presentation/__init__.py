@@ -1,1 +1,1 @@
-from .viewmodel import SheetsViewModel
+from .controller import SheetsController

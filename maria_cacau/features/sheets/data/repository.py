@@ -1,13 +1,15 @@
 import re
+from pathlib import Path
 
 from maria_cacau.core import session
-from maria_cacau.core.environment import DATA_DIR
-from maria_cacau.core.storage import CacheStorage, StorageKey
+from maria_cacau.core.storage import CacheStorage
 
 from ..domain.models import SheetModel
 from .apis import RemoveSheetAPI, SelectSheetAPI
 
-_cache = CacheStorage(DATA_DIR)
+_SHEETS_KEY = "sheets"
+
+_cache = CacheStorage(Path.home() / ".mariacacau")
 
 _SHEET_ID_RE = re.compile(r"/spreadsheets/d/([a-zA-Z0-9_-]+)")
 
@@ -20,9 +22,6 @@ def _extract_sheet_id(url: str) -> str:
 
 
 class SheetsRepository:
-    def is_valid_link(self, link: str) -> bool:
-        return _SHEET_ID_RE.search(link) is not None
-
     def connect(self, link: str, name: str) -> SheetModel:
         sheet_id = _extract_sheet_id(link)
         sheets   = self._load_raw()
@@ -32,17 +31,15 @@ class SheetsRepository:
             existing["nome"] = name
         else:
             sheets.append({"nome": name, "sheet_id": sheet_id})
-        _cache.save(sheets, StorageKey.SHEETS)
+        _cache.save(sheets, _SHEETS_KEY)
 
         if session.is_authenticated:
             SelectSheetAPI(sheet_id).call()
-        _cache.save(sheet_id, StorageKey.ACTIVE_SHEET)
 
         return SheetModel(name=name, sheet_id=sheet_id)
 
     def select(self, sheet_id: str) -> SheetModel:
         SelectSheetAPI(sheet_id).call()
-        _cache.save(sheet_id, StorageKey.ACTIVE_SHEET)
         sheets = self._load_raw()
         raw    = next((s for s in sheets if s["sheet_id"] == sheet_id), None)
         return SheetModel(name=raw["nome"] if raw else sheet_id, sheet_id=sheet_id)
@@ -61,11 +58,10 @@ class SheetsRepository:
     def remove(self, sheet_id: str) -> SheetModel:
         sheets = self._load_raw()
         raw    = next((s for s in sheets if s["sheet_id"] == sheet_id), None)
-        _cache.save([s for s in sheets if s["sheet_id"] != sheet_id], StorageKey.SHEETS)
+        _cache.save([s for s in sheets if s["sheet_id"] != sheet_id], _SHEETS_KEY)
 
         if session.active_sheet_id == sheet_id:
             RemoveSheetAPI().call()
-            _cache.save("", StorageKey.ACTIVE_SHEET)
 
         return SheetModel(name=raw["nome"] if raw else sheet_id, sheet_id=sheet_id)
 
@@ -75,20 +71,13 @@ class SheetsRepository:
             if s["sheet_id"] == sheet_id:
                 s["nome"] = new_name
                 break
-        _cache.save(sheets, StorageKey.SHEETS)
+        _cache.save(sheets, _SHEETS_KEY)
         return SheetModel(name=new_name, sheet_id=sheet_id)
 
-    def active_sheet_id_from_cache(self) -> str | None:
-        """Retorna o sheet_id da planilha em uso salvo em cache, sem HTTP.
-
-        Sem nada salvo (versão anterior do app), cai na última planilha da lista. Valor vazio
-        significa que a planilha em uso foi removida: nenhuma outra assume sozinha.
-        """
+    def last_sheet_id_from_cache(self) -> str | None:
+        """Retorna o sheet_id da última planilha salva em cache, sem HTTP."""
         sheets = self._load_raw()
-        stored = _cache.retrieve(StorageKey.ACTIVE_SHEET)
-        if stored is None:
-            return sheets[-1]["sheet_id"] if sheets else None
-        return stored if any(s["sheet_id"] == stored for s in sheets) else None
+        return sheets[-1]["sheet_id"] if sheets else None
 
     def _load_raw(self) -> list[dict]:
-        return _cache.retrieve(StorageKey.SHEETS) or []
+        return _cache.retrieve(_SHEETS_KEY) or []

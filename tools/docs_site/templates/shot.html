@@ -1,3 +1,0 @@
-{% macro shot(picture, alt) %}
-<figure class="print"{% if picture.width < 1168 %} style="max-width:{{ picture.width }}px"{% endif %}><button type="button" class="print-bt" data-zoom="{{ picture.file }}" data-w="{{ picture.width }}" data-h="{{ picture.height }}" aria-label="Ampliar o print: {{ alt }}"><img class="od-media" src="{{ picture.file }}" width="{{ picture.width }}" height="{{ picture.height }}" alt="{{ alt }}"></button></figure>
-{% endmacro %}

@@ -9,5 +9,4 @@ class DeliverySignals(QObject):
     report_generated = pyqtSignal(object)
     error = pyqtSignal(object)
 
-
 signals: Final = DeliverySignals()

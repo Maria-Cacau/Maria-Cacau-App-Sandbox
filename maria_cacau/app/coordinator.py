@@ -1,14 +1,12 @@
 from concurrent.futures import ThreadPoolExecutor
 
-from mc_designsystem.components import DSImage
-from mc_designsystem.tokens import load_fonts
 from PyQt6.QtCore import Qt, QTimer
+from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QApplication
 
 from maria_cacau import __icon_mac__, __icon_win__
 from maria_cacau.backend._server import BackendServer
 from maria_cacau.core.bus import bus
-from maria_cacau.core.environment import ENVIRONMENT, AppEnvironment
 from maria_cacau.core.network import LocalClient, configure
 from maria_cacau.core.observability import AppEvent, observability
 from maria_cacau.features import AppInitUseCase
@@ -24,20 +22,15 @@ class AppCoordinator:
         app.aboutToQuit.connect(self._on_quit)
 
     def launch(self) -> None:
-        if ENVIRONMENT is AppEnvironment.TEST:
-            from maria_cacau.testing import seed_storage
-            seed_storage()
-
         configure(LocalClient(backend=BackendServer()))
-
+        
         self._window.show()
         QTimer.singleShot(0, self._on_launch)
 
     def _configure_app(self, app: QApplication) -> None:
-        load_fonts()
         app.styleHints().setColorScheme(Qt.ColorScheme.Light)
         icon_path = __icon_win__ if app.platformName() == 'windows' else __icon_mac__
-        app.setWindowIcon(DSImage.from_file(icon_path).icon)
+        app.setWindowIcon(QIcon(icon_path))
 
     def _on_launch(self) -> None:
         self._executor.submit(self._initialize)
@@ -46,8 +39,8 @@ class AppCoordinator:
         observability.log(AppEvent.APP_START)
         try:
             AppInitUseCase().initialize()
-        except Exception as e:  # noqa: BLE001 - falha de init nunca derruba o app: a UI segue com o estado padrão.
-            observability.log(AppEvent.ERROR, msg=str(e), where='AppInitUseCase.initialize')
+        except Exception:
+            pass
         bus.app_init_finished.emit()
 
     def _on_quit(self) -> None:

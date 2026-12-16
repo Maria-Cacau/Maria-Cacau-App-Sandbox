@@ -1,25 +1,4 @@
-from ..data_source.errors._errors import (ApiQuotaExceededError,
-                                          ApiUnexpectedResponseError,
-                                          CredentialsFileCorruptedError,
-                                          CredentialsFileNotFoundError,
-                                          CredentialsFormatError,
-                                          CredentialsSaveError,
-                                          DataSourceError,
-                                          DataSourceNotReadyError,
-                                          InvalidCredentialsError,
-                                          InvalidDateFormatError,
-                                          InvalidDateRangeError,
-                                          NetworkTimeoutError,
-                                          NetworkUnavailableError,
-                                          OrderNotFoundError,
-                                          PrewarmFailedError,
-                                          SheetAccessDeniedError,
-                                          SheetColumnNotFoundError,
-                                          SheetFieldNotWritableError,
-                                          SheetIdInvalidError,
-                                          SheetNotFoundError, SheetWriteError,
-                                          TokenExpiredError,
-                                          UnexpectedSheetStructureError)
+from ..data_source.errors._errors import *
 from ._errors import BackendError
 
 _HTTP_STATUS: dict[type[DataSourceError], int] = {
@@ -41,10 +20,6 @@ _HTTP_STATUS: dict[type[DataSourceError], int] = {
     UnexpectedSheetStructureError:  502,
     PrewarmFailedError:             503,
     DataSourceNotReadyError:        503,
-    SheetColumnNotFoundError:       502,
-    SheetWriteError:                502,
-    SheetFieldNotWritableError:     500,
-    OrderNotFoundError:             404,
 }
 
 
