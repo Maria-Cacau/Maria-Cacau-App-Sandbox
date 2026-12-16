@@ -35,7 +35,7 @@ jobs:
         uses: Kings-Platform/KingsActions/actions/artifact-link@ktk-320-artifact-link
         with:
           url: ${{ steps.report.outputs.artifact-url }}
-          text: Evidências da regressão - 9.9.9 - #${{ github.run_number }}${{ github.run_attempt != '1' && format('.{0}', github.run_attempt) || '' }}
+          text: "Evidências da regressão - 9.9.9 - #${{ github.run_number }}${{ github.run_attempt != '1' && format('.{0}', github.run_attempt) || '' }}"
           title: Evidências da regressão
           key: regression
           status: ${{ job.status }}
