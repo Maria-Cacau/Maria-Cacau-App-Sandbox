@@ -1,1 +1,1 @@
-mainX
+both
