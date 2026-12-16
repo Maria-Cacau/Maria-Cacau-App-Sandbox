@@ -1,0 +1,24 @@
+name: k321-pr
+on:
+  pull_request:
+    branches: [k321-develop]
+permissions: {}
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        with:
+          client-id: ${{ vars.KINGS_ACTIONS_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.KINGS_ACTIONS_BOT_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - uses: Kings-Platform/KingsActions/actions/gitflow-sync-merge@ktk-321-gitflow-sync
+        with:
+          pr-number: ${{ github.event.pull_request.number }}
+          source: k321-main
+          target: k321-develop
+          allowed-authors: kings-actions-bot[bot]
+          github-token: ${{ steps.app.outputs.token }}

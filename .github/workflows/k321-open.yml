@@ -1,0 +1,23 @@
+name: k321-open
+on:
+  push:
+    branches: [k321-main]
+permissions: {}
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        with:
+          client-id: ${{ vars.KINGS_ACTIONS_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.KINGS_ACTIONS_BOT_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - uses: Kings-Platform/KingsActions/actions/gitflow-sync-open@ktk-321-gitflow-sync
+        with:
+          source: k321-main
+          target: k321-develop
+          labels: no-evidence
+          github-token: ${{ steps.app.outputs.token }}
