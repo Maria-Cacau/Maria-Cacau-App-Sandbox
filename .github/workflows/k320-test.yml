@@ -1,0 +1,41 @@
+name: k320-test
+on:
+  pull_request:
+permissions: {}
+jobs:
+  link:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    defaults:
+      run:
+        shell: bash
+    env:
+      REPORT: evidencias-regressao-9.9.9-${{ github.run_number }}.html
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: cp k320.html "$REPORT"
+      - run: test ! -f k320-fail
+      - id: report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ env.REPORT }}
+          archive: false
+          if-no-files-found: ignore
+          retention-days: 90
+      - if: ${{ always() }}
+        uses: Kings-Platform/KingsActions/actions/artifact-link@ktk-320-artifact-link
+        with:
+          url: ${{ steps.report.outputs.artifact-url }}
+          text: Evidências da regressão - 9.9.9 - #${{ github.run_number }}${{ github.run_attempt != '1' && format('.{0}', github.run_attempt) || '' }}
+          title: Evidências da regressão
+          key: regression
+          status: ${{ job.status }}
