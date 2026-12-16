@@ -1,0 +1,22 @@
+name: k321-team-mention
+on:
+  push:
+    branches: [test/k321-team-mention]
+permissions: {}
+jobs:
+  mention:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        with:
+          client-id: ${{ vars.KINGS_ACTIONS_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.KINGS_ACTIONS_BOT_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - run: |
+          url=$(gh pr create -R "$GITHUB_REPOSITORY" --draft -B main -H "$GITHUB_REF_NAME" -t "Teste: marcar o time admin" -b "PR descartável, será fechado.")
+          gh pr comment "$url" -b "@Maria-Cacau/admin teste de aviso do bot, pode ignorar."
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
