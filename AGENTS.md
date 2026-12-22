@@ -1,5 +1,5 @@
 > Este repo é parte de um projeto maior. Contexto do projeto como um todo (outros repos, CBL) fica
-> no `CLAUDE.md` da pasta que contém este repo — se estiver disponível localmente, ler primeiro.
+> no `AGENTS.md` da pasta que contém este repo — se estiver disponível localmente, ler primeiro.
 
 ## Padrões de projeto e demandas
 
@@ -17,7 +17,7 @@ Quando o usuário pedir "finalizar a demanda" (ou variações), executar sempre:
 3. Rodar `graphify update .` para manter o grafo atual -- SEMPRE
 4. Entregar a descrição do PR em bloco ```md para copy/paste``` — comparar com `develop` (`main` se for a develop)
    Estilo: `## Overview` com 1–2 parágrafos focados na motivação/impacto (não técnico), depois `## Ajustes feitos` com bullets contextuais. Sem checklist, sem referências a arquivos nos bullets.```
-5. Verificar se há perguntas pertinentes para atualizar no CBL (`Maria-Cacau-Study/CBL.md`) — regra completa no `CLAUDE.md` da pasta que contém este repo.
+5. Verificar se há perguntas pertinentes para atualizar no CBL (`Maria-Cacau-Study/CBL.md`) — regra completa no `AGENTS.md` da pasta que contém este repo.
 
 Nunca trazer código de outras branches, nunca abrir PR automaticamente.
 
