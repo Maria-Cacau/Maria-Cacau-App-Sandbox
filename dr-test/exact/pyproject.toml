@@ -1,0 +1,4 @@
+[project]
+name = "dr-exact"
+version = "0"
+dependencies = ["pillow==9.0.0"]

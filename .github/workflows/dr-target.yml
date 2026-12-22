@@ -1,0 +1,10 @@
+name: dr-target
+# Never started: only here for the dependency review to read a vulnerable action.
+on: workflow_dispatch
+permissions: {}
+jobs:
+  never:
+    if: false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: tj-actions/changed-files@v40.0.0

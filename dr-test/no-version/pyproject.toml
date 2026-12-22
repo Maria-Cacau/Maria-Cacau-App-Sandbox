@@ -1,0 +1,4 @@
+[project]
+name = "dr-no-version"
+version = "0"
+dependencies = ["pillow"]

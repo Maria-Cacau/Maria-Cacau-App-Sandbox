@@ -1,0 +1,4 @@
+[project]
+name = "dr-range-open"
+version = "0"
+dependencies = ["pyyaml>=5.1"]
