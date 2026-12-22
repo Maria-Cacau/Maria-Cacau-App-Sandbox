@@ -1,0 +1,15 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "maria-cacau-backend"
+version = "0"
+requires-python = ">=3.13"
+dependencies = ["flask", "gspread", "google-auth", "pandas", "requests", "tzdata; sys_platform == 'win32'"]
+
+[project.optional-dependencies]
+test = ["pytest", "pyyaml"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/maria_cacau_backend"]

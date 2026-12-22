@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "maria-cacau"
+version = "6.0.0"
+description = "Ferramenta de consultas operacionais Maria Cacau"
+authors = [{name = "Gui Reis", email = "gui.sreis25@gmail.com"}]
+dependencies = [
+    "maria-cacau-backend==1.0.0",
+    "mc-designsystem==2.1.6",
+    "PyQt6",
+    "keyring",
+    "requests",
+    "cryptography",
+    "tzdata; sys_platform == 'win32'"
+]
+
+[project.scripts]
+maria-cacau = "maria_cacau.__main__:main"
+
+[project.optional-dependencies]
+build = ["nuitka", "zstandard"]
+dev   = ["ruff", "pillow"]
+test  = ["pytest", "pytest-qt", "pytest-timeout", "pillow", "pyyaml", "markdown", "jinja2"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["maria_cacau*"]
+
+
+[tool.coverage.run]
+source         = ["maria_cacau"]
+relative_files = true
+omit           = ["maria_cacau/testing/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+qt_api = "pyqt6"
+timeout = 60
+markers = ["scenario(id): id do cenário aprovado que o teste automatizado cobre"]
+# The release regression (engine, scenarios, engine unit tests) pins its own packages and runs in the `regression` workflow
+# (`cli.py selftest`): kept out of this collection so it adds no time and no stray modules to the fast suite.
+addopts = "--ignore=tests/regression"
+
+[tool.maria-cacau]
+year    = "2026"
+company = "KINGS"

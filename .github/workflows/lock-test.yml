@@ -1,0 +1,56 @@
+name: lock-test
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  locked:
+    name: ${{ matrix.project }} (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        project: [be, app]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+        working-directory: lock-test/${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - uses: Kings-Platform/KingsActions/actions/python-lock@d5626f6cb9aff9ce55f5b61889d88e4cea5c68cf
+        with:
+          working-directory: lock-test/${{ matrix.project }}
+      - run: python -m pip install -e ".[test]"
+      - run: python ../check.py uv.lock
+  other:
+    name: stale and none (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - id: none
+        uses: Kings-Platform/KingsActions/actions/python-lock@d5626f6cb9aff9ce55f5b61889d88e4cea5c68cf
+        with:
+          working-directory: lock-test/none
+      - id: stale
+        continue-on-error: true
+        uses: Kings-Platform/KingsActions/actions/python-lock@d5626f6cb9aff9ce55f5b61889d88e4cea5c68cf
+        with:
+          working-directory: lock-test/stale
+      - run: test "$NONE" = false && test "$STALE" = failure
+        shell: bash
+        env:
+          NONE: ${{ steps.none.outputs.locked }}
+          STALE: ${{ steps.stale.outcome }}
