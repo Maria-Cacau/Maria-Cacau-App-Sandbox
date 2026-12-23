@@ -1,1 +1,1 @@
-from .controller import AuthController
+from .viewmodel import AuthViewModel

@@ -2,9 +2,10 @@
 
 import logging
 from enum import Enum
-from pathlib import Path
 
-_LOG_DIR  = Path.home() / '.mariacacau'
+from .environment import DATA_DIR
+
+_LOG_DIR  = DATA_DIR
 _LOG_FILE = _LOG_DIR / 'logs.log'
 _FMT      = '%(asctime)s  %(levelname)-8s  %(message)s'
 _DATE_FMT = '%Y-%m-%d %H:%M:%S'
@@ -13,6 +14,7 @@ _DATE_FMT = '%Y-%m-%d %H:%M:%S'
 class AppEvent(Enum):
     APP_START = 'APP_START'
     APP_CLOSE = 'APP_CLOSE'
+    ERROR     = 'ERROR'
 
 
 class _Observability:

@@ -1,0 +1,11 @@
+# Lido pela configuração automática do CodeQL, pela propriedade `github-codeql-config-file` deste repositório.
+name: CodeQL
+
+# Só pastas de teste. O resto de tests/regression fica na análise: o motor do regressivo roda na CI com tokens.
+paths-ignore:
+  - "tests/automation/**"
+  - "tests/mocks/**"
+  - "tests/regression/engine/tests/**"
+  - "tests/smoke/**"
+  - "tests/support/**"
+  - "tests/unit/**"

@@ -11,12 +11,14 @@ class SheetsUseCase:
     def connect(self, link: str, name: str) -> SheetModel:
         sheet = self.repository.connect(link, name)
         if session.is_authenticated:
-            session.active_sheet_id = sheet.sheet_id
+            session.active_sheet_id   = sheet.sheet_id
+            session.active_sheet_name = sheet.name
         return sheet
 
     def select(self, sheet_id: str) -> SheetModel:
         sheet = self.repository.select(sheet_id)
-        session.active_sheet_id = sheet.sheet_id
+        session.active_sheet_id   = sheet.sheet_id
+        session.active_sheet_name = sheet.name
         return sheet
 
     def load_all(self) -> list[SheetModel]:
@@ -33,4 +35,7 @@ class SheetsUseCase:
         return sheet
 
     def update_name(self, sheet_id: str, new_name: str) -> SheetModel:
-        return self.repository.update_name(sheet_id, new_name)
+        sheet = self.repository.update_name(sheet_id, new_name)
+        if session.active_sheet_id == sheet_id:
+            session.active_sheet_name = sheet.name
+        return sheet

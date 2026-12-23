@@ -26,3 +26,24 @@ class DisconnectAuthAPI(API):
     @property
     def path(self) -> str:
         return "/auth"
+
+
+class ConnectMetaAPI(API):
+    def __init__(self, access_token: str, settings: dict) -> None:
+        super().__init__()
+        self.parameters.method = HTTPMethod.PUT
+        self.parameters.body = {"access_token": access_token, "settings": settings}
+
+    @property
+    def path(self) -> str:
+        return "/meta"
+
+
+class DisconnectMetaAPI(API):
+    def __init__(self) -> None:
+        super().__init__()
+        self.parameters.method = HTTPMethod.DELETE
+
+    @property
+    def path(self) -> str:
+        return "/meta"

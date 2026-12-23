@@ -1,5 +1,20 @@
-from .errors import (A001, A002, A003, A004, C001, C002, C003, C004, C005,
-                     E001, AppError, certificado_limpo, certificado_ok,
-                     http_error, planilha_conectada, planilha_ok,
-                     unexpected_error)
+from .errors import (
+                     A001,
+                     A002,
+                     A003,
+                     A004,
+                     C001,
+                     C002,
+                     C003,
+                     C004,
+                     C005,
+                     E001,
+                     AppError,
+                     certificado_limpo,
+                     certificado_ok,
+                     http_error,
+                     planilha_conectada,
+                     planilha_ok,
+                     unexpected_error,
+)
 from .models import ErrorModel

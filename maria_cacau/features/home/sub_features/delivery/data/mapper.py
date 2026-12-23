@@ -1,24 +1,8 @@
-"""Mappers de HTTPResponse para domain models e de HTTPResponseError para ErrorModel."""
+"""Mappers de HTTPResponse para domain models."""
 
-from maria_cacau.core.error import ErrorModel, http_error
-from maria_cacau.core.network import HTTPResponse, HTTPResponseError
+from maria_cacau.core.network import HTTPResponse
 
-from ..domain.models import DeliveriesSummary, DeliveryCount, PendentOrder
-
-
-class ErrorMapper:
-    @staticmethod
-    def from_response(e: HTTPResponseError) -> ErrorModel:
-        """Lê o JSON do backend; cai em http_error genérico se o corpo não for JSON válido."""
-        try:
-            data = e.response.json()
-        except Exception:
-            return http_error(e.status_code)
-        return ErrorModel(
-            code=data.get("code", "NET"),
-            user_message=data.get("user_message", "Erro inesperado."),
-            dev_message=data.get("dev_message", str(e)),
-        )
+from ..domain.models import DeliveriesSummary, DeliveryCount, PendentRowModel
 
 
 class DeliveriesMapper:
@@ -35,10 +19,10 @@ class DeliveriesMapper:
 
 class PaymentsMapper:
     @staticmethod
-    def from_response(response: HTTPResponse) -> list[PendentOrder]:
+    def from_response(response: HTTPResponse) -> list[PendentRowModel]:
         data = response.json()
         return [
-            PendentOrder(
+            PendentRowModel(
                 number=order["number"],
                 name=order["customer"]["name"],
                 phone=order["customer"]["phone"],

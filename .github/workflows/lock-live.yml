@@ -1,0 +1,16 @@
+name: lock-live
+on:
+  pull_request:
+permissions: {}
+jobs:
+  pipeline:
+    permissions:
+      actions: write
+      contents: write
+      issues: write
+      pull-requests: write
+    uses: Maria-Cacau/Maria-Cacau-Actions/.github/workflows/app-pipeline.yml@3617e57ddcf3f7a47137e4e8f7b0ba93cbc03210
+    with:
+      pr-title: false
+    secrets:
+      notion-token: none

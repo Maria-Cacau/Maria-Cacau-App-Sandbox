@@ -1,0 +1,7 @@
+{% macro error_table(errors) %}
+<table class="erros-tab"><thead><tr><th scope="col">Mensagem</th><th scope="col">O que fazer</th></tr></thead><tbody>
+{% for error in errors %}
+<tr data-error="{{ error.search }}"><th scope="row"><span class="msg">{{ error.message }}</span>{% if error.code %}<span class="cod">{{ error.code }}</span>{% endif %}</th><td>{{ error.action }}</td></tr>
+{% endfor %}
+</tbody></table>
+{% endmacro %}
