@@ -1,0 +1,58 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "ZipAddress",
+    "description": "Resposta de GET /address/<cep>.",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+        "zip",
+        "street",
+        "complement",
+        "unit",
+        "neighborhood",
+        "city",
+        "state",
+        "state_name",
+        "region",
+        "ibge_code",
+        "area_code"
+    ],
+    "properties": {
+        "$schema": {
+            "type": "string"
+        },
+        "zip": {
+            "type": "string"
+        },
+        "street": {
+            "type": "string"
+        },
+        "complement": {
+            "type": "string"
+        },
+        "unit": {
+            "type": "string"
+        },
+        "neighborhood": {
+            "type": "string"
+        },
+        "city": {
+            "type": "string"
+        },
+        "state": {
+            "type": "string"
+        },
+        "state_name": {
+            "type": "string"
+        },
+        "region": {
+            "type": "string"
+        },
+        "ibge_code": {
+            "type": "string"
+        },
+        "area_code": {
+            "type": "string"
+        }
+    }
+}

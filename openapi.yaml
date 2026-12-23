@@ -1,0 +1,818 @@
+openapi: 3.1.0
+info:
+  title: Maria Cacau — Backend
+  version: 1.0.0
+  description: |
+    Rotas do back do app Maria Cacau. Hoje ele roda dentro do app; os exemplos usam dados fictícios.
+
+    Todo erro devolve o mesmo corpo: `code` estável, `user_message` para mostrar na tela e `dev_message` para log.
+    Pedidos, entregas, pagamentos e conversão só respondem depois de `POST /auth` e `PUT /sheet/{sheet_id}`; antes disso devolvem `DS18`.
+security: []
+servers:
+  - url: https://api.example.com
+tags:
+  - name: Endereço
+    description: Consulta de endereço por CEP, via ViaCEP. Não depende da planilha conectada.
+  - name: Autenticação
+    description: Conecta e desconecta a conta de serviço do Google. Fica só em memória.
+  - name: Planilha
+    description: Escolhe e remove a planilha de pedidos ativa.
+  - name: Meta
+    description: Credenciais da API de Conversões da Meta. Ficam só em memória.
+  - name: Pedidos
+    description: Pedidos lidos da planilha, por período ou por número.
+  - name: Entregas
+    description: Resumo das entregas de um dia, por tipo.
+  - name: Pagamentos
+    description: Pedidos de um dia com pagamento pendente.
+  - name: Conversão
+    description: Envio de um pedido pago para a Meta.
+paths:
+  /address/{zip_code}:
+    get:
+      tags: [Endereço]
+      operationId: getAddress
+      summary: Endereço de um CEP
+      description: |
+        Consulta o ViaCEP e devolve o endereço com nomes nossos. Timeout de 5 s, sem nova tentativa e sem cache.
+        CEP geral de cidade vem sem rua, complemento e bairro e continua 200; campo ausente vem como `""`.
+      parameters:
+        - name: zip_code
+          in: path
+          required: true
+          description: 8 dígitos, com ou sem hífen, ponto ou espaço.
+          schema:
+            type: string
+          examples:
+            comHifen: {value: 01001-000}
+            soDigitos: {value: "01001000"}
+      responses:
+        "200":
+          description: "Endereço encontrado."
+          content:
+            application/json:
+              schema:
+                $ref: src/maria_cacau_backend/features/address/response/schema.json
+              example:
+                zip: "01001000"
+                street: Praça da Sé
+                complement: lado ímpar
+                unit: ""
+                neighborhood: Sé
+                city: São Paulo
+                state: SP
+                state_name: São Paulo
+                region: Sudeste
+                ibge_code: "3550308"
+                area_code: "11"
+        "404":
+          description: "CEP inexistente."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                CP02:
+                  value: {"code": "CP02", "user_message": "CEP não encontrado.", "dev_message": "ViaCEP has no address for this zip code."}
+        "422":
+          description: "CEP malformado; o ViaCEP não é chamado."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                CP01:
+                  value: {"code": "CP01", "user_message": "CEP inválido. Confira os 8 dígitos.", "dev_message": "Zip code must have exactly 8 digits."}
+        "502":
+          description: "ViaCEP fora do ar, lento ou com resposta inesperada."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                CP03:
+                  value: {"code": "CP03", "user_message": "Não foi possível consultar o CEP agora. Preencha o endereço à mão ou tente de novo.", "dev_message": "ViaCEP unreachable, timed out or returned an unexpected response: timeout"}
+        "500":
+          $ref: "#/components/responses/ServerError"
+  /auth:
+    post:
+      tags: [Autenticação]
+      operationId: connectDataSource
+      summary: Conectar a conta de serviço
+      description: |
+        Autentica com a conta de serviço e guarda o cliente em memória. Com `sheet_id`, já escolhe a planilha e
+        começa a aquecer a conexão em segundo plano.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [credentials]
+              properties:
+                credentials:
+                  type: object
+                  description: JSON da conta de serviço do Google, como baixado do console. Não pode ser vazio.
+                  additionalProperties: true
+                sheet_id:
+                  type: string
+                  description: Id da planilha de pedidos. Opcional; sem ele a planilha é escolhida depois, em `PUT /sheet/{sheet_id}`.
+            example:
+              credentials:
+                type: service_account
+                project_id: exemplo
+                client_email: conta@exemplo.iam.gserviceaccount.com
+                private_key: <chave-privada>
+              sheet_id: 1AbCdEfGhIjKlMnOpQrStUvWxYz
+      responses:
+        "201":
+          description: "Conectado. Sem corpo."
+        "401":
+          description: "Credenciais recusadas pelo Google."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS05:
+                  value: {"code": "DS05", "user_message": "Credenciais inválidas ou recusadas pelo Google.", "dev_message": "Credentials are invalid or rejected by Google."}
+        "422":
+          description: "Credenciais ausentes ou em formato inválido, ou id da planilha em branco."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS04:
+                  value: {"code": "DS04", "user_message": "Formato das credenciais inválido.", "dev_message": "Credentials file is missing required fields."}
+                DS09:
+                  value: {"code": "DS09", "user_message": "ID da planilha inválido.", "dev_message": "Sheet ID is empty or blank."}
+        "503":
+          description: "Sem conexão com a internet."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS06:
+                  value: {"code": "DS06", "user_message": "Sem conexão com a internet.", "dev_message": "Network is unavailable."}
+        "500":
+          $ref: "#/components/responses/ServerError"
+    delete:
+      tags: [Autenticação]
+      operationId: disconnectDataSource
+      summary: Desconectar a conta de serviço
+      description: Descarta o cliente autenticado. A planilha escolhida continua guardada.
+      responses:
+        "204":
+          description: Desconectado. Sem corpo.
+        "500":
+          $ref: "#/components/responses/ServerError"
+  /sheet/{sheet_id}:
+    put:
+      tags: [Planilha]
+      operationId: selectSheet
+      summary: Escolher a planilha
+      description: Guarda o id da planilha ativa. Com a conta de serviço já conectada, começa a aquecer a conexão em segundo plano.
+      parameters:
+        - name: sheet_id
+          in: path
+          required: true
+          description: Id da planilha de pedidos.
+          schema:
+            type: string
+          examples:
+            id: {value: 1AbCdEfGhIjKlMnOpQrStUvWxYz}
+      responses:
+        "204":
+          description: "Planilha escolhida. Sem corpo."
+        "422":
+          description: "Id da planilha em branco."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS09:
+                  value: {"code": "DS09", "user_message": "ID da planilha inválido.", "dev_message": "Sheet ID is empty or blank."}
+        "500":
+          $ref: "#/components/responses/ServerError"
+  /sheet:
+    delete:
+      tags: [Planilha]
+      operationId: removeSheet
+      summary: Remover a planilha
+      description: Esquece a planilha ativa. A conta de serviço continua conectada.
+      responses:
+        "204":
+          description: Planilha removida. Sem corpo.
+        "500":
+          $ref: "#/components/responses/ServerError"
+  /meta:
+    put:
+      tags: [Meta]
+      operationId: connectMeta
+      summary: Guardar as credenciais da Meta
+      description: Guarda o token e o dataset da API de Conversões na sessão em memória. Trocar a credencial vale já no próximo envio.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [access_token, settings]
+              properties:
+                access_token:
+                  type: string
+                  minLength: 1
+                  description: Token de acesso da Meta. Não pode ser vazio nem só espaços.
+                settings:
+                  type: object
+                  required: [dataset_id]
+                  properties:
+                    dataset_id:
+                      type: string
+                      minLength: 1
+                      description: Id do dataset que recebe os eventos. Não pode ser vazio nem só espaços.
+                    test_event_code:
+                      type: [string, "null"]
+                      description: Com ele, os eventos caem na área de teste da Meta e o pedido fica `Teste` na planilha.
+            example:
+              access_token: <token-de-acesso>
+              settings:
+                dataset_id: "1234567890"
+                test_event_code: TEST00000
+      responses:
+        "204":
+          description: "Credenciais guardadas. Sem corpo."
+        "422":
+          description: "Token, dataset ou código de teste ausentes ou inválidos."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS04:
+                  value: {"code": "DS04", "user_message": "Formato das credenciais inválido.", "dev_message": "Credentials file is missing required fields."}
+        "500":
+          $ref: "#/components/responses/ServerError"
+    delete:
+      tags: [Meta]
+      operationId: disconnectMeta
+      summary: Esquecer as credenciais da Meta
+      description: Descarta o token e o dataset da sessão. Depois disso, o envio responde `MT01`.
+      responses:
+        "204":
+          description: Credenciais descartadas. Sem corpo.
+        "500":
+          $ref: "#/components/responses/ServerError"
+  /orders:
+    get:
+      tags: [Pedidos]
+      operationId: listOrders
+      summary: Pedidos de um período
+      description: Pedidos com entrega entre `start` e `end`, do primeiro ao último dia, em ordem de data de entrega. Período sem pedido devolve zero pedidos e lista vazia.
+      parameters:
+        - name: start
+          in: query
+          required: true
+          description: "Primeiro dia do período, DD/MM/AAAA ou DD/MM/AA. Obrigatório."
+          schema:
+            type: string
+          examples:
+            completa: {value: 07/12/2026}
+            anoCurto: {value: 07/12/26}
+        - name: end
+          in: query
+          required: true
+          description: "Último dia do período, igual ou depois de `start`. Obrigatório."
+          schema:
+            type: string
+          examples:
+            completa: {value: 07/12/2026}
+            anoCurto: {value: 07/12/26}
+      responses:
+        "200":
+          description: Pedidos do período.
+          content:
+            application/json:
+              schema:
+                $ref: src/maria_cacau_backend/features/orders/response/list/schema.json
+              example:
+                total: 1
+                orders:
+                  - &order
+                    number: "90001,0"
+                    status: active
+                    source: Instagram
+                    customer: {name: Cliente Um, relationship: Amigo, phone: 11 90000-0001, cpf: "", email: cliente1@example.com}
+                    receiver: {name: Presenteado Um, gender: ""}
+                    customization: {label_name: "", label_theme: "", box_name: "", box_art: ""}
+                    products:
+                      - {name: Pirulito, quantity: 20, price: 2.5, total: 50.0}
+                      - {name: Trufa, quantity: 10, price: 4.0, total: 40.0}
+                    financial:
+                      subtotal: 90.0
+                      discount: 0.0
+                      shipping: 0.0
+                      total: 90.0
+                      amount_pendent: 0.0
+                      pay_on_pickup: false
+                      payments:
+                        - {installment: 1, date: 01/12/2026, amount: 90.0, type: Pix, confirmed: true}
+                    delivery: {date: 07/12/2026, type: Retirada, receiver_name: Presenteado Um}
+        "400":
+          description: "Data ou período inválido."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS12:
+                  value: {"code": "DS12", "user_message": "Formato de data inválido. Use DD/MM/AAAA.", "dev_message": "Invalid date format. Expected DD/MM/YYYY."}
+                DS13:
+                  value: {"code": "DS13", "user_message": "Período inválido: a data final é anterior à inicial.", "dev_message": "Invalid date range: end is before start."}
+        "401":
+          description: "Credenciais ou sessão recusadas pelo Google ou pela Meta."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS08:
+                  value: {"code": "DS08", "user_message": "Sessão expirada. Reconecte as credenciais.", "dev_message": "Google OAuth token has expired."}
+        "403":
+          description: "Sem permissão para acessar a planilha."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS11:
+                  value: {"code": "DS11", "user_message": "Sem permissão para acessar a planilha.", "dev_message": "Access to the spreadsheet was denied."}
+        "404":
+          description: "Planilha não encontrada."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS10:
+                  value: {"code": "DS10", "user_message": "Planilha não encontrada.", "dev_message": "Spreadsheet not found."}
+        "429":
+          description: "Cota de requisições da planilha atingida."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS14:
+                  value: {"code": "DS14", "user_message": "Limite de requisições atingido. Tente em alguns minutos.", "dev_message": "Google Sheets API quota exceeded."}
+        "502":
+          description: "Resposta inesperada da planilha, coluna ausente ou falha ao falar com a Meta."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS15:
+                  value: {"code": "DS15", "user_message": "Resposta inesperada da API.", "dev_message": "Unexpected API response."}
+                DS16:
+                  value: {"code": "DS16", "user_message": "Estrutura da planilha incompatível.", "dev_message": "Row column count does not match expected schema."}
+                DS19:
+                  value: {"code": "DS19", "user_message": "A planilha não tem a coluna esperada. Confirme com quem administra.", "dev_message": "Expected column header not found in the sheet."}
+        "503":
+          description: "Sem internet, planilha não configurada ou credenciais da Meta ausentes."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS18:
+                  value: {"code": "DS18", "user_message": "Planilha ou certificado não configurados.", "dev_message": "Data source is not ready (no credentials or sheet configured)."}
+                DS06:
+                  value: {"code": "DS06", "user_message": "Sem conexão com a internet.", "dev_message": "Network is unavailable."}
+        "504":
+          description: "A conexão com a planilha demorou demais."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS07:
+                  value: {"code": "DS07", "user_message": "A conexão demorou demais. Tente novamente.", "dev_message": "Network request timed out."}
+        "500":
+          $ref: "#/components/responses/ServerError"
+  /orders/{number}:
+    get:
+      tags: [Pedidos]
+      operationId: getOrder
+      summary: Um pedido
+      description: Busca exata pelo número do pedido.
+      parameters:
+        - name: number
+          in: path
+          required: true
+          description: Número do pedido na planilha. Aceita vírgula, ponto ou hífen como separador; sem separador vale `,0`.
+          schema:
+            type: string
+          examples:
+            comVirgula: {value: "90001,0"}
+            semSeparador: {value: "90001"}
+      responses:
+        "200":
+          description: Pedido encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: src/maria_cacau_backend/features/orders/response/item/schema.json
+              example: *order
+        "401":
+          description: "Credenciais ou sessão recusadas pelo Google ou pela Meta."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS08:
+                  value: {"code": "DS08", "user_message": "Sessão expirada. Reconecte as credenciais.", "dev_message": "Google OAuth token has expired."}
+        "403":
+          description: "Sem permissão para acessar a planilha."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS11:
+                  value: {"code": "DS11", "user_message": "Sem permissão para acessar a planilha.", "dev_message": "Access to the spreadsheet was denied."}
+        "404":
+          description: "Planilha ou pedido não encontrado."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS10:
+                  value: {"code": "DS10", "user_message": "Planilha não encontrada.", "dev_message": "Spreadsheet not found."}
+                DS22:
+                  value: {"code": "DS22", "user_message": "Pedido não encontrado na planilha.", "dev_message": "Order number not found."}
+        "429":
+          description: "Cota de requisições da planilha atingida."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS14:
+                  value: {"code": "DS14", "user_message": "Limite de requisições atingido. Tente em alguns minutos.", "dev_message": "Google Sheets API quota exceeded."}
+        "502":
+          description: "Resposta inesperada da planilha, coluna ausente ou falha ao falar com a Meta."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS15:
+                  value: {"code": "DS15", "user_message": "Resposta inesperada da API.", "dev_message": "Unexpected API response."}
+                DS16:
+                  value: {"code": "DS16", "user_message": "Estrutura da planilha incompatível.", "dev_message": "Row column count does not match expected schema."}
+                DS19:
+                  value: {"code": "DS19", "user_message": "A planilha não tem a coluna esperada. Confirme com quem administra.", "dev_message": "Expected column header not found in the sheet."}
+        "503":
+          description: "Sem internet, planilha não configurada ou credenciais da Meta ausentes."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS18:
+                  value: {"code": "DS18", "user_message": "Planilha ou certificado não configurados.", "dev_message": "Data source is not ready (no credentials or sheet configured)."}
+                DS06:
+                  value: {"code": "DS06", "user_message": "Sem conexão com a internet.", "dev_message": "Network is unavailable."}
+        "504":
+          description: "A conexão com a planilha demorou demais."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS07:
+                  value: {"code": "DS07", "user_message": "A conexão demorou demais. Tente novamente.", "dev_message": "Network request timed out."}
+        "500":
+          $ref: "#/components/responses/ServerError"
+  /orders/deliveries:
+    get:
+      tags: [Entregas]
+      operationId: getDeliveries
+      summary: Entregas de um dia
+      description: Conta os pedidos do dia por tipo de entrega. Dia sem pedido devolve zeros e lista vazia.
+      parameters:
+        - name: date
+          in: query
+          required: true
+          description: "Dia das entregas, DD/MM/AAAA ou DD/MM/AA. Obrigatório."
+          schema:
+            type: string
+          examples:
+            completa: {value: 07/12/2026}
+            anoCurto: {value: 07/12/26}
+      responses:
+        "200":
+          description: Resumo das entregas do dia.
+          content:
+            application/json:
+              schema:
+                $ref: src/maria_cacau_backend/features/orders/subfeatures/deliveries/response/schema.json
+              example:
+                unique: 2
+                total: 3
+                deliveries:
+                  - {type: Retirada, count: 2}
+                  - {type: Motoboy, count: 1}
+        "400":
+          description: "Data ou período inválido."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS12:
+                  value: {"code": "DS12", "user_message": "Formato de data inválido. Use DD/MM/AAAA.", "dev_message": "Invalid date format. Expected DD/MM/YYYY."}
+        "401":
+          description: "Credenciais ou sessão recusadas pelo Google ou pela Meta."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS08:
+                  value: {"code": "DS08", "user_message": "Sessão expirada. Reconecte as credenciais.", "dev_message": "Google OAuth token has expired."}
+        "403":
+          description: "Sem permissão para acessar a planilha."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS11:
+                  value: {"code": "DS11", "user_message": "Sem permissão para acessar a planilha.", "dev_message": "Access to the spreadsheet was denied."}
+        "404":
+          description: "Planilha ou pedido não encontrado."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS10:
+                  value: {"code": "DS10", "user_message": "Planilha não encontrada.", "dev_message": "Spreadsheet not found."}
+        "429":
+          description: "Cota de requisições da planilha atingida."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS14:
+                  value: {"code": "DS14", "user_message": "Limite de requisições atingido. Tente em alguns minutos.", "dev_message": "Google Sheets API quota exceeded."}
+        "502":
+          description: "Resposta inesperada da planilha, coluna ausente ou falha ao falar com a Meta."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS15:
+                  value: {"code": "DS15", "user_message": "Resposta inesperada da API.", "dev_message": "Unexpected API response."}
+                DS16:
+                  value: {"code": "DS16", "user_message": "Estrutura da planilha incompatível.", "dev_message": "Row column count does not match expected schema."}
+                DS19:
+                  value: {"code": "DS19", "user_message": "A planilha não tem a coluna esperada. Confirme com quem administra.", "dev_message": "Expected column header not found in the sheet."}
+        "503":
+          description: "Sem internet, planilha não configurada ou credenciais da Meta ausentes."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS18:
+                  value: {"code": "DS18", "user_message": "Planilha ou certificado não configurados.", "dev_message": "Data source is not ready (no credentials or sheet configured)."}
+                DS06:
+                  value: {"code": "DS06", "user_message": "Sem conexão com a internet.", "dev_message": "Network is unavailable."}
+        "504":
+          description: "A conexão com a planilha demorou demais."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS07:
+                  value: {"code": "DS07", "user_message": "A conexão demorou demais. Tente novamente.", "dev_message": "Network request timed out."}
+        "500":
+          $ref: "#/components/responses/ServerError"
+  /orders/payments-pendent:
+    get:
+      tags: [Pagamentos]
+      operationId: getPendingPayments
+      summary: Pagamentos pendentes de um dia
+      description: Pedidos do dia com valor pendente maior que zero.
+      parameters:
+        - name: date
+          in: query
+          required: true
+          description: "Dia dos pedidos, DD/MM/AAAA ou DD/MM/AA. Obrigatório."
+          schema:
+            type: string
+          examples:
+            completa: {value: 07/12/2026}
+            anoCurto: {value: 07/12/26}
+      responses:
+        "200":
+          description: Pedidos do dia com pagamento pendente.
+          content:
+            application/json:
+              schema:
+                $ref: src/maria_cacau_backend/features/orders/subfeatures/payments/response/schema.json
+              example:
+                total: 1
+                orders:
+                  - *order
+        "400":
+          description: "Data ou período inválido."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS12:
+                  value: {"code": "DS12", "user_message": "Formato de data inválido. Use DD/MM/AAAA.", "dev_message": "Invalid date format. Expected DD/MM/YYYY."}
+        "401":
+          description: "Credenciais ou sessão recusadas pelo Google ou pela Meta."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS08:
+                  value: {"code": "DS08", "user_message": "Sessão expirada. Reconecte as credenciais.", "dev_message": "Google OAuth token has expired."}
+        "403":
+          description: "Sem permissão para acessar a planilha."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS11:
+                  value: {"code": "DS11", "user_message": "Sem permissão para acessar a planilha.", "dev_message": "Access to the spreadsheet was denied."}
+        "404":
+          description: "Planilha ou pedido não encontrado."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS10:
+                  value: {"code": "DS10", "user_message": "Planilha não encontrada.", "dev_message": "Spreadsheet not found."}
+        "429":
+          description: "Cota de requisições da planilha atingida."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS14:
+                  value: {"code": "DS14", "user_message": "Limite de requisições atingido. Tente em alguns minutos.", "dev_message": "Google Sheets API quota exceeded."}
+        "502":
+          description: "Resposta inesperada da planilha, coluna ausente ou falha ao falar com a Meta."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS15:
+                  value: {"code": "DS15", "user_message": "Resposta inesperada da API.", "dev_message": "Unexpected API response."}
+                DS16:
+                  value: {"code": "DS16", "user_message": "Estrutura da planilha incompatível.", "dev_message": "Row column count does not match expected schema."}
+                DS19:
+                  value: {"code": "DS19", "user_message": "A planilha não tem a coluna esperada. Confirme com quem administra.", "dev_message": "Expected column header not found in the sheet."}
+        "503":
+          description: "Sem internet, planilha não configurada ou credenciais da Meta ausentes."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS18:
+                  value: {"code": "DS18", "user_message": "Planilha ou certificado não configurados.", "dev_message": "Data source is not ready (no credentials or sheet configured)."}
+                DS06:
+                  value: {"code": "DS06", "user_message": "Sem conexão com a internet.", "dev_message": "Network is unavailable."}
+        "504":
+          description: "A conexão com a planilha demorou demais."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS07:
+                  value: {"code": "DS07", "user_message": "A conexão demorou demais. Tente novamente.", "dev_message": "Network request timed out."}
+        "500":
+          $ref: "#/components/responses/ServerError"
+  /orders/{number}/conversion:
+    put:
+      tags: [Conversão]
+      operationId: sendConversion
+      summary: Enviar um pedido para a Meta
+      description: |
+        Revalida o pedido na planilha, envia o evento de compra à Meta e grava `Meta Status` e `Meta Dt Envio`.
+        Idempotente: pedido já `Enviado` responde 204 sem falar com a Meta. Recusa da Meta grava `Negado`;
+        indisponibilidade da Meta não grava nada. Com `test_event_code` na credencial, grava `Teste`.
+      parameters:
+        - name: number
+          in: path
+          required: true
+          description: Número do pedido na planilha. Aceita vírgula, ponto ou hífen como separador; sem separador vale `,0`.
+          schema:
+            type: string
+          examples:
+            comVirgula: {value: "90001,0"}
+            semSeparador: {value: "90001"}
+      responses:
+        "204":
+          description: "Pedido enviado, ou já enviado antes. Sem corpo."
+        "401":
+          description: "Credenciais ou sessão recusadas pelo Google ou pela Meta."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS08:
+                  value: {"code": "DS08", "user_message": "Sessão expirada. Reconecte as credenciais.", "dev_message": "Google OAuth token has expired."}
+                MT03:
+                  value: {"code": "MT03", "user_message": "Credenciais da Meta inválidas ou expiradas.", "dev_message": "Graph API rejected the access token: [401] Invalid OAuth access token. (fbtrace_id=AbCdEf123)"}
+        "403":
+          description: "Sem permissão para acessar a planilha."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS11:
+                  value: {"code": "DS11", "user_message": "Sem permissão para acessar a planilha.", "dev_message": "Access to the spreadsheet was denied."}
+        "404":
+          description: "Planilha ou pedido não encontrado."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS10:
+                  value: {"code": "DS10", "user_message": "Planilha não encontrada.", "dev_message": "Spreadsheet not found."}
+                DS22:
+                  value: {"code": "DS22", "user_message": "Pedido não encontrado na planilha.", "dev_message": "Order number not found."}
+        "422":
+          description: "O estado do pedido na planilha impede o envio."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                CV01:
+                  value: {"code": "CV01", "user_message": "Pedido marcado para não enviar.", "dev_message": "Meta Status is Ignorado."}
+                CV02:
+                  value: {"code": "CV02", "user_message": "Pedido sem telefone e sem e-mail — não é possível enviar.", "dev_message": "Order has neither phone nor e-mail."}
+                CV03:
+                  value: {"code": "CV03", "user_message": "Pedido sem data de 1º pagamento válida — não é possível calcular a data do evento.", "dev_message": "First payment date is empty or malformed."}
+                CV04:
+                  value: {"code": "CV04", "user_message": "Fora do prazo da Meta — mais de 7 dias desde o pagamento.", "dev_message": "First payment date is older than the 7-day acceptance window."}
+                CV05:
+                  value: {"code": "CV05", "user_message": "Valor total zerado — pedido provavelmente cancelado.", "dev_message": "Order total is zero or negative."}
+        "429":
+          description: "Cota de requisições da planilha atingida."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS14:
+                  value: {"code": "DS14", "user_message": "Limite de requisições atingido. Tente em alguns minutos.", "dev_message": "Google Sheets API quota exceeded."}
+        "502":
+          description: "Resposta inesperada da planilha, coluna ausente ou falha ao falar com a Meta."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS15:
+                  value: {"code": "DS15", "user_message": "Resposta inesperada da API.", "dev_message": "Unexpected API response."}
+                DS16:
+                  value: {"code": "DS16", "user_message": "Estrutura da planilha incompatível.", "dev_message": "Row column count does not match expected schema."}
+                DS19:
+                  value: {"code": "DS19", "user_message": "A planilha não tem a coluna esperada. Confirme com quem administra.", "dev_message": "Expected column header not found in the sheet."}
+                DS20:
+                  value: {"code": "DS20", "user_message": "Erro ao gravar o status na planilha.", "dev_message": "Failed to write to the sheet."}
+                MT02:
+                  value: {"code": "MT02", "user_message": "Não foi possível falar com a Meta. Tente novamente em instantes.", "dev_message": "Graph API unreachable, timed out or returned an invalid body: timeout"}
+                MT04:
+                  value: {"code": "MT04", "user_message": "A Meta recusou o envio deste pedido.", "dev_message": "Graph API rejected the event: [400] Invalid parameter (fbtrace_id=AbCdEf123)"}
+        "503":
+          description: "Sem internet, planilha não configurada ou credenciais da Meta ausentes."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS18:
+                  value: {"code": "DS18", "user_message": "Planilha ou certificado não configurados.", "dev_message": "Data source is not ready (no credentials or sheet configured)."}
+                DS06:
+                  value: {"code": "DS06", "user_message": "Sem conexão com a internet.", "dev_message": "Network is unavailable."}
+                MT01:
+                  value: {"code": "MT01", "user_message": "Credenciais da Meta não configuradas.", "dev_message": "Meta access token or dataset id not sent to the backend session."}
+        "504":
+          description: "A conexão com a planilha demorou demais."
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+              examples:
+                DS07:
+                  value: {"code": "DS07", "user_message": "A conexão demorou demais. Tente novamente.", "dev_message": "Network request timed out."}
+        "500":
+          $ref: "#/components/responses/ServerError"
+components:
+  schemas:
+    Error:
+      type: object
+      description: Contrato único de erro do back.
+      required: [code, user_message, dev_message]
+      properties:
+        code:
+          type: string
+          description: Código estável do erro (ex. CP01, DS19).
+        user_message:
+          type: string
+          description: Texto em pt-BR para mostrar a quem usa.
+        dev_message:
+          type: string
+          description: Detalhe técnico em inglês, para log.
+  responses:
+    ServerError:
+      description: Erro não previsto.
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+          examples:
+            SERVER_ERROR:
+              value: {code: SERVER_ERROR, user_message: Erro interno do servidor., dev_message: "KeyError: 'x'"}

@@ -1,91 +1,39 @@
-# Maria Cacau — App
+# MC-Backend
 
-[![Version](https://img.shields.io/badge/version-5.0.1-orange)](https://github.com/Maria-Cacau/Maria-Cacau-App/releases/tag/5.0.1)
-![Language](https://img.shields.io/badge/language-Python-blue?logo=python)
-[![Python Version](https://img.shields.io/badge/python-v3.13+-blue?logo=python)](https://www.python.org/downloads/)
-[![License](https://img.shields.io/badge/license-CC%20BY--NC%204.0-brightgreen?logo=creativecommons)](./LICENSE)
-![macOS](https://img.shields.io/badge/macOS-000000?logo=apple&logoColor=white)
-![Windows](https://img.shields.io/badge/Windows-0078D6?logo=windows&logoColor=white)
+Backend do app Maria Cacau como módulo Python, publicado no PyPI como `maria-cacau-backend`. O app chama as rotas em
+processo; a referência da API fica em [maria-cacau.github.io/MC-Backend](https://maria-cacau.github.io/MC-Backend/).
 
-</br>
+## Estrutura
 
-- [Plataforma e Requisitos](#plataforma-e-requisitos)
-- [Como rodar](#como-rodar)
-- [Gerar executável](#gerar-executável)
-- [Autor](#autor)
-
-## Plataforma e Requisitos
-
-> [!NOTE]
-> O app é **Windows first**, precisa sempre ter como referência a tela gerada no Windows (os layouts não ficam iguais).
-> É possível rodar no mac e gerar o .dmg se necessário.
-
-| **Arquivo** | **Descrição** |
+| Caminho | O que é |
 |---|---|
-| [`.python-version`](.python-version) | Versão do Python |
-| [`pyproject.toml`](pyproject.toml) | Dependências Python |
-| [`Brewfile`](Brewfile) | Dependências do sistema (macOS) |
+| `src/maria_cacau_backend/` | Código do back |
+| `src/maria_cacau_backend/testing/` | Dublês públicos dos serviços externos (planilha, Meta, ViaCEP), para os testes do app |
+| `openapi.yaml` | Descrição OpenAPI 3.1 das rotas, escrita à mão; rota nova entra aqui junto com o código |
+| `redocly.yaml` | Regras do lint da spec |
+| `docs/api/` | Páginas da referência, publicadas no Pages a cada release: `index.html` (escolha), `scalar/` e `swagger/`, as duas lendo a mesma spec |
+| `tests/` | Testes unitários |
+| `tools/sheet/` | Gerador da planilha de teste no Google ([README](tools/sheet/README.md)); não é instalado com o pacote |
+| `graphify-out/` | Grafo do código (`graph.json`, `GRAPH_REPORT.md`), atualizado pelo bot no PR |
+
+## CI
+
+| Workflow | Quando | O que faz |
+|---|---|---|
+| `pr.yml` | PR pronto para review | `module-pipeline`: título, auditoria, ruff, lint da spec, testes, evidência; `pipeline / Result` é o check exigido |
+| `release.yml` | Merge na `main` | Release pelo tipo do título, publicação no PyPI e da referência no Pages |
+| `code-standardize.yml` | PR pronto para a `main`, push em `epic/**` | Ordena os imports com o Ruff e atualiza o grafo, com commit do bot na própria branch |
+| `dev-release.yml` | Manual | Pre-release `X.Y.Z-dev.N` no GitHub, para testar no app antes da oficial |
 
 ## Como rodar
 
-> [!NOTE]
-> Se estiver no VS Code, basta mandar rodar o projeto — o `__main__.py` será [acionado automaticamente](.vscode/launch.json).
-
-**macOS:**
-
 ```bash
-# Rodar o setup (instala direnv, cria o venv e instala as dependências)
-./scripts/build.sh
+# Instala o pacote com as dependências de teste
+python -m pip install -e ".[test]"
 
-# Rodar o app
-python -m maria_cacau
+# Roda os testes
+python -m pytest
+
+# Confere a spec
+npx --yes @redocly/cli lint openapi.yaml
 ```
-
-> Após o setup, o [direnv](https://direnv.net) ativa o venv automaticamente ao entrar na pasta do projeto.
-
-**Windows:**
-
-```bash
-# Rodar o setup (cria o venv e instala as dependências)
-scripts\build.bat
-
-# Ativar o ambiente virtual
-venv\Scripts\activate.bat
-
-# Rodar o app
-python -m maria_cacau
-```
-
-## Gerar executável
-
-O script [`prepareNewRelease.bat`](./scripts/release/prepareNewRelease.bat) cuida de todo o processo de uma nova release:
-- Executar passando o tipo da nova versão (`major`, `minor` ou `patch`)
-- Uma vez finalizado, ajustar a descrição do PR de release gerado
-- Após o merge, ajustar a descrição da release e publicá-la
-
-> [!NOTE]
-> Gerar o `.exe` só funciona numa máquina Windows.
-
-| OS | Comando |
-|---|---|
-| ![Windows](https://img.shields.io/badge/Windows-0078D6?logo=windows&logoColor=white) | `scripts\release\prepareNewRelease.bat major\|minor\|patch` |
-
-
-</br>
-
----
-
-## Autor
-
-<table>
-    <tr>
-        <td align="center">
-            <a href="https://github.com/Gui25Reis">
-                <img src="https://avatars1.githubusercontent.com/u/48360732" width="100px;" alt="Foto do Gui Reis no GitHub"/><br>
-                <sub>
-                    <b>Gui Reis</b>
-                </sub>
-            </a>
-        </td>
-    </tr>
-</table>

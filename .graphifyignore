@@ -2,6 +2,6 @@ AGENTS.md
 CLAUDE.md
 GEMINI.md
 .ai/
-arquivos/
-scripts/
+docs/
+.venv/
 venv/

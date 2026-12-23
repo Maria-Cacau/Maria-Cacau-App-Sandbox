@@ -1,295 +1,534 @@
-# Graph Report - Maria-Cacau-App  (2026-08-24)
+# Graph Report - MC-Backend  (2026-12-22)
 
 ## Corpus Check
-- 175 files · ~18,448 words
+- 193 files · ~48,136 words
 - Verdict: corpus is large enough that graph structure adds value.
+- Unclassified: 6 file(s) not represented in the graph (top: (none) 4, .toml 1, .typed 1)
 
 ## Summary
-- 870 nodes · 1503 edges · 39 communities detected
-- Extraction: 70% EXTRACTED · 30% INFERRED · 0% AMBIGUOUS · INFERRED: 449 edges (avg confidence: 0.72)
+- 2409 nodes · 4912 edges · 145 communities (86 shown, 59 thin omitted)
+- Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 525 edges (avg confidence: 0.9)
 - Token cost: 0 input · 0 output
 
+## Graph Freshness
+- Built from commit: `5d5a890d`
+- Run `git rev-parse HEAD` and compare to check if the graph is stale.
+- Run `graphify update .` after code changes (no API cost).
+
 ## Community Hubs (Navigation)
-- [[_COMMUNITY_Community 0|Community 0]]
-- [[_COMMUNITY_Community 1|Community 1]]
-- [[_COMMUNITY_Community 2|Community 2]]
-- [[_COMMUNITY_Community 3|Community 3]]
-- [[_COMMUNITY_Community 4|Community 4]]
-- [[_COMMUNITY_Community 5|Community 5]]
-- [[_COMMUNITY_Community 6|Community 6]]
-- [[_COMMUNITY_Community 7|Community 7]]
-- [[_COMMUNITY_Community 8|Community 8]]
-- [[_COMMUNITY_Community 9|Community 9]]
-- [[_COMMUNITY_Community 10|Community 10]]
-- [[_COMMUNITY_Community 11|Community 11]]
-- [[_COMMUNITY_Community 12|Community 12]]
-- [[_COMMUNITY_Community 13|Community 13]]
-- [[_COMMUNITY_Community 14|Community 14]]
-- [[_COMMUNITY_Community 15|Community 15]]
-- [[_COMMUNITY_Community 16|Community 16]]
-- [[_COMMUNITY_Community 17|Community 17]]
-- [[_COMMUNITY_Community 18|Community 18]]
-- [[_COMMUNITY_Community 19|Community 19]]
-- [[_COMMUNITY_Community 20|Community 20]]
-- [[_COMMUNITY_Community 21|Community 21]]
-- [[_COMMUNITY_Community 22|Community 22]]
-- [[_COMMUNITY_Community 31|Community 31]]
-- [[_COMMUNITY_Community 44|Community 44]]
-- [[_COMMUNITY_Community 45|Community 45]]
-- [[_COMMUNITY_Community 48|Community 48]]
-- [[_COMMUNITY_Community 49|Community 49]]
-- [[_COMMUNITY_Community 51|Community 51]]
-- [[_COMMUNITY_Community 52|Community 52]]
-- [[_COMMUNITY_Community 56|Community 56]]
-- [[_COMMUNITY_Community 57|Community 57]]
-- [[_COMMUNITY_Community 58|Community 58]]
-- [[_COMMUNITY_Community 59|Community 59]]
-- [[_COMMUNITY_Community 60|Community 60]]
-- [[_COMMUNITY_Community 61|Community 61]]
-- [[_COMMUNITY_Community 62|Community 62]]
-- [[_COMMUNITY_Community 63|Community 63]]
-- [[_COMMUNITY_Community 64|Community 64]]
+- delete_sheet
+- MetaCredentials
+- access.py
+- OrdersRepository
+- maria_cacau_backend/data_source/__init__.py
+- publish
+- split_city_state
+- _SheetsViewModel
+- mapper.py
+- test_connection_flow.py
+- properties
+- GoogleSheetsDataSource
+- address/test_repository.py
+- DeliveriesSummary
+- DataSourceSpy
+- deliveries/response/schema.json
+- pipeline
+- standardize
+- DataSourceProtocol
+- bump
+- user_data
+- recheck
+- list/schema.json
+- payments/response/schema.json
+- address/response/example.json
+- policies
+- item/example.json
+- address
+- financial
+- pull_request_template.md
+- customer
+- delivery
+- receiver
+- MC-Backend
+- rules
+- customization
+- item/schema.json
+- deliveries/response/example.json
+- list/example.json
+- payments/response/example.json
+- test_import.py
+- meta
+- maria-cacau-backend
+- test_server.py
+- .send
+- GraphResponse
+- SheetBuilder
+- CallSpy
+- ViaCepGetSpy
+- _row
+- ViaCepRepository
+- BackendError
+- address/service.py
+- fake_viacep_get
+- payload.py
+- build_user_data
+- MetaService
+- TestOrderMapperProductsNote
+- _product
+- conftest.py
+- .to_model
+- parametrize
+- TestViaCepRepositoryTransport
+- payments/service.py
+- ObserverSpy
+- orders/test_service.py
+- test_openapi.py
+- _FakeWorksheet
+- test_utils.py
+- MockDataSource
+- Reader
+- maria_cacau_backend/testing/__init__.py
+- .normalize
+- _sheets.py
+- current_api_usage
+- orders/route.py
+- state_from_zip
+- data_source/errors/_errors.py
+- validate
+- SheetSpy
+- _utils.py
+- conversion/service.py
+- test_google_sheets.py
+- RecordingVM
+- build_event
+- _google_sheets.py
+- test_viacep.py
+- normalizer.py
+- test_sheet_mapper.py
+- TestOrderMapperDelivery
+- FakeSheet
+- TestFetch
+- parametrize
+- normalize_phone
+- BackendServer
+- PostSpy
+- sheet_order
+- payments/test_repository.py
+- sheet/orders.py
+- _meta_orders.py
+- test_access.py
+- frozen_datetime
+- main
+- pytest
+- TestGuardStorageContexts
+- TestConversionErrors
+- TestOrderMapperFinancial
+- .test_authentication_failures
+- TestMetaRepositoryErrors
+- maria_cacau_backend/utils/__init__.py
+- test_text.py
+- test_payload.py
+- test_handler.py
+- _run
+- generator.py
+- TestMetaRepositoryCredentials
+- TestUpdateOrder
+- FakeClient
+- MetaRepository
 
 ## God Nodes (most connected - your core abstractions)
-1. `DataSourceError` - 20 edges
-2. `connect()` - 20 edges
-3. `SheetsController` - 19 edges
-4. `DSChart` - 15 edges
-5. `call()` - 14 edges
-6. `from_response()` - 14 edges
-7. `SummaryView` - 14 edges
-8. `DeliveryView` - 13 edges
-9. `StatusBarController` - 12 edges
-10. `OrderMapper` - 12 edges
+1. `ViaCepGetSpy` - 60 edges
+2. `SheetBuilder` - 46 edges
+3. `SheetSpy` - 44 edges
+4. `_row()` - 41 edges
+5. `MetaRepository` - 40 edges
+6. `CallSpy` - 40 edges
+7. `ViaCepResponse` - 40 edges
+8. `GoogleSheetsDataSource` - 38 edges
+9. `MockDataSource` - 38 edges
+10. `view_model()` - 35 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `HTTPResponse` --uses--> `Contrato que qualquer client precisa cumprir.`  [INFERRED]
-  /Users/kings/Documents/GitHub/Maria-Cacau-Contagem/maria_cacau/core/network/_response.py → core/network/_client.py
-- `HTTPResponse` --uses--> `Roteia requests para o backend local (in-process).     Nenhuma rede envolvida —`  [INFERRED]
-  /Users/kings/Documents/GitHub/Maria-Cacau-Contagem/maria_cacau/core/network/_response.py → core/network/_client.py
-- `HTTPRequest` --uses--> `Contrato que qualquer client precisa cumprir.`  [INFERRED]
-  /Users/kings/Documents/GitHub/Maria-Cacau-Contagem/maria_cacau/core/network/_request.py → core/network/_client.py
-- `HTTPRequest` --uses--> `Roteia requests para o backend local (in-process).     Nenhuma rede envolvida —`  [INFERRED]
-  /Users/kings/Documents/GitHub/Maria-Cacau-Contagem/maria_cacau/core/network/_request.py → core/network/_client.py
-- `FeatureEvents` --uses--> `SheetsController`  [INFERRED]
-  /Users/kings/Documents/GitHub/Maria-Cacau-Contagem/maria_cacau/features/cpf_validation/domain/events.py → features/sheets/presentation/controller.py
+- `get_address()` --calls--> `HTTPRequest`  [INFERRED]
+  tests/features/address/test_route.py → src/maria_cacau_backend/_http.py
+- `connect()` --calls--> `HTTPRequest`  [INFERRED]
+  tests/features/meta/test_connection_flow.py → src/maria_cacau_backend/_http.py
+- `disconnect()` --calls--> `HTTPRequest`  [INFERRED]
+  tests/features/meta/test_connection_flow.py → src/maria_cacau_backend/_http.py
+- `send_conversion()` --calls--> `HTTPRequest`  [INFERRED]
+  tests/features/meta/test_connection_flow.py → src/maria_cacau_backend/_http.py
+- `delete_meta()` --calls--> `HTTPRequest`  [INFERRED]
+  tests/features/meta/test_route.py → src/maria_cacau_backend/_http.py
 
-## Communities
+## Import Cycles
+- 2-file cycle: `src/maria_cacau_backend/data_source/__init__.py -> src/maria_cacau_backend/data_source/_google_sheets.py -> src/maria_cacau_backend/data_source/__init__.py`
+- 3-file cycle: `src/maria_cacau_backend/data_source/__init__.py -> src/maria_cacau_backend/data_source/_google_sheets.py -> src/maria_cacau_backend/data_source/_viewmodel.py -> src/maria_cacau_backend/data_source/__init__.py`
 
-### Community 0 - "Community 0"
-Cohesion: 0.03
-Nodes (59): GoogleSheetsDataSource, Implementação de DataSourceProtocol para Google Sheets via gspread., _fix_prod4(), normalize(), Normaliza headers inconsistentes da planilha para os valores canônicos dos enums, Traduz headers reais da planilha para os nomes canônicos definidos nos enums., _rename_at(), _rename_keys() (+51 more)
+## Communities (145 total, 59 thin omitted)
 
-### Community 1 - "Community 1"
-Cohesion: 0.04
-Nodes (28): _EventBus, CpfValidationResult, DeliveriesSummary, DeliveryCount, DeliveryModel, DeliveryViewData, PendentOrder, Models utilizados no módulo (+20 more)
-
-### Community 2 - "Community 2"
-Cohesion: 0.04
-Nodes (42): BackendServer, handle_backend_error(), handle_data_source_error(), handle_unexpected_error(), Retorna pedidos da data informada (DD/MM/YYYY)., DeliveriesSummary, DeliveryTypeCount, Models de domínio da feature de entregas. (+34 more)
-
-### Community 3 - "Community 3"
-Cohesion: 0.05
-Nodes (15): MenuHandler, connect(), AuthUseCase, Lê o arquivo JSON, salva em storage seguro e autentica o backend., Remove credenciais do storage e desautentica o backend., Erro genérico para exceções não tratadas., unexpected_error(), AuthController (+7 more)
-
-### Community 4 - "Community 4"
-Cohesion: 0.05
-Nodes (39): ABC, API, entity(), Comunicação alto nivel para chamadas de api, HTTPClientContract, LocalClient, Realiza as request de fato, Contrato que qualquer client precisa cumprir. (+31 more)
-
-### Community 5 - "Community 5"
-Cohesion: 0.06
-Nodes (19): API, ConnectAuthAPI, DisconnectAuthAPI, RemoveSheetAPI, SelectSheetAPI, AuthRepository, _extract_sheet_id(), Lê o JSON do caminho, envia ao backend e persiste apenas se der sucesso. (+11 more)
-
-### Community 6 - "Community 6"
-Cohesion: 0.06
-Nodes (28): DeliveriesAPI, OrdersSummaryAPI, path(), PaymentsPendentAPI, Endpoints do backend consumidos pela feature Auth., DeliveriesMapper, ErrorMapper, from_response() (+20 more)
-
-### Community 7 - "Community 7"
-Cohesion: 0.06
-Nodes (11): DSDialog, DSDialogIcon, DSDialogModel, DSComboBox, DeliveryController, Inicia a consulta: trava a view, dispara o ViewModel e registra o timestamp para, Recebe o resultado do ViewModel, atualiza a view e loga a duração da consulta., SummaryController (+3 more)
-
-### Community 8 - "Community 8"
-Cohesion: 0.07
-Nodes (12): DSButton, DSGroupBox, DSLoadingHandler, DSLoadingHandler, Deve ser chamado no __init__ do componente, após o super().__init__()., Implementar no componente: o que fazer com cada frame do spinner., Mixin que adiciona comportamento de loading animado a qualquer componente QObjec, DeliveryView (+4 more)
-
-### Community 9 - "Community 9"
-Cohesion: 0.21
-Nodes (31): asset(), Metadados centralizados do pacote maria-cacau., Resolve um path relativo à pasta assets, funciona em dev e no .exe compilado., _customer(), _customization(), _delivery(), _financial(), _merge_products_note() (+23 more)
-
-### Community 10 - "Community 10"
-Cohesion: 0.06
-Nodes (15): Rotas de autenticação, AuthService, Service de autenticação — gerencia o estado de conexão do DataSource., DataSourceProtocol, Autentica com o dict da service account e guarda o client em memória., Remove o client autenticado da memória. Mantém o sheet_id., Remove a planilha ativa da memória. Mantém as credenciais., Define a planilha ativa e dispara prewarm em background. (+7 more)
-
-### Community 11 - "Community 11"
-Cohesion: 0.1
-Nodes (6): StatusBarState, DSLabel, StatusBarController, StatusBarView, QLabel, QStatusBar
-
-### Community 12 - "Community 12"
-Cohesion: 0.1
-Nodes (9): AppCoordinator, MainWindow, main(), Entry point da aplicação. Execute com: python -m maria_cacau, QMainWindow, QWidget, HomeController, HomeFeaturesModel (+1 more)
-
-### Community 13 - "Community 13"
+### Community 1 - "MetaCredentials"
 Cohesion: 0.13
-Nodes (11): DSButtonState, AppEvent, _Observability, Observabilidade centralizada do app., Services, FeatureEvents, Eventos de observabilidade da feature CPF Validation., Enum (+3 more)
+Nodes (4): MetaCredentials, MetaSession, TestMetaRoutePut, TestMetaSession
 
-### Community 14 - "Community 14"
-Cohesion: 0.12
-Nodes (6): DSDateInput, DSTextInput, QDateEdit, QDialog, QLineEdit, SheetCreateView
-
-### Community 15 - "Community 15"
-Cohesion: 0.21
-Nodes (4): DSChartType, DSChart, Widget de gráfico reutilizável (barras ou pizza) usando seaborn + matplotlib., _short_label()
-
-### Community 16 - "Community 16"
+### Community 2 - "access.py"
 Cohesion: 0.16
-Nodes (12): _cast_numeric(), OrdersSummaryRepository, Repositório de pedidos por período — busca e prepara dados da planilha para o Or, Acessa o data source e entrega um DataFrame tipado para o OrdersService.      Ún, Retorna todos os pedidos de um período com colunas numéricas convertidas para fl, _to_dataframe(), OrdersMapper, OrdersService (+4 more)
+Nodes (4): credentials(), _from_keychain(), SheetAccessError, _write_certificate()
 
-### Community 17 - "Community 17"
+### Community 4 - "maria_cacau_backend/data_source/__init__.py"
+Cohesion: 0.14
+Nodes (5): SheetNormalizer, PaymentCols, ProductCols, SheetCols, SheetTabs
+
+### Community 5 - "publish"
+Cohesion: 0.05
+Nodes (44): needs, permissions, uses, with, release-type, jobs, api-docs, publish (+36 more)
+
+### Community 6 - "split_city_state"
+Cohesion: 0.21
+Nodes (3): split_city_state(), strip_accents(), TestSplitCityState
+
+### Community 7 - "_SheetsViewModel"
+Cohesion: 0.13
+Nodes (3): SheetColumnNotFoundError, normalize_order_number(), _SheetsViewModel
+
+### Community 8 - "mapper.py"
+Cohesion: 0.30
+Nodes (11): Address, Customer, Customization, Delivery, Event, Financial, Meta, Order (+3 more)
+
+### Community 9 - "test_connection_flow.py"
+Cohesion: 0.15
+Nodes (7): connect(), disconnect(), send_conversion(), sheet(), shop_clock(), TestMetaConnectionFlowWithoutSession, TestMetaConnectionFlowWithSession
+
+### Community 10 - "properties"
+Cohesion: 0.06
+Nodes (31): additionalProperties, type, type, type, description, type, type, properties (+23 more)
+
+### Community 12 - "address/test_repository.py"
+Cohesion: 0.20
+Nodes (3): AddressError, ZipLookupUnavailableError, _get()
+
+### Community 13 - "DeliveriesSummary"
+Cohesion: 0.08
+Nodes (10): DeliveriesSummary, DeliveryTypeCount, DeliveriesRepository, get_deliveries(), DeliveriesMapper, DeliveriesService, TestDeliveriesRepository, _service() (+2 more)
+
+### Community 14 - "DataSourceSpy"
+Cohesion: 0.05
+Nodes (12): connect(), disconnect(), AuthService, connect_meta(), disconnect_meta(), remove_sheet(), select_sheet(), SheetService (+4 more)
+
+### Community 15 - "deliveries/response/schema.json"
+Cohesion: 0.08
+Nodes (23): minimum, type, items, type, properties, required, type, properties (+15 more)
+
+### Community 16 - "pipeline"
+Cohesion: 0.09
+Nodes (22): jobs, pipeline, name, on, pull_request, permissions, actions, contents (+14 more)
+
+### Community 17 - "standardize"
+Cohesion: 0.09
+Nodes (21): jobs, standardize, name, on, pull_request, push, workflow_dispatch, permissions (+13 more)
+
+### Community 19 - "bump"
+Cohesion: 0.10
+Nodes (19): default, description, options, type, permissions, secrets, uses, with (+11 more)
+
+### Community 20 - "user_data"
+Cohesion: 0.11
+Nodes (17): action_source, custom_data, currency, value, event_id, event_name, event_time, $schema (+9 more)
+
+### Community 21 - "recheck"
+Cohesion: 0.13
+Nodes (14): jobs, recheck, name, on, pull_request, permissions, actions, pull-requests (+6 more)
+
+### Community 22 - "list/schema.json"
+Cohesion: 0.14
+Nodes (13): description, $ref, items, type, properties, orders, total, required (+5 more)
+
+### Community 23 - "payments/response/schema.json"
+Cohesion: 0.14
+Nodes (13): description, $ref, items, type, properties, orders, total, required (+5 more)
+
+### Community 24 - "address/response/example.json"
+Cohesion: 0.15
+Nodes (12): area_code, city, complement, ibge_code, neighborhood, region, $schema, state (+4 more)
+
+### Community 25 - "policies"
+Cohesion: 0.20
+Nodes (9): policies, actions/*, Kings-Platform/*, Maria-Cacau/*, rules, self-repository, unpinned-uses, disable (+1 more)
+
+### Community 26 - "item/example.json"
+Cohesion: 0.25
+Nodes (7): number, products, products_note, $schema, source, status, tiny_code
+
+### Community 27 - "address"
+Cohesion: 0.25
+Nodes (8): city, complement, neighborhood, number, state, street, zip, address
+
+### Community 28 - "financial"
+Cohesion: 0.25
+Nodes (8): financial, amount_pendent, discount, pay_on_pickup, payments, shipping, subtotal, total
+
+### Community 29 - "pull_request_template.md"
+Cohesion: 0.29
+Nodes (6): Ajustes feitos, Como testar, Evidências, Infos, Notas para o review, Overview
+
+### Community 30 - "customer"
+Cohesion: 0.33
+Nodes (6): customer, cpf, email, name, phone, relationship
+
+### Community 31 - "delivery"
+Cohesion: 0.33
+Nodes (6): delivery, date, factory_notes, motoboy_info, receiver_name, type
+
+### Community 32 - "receiver"
+Cohesion: 0.33
+Nodes (6): date, type, receiver, event, gender, name
+
+### Community 33 - "MC-Backend"
+Cohesion: 0.20
+Nodes (8): CI, Como rodar, Estrutura, MC-Backend, Conta e chave, Criar outra planilha, Planilha de teste, Refazer a conta de teste
+
+### Community 34 - "rules"
+Cohesion: 0.33
+Nodes (5): extends, rules, info-license, no-server-example.com, operation-4xx-response
+
+### Community 35 - "customization"
+Cohesion: 0.40
+Nodes (5): customization, box_art, box_name, label_name, label_theme
+
+### Community 36 - "item/schema.json"
+Cohesion: 0.40
+Nodes (4): description, $ref, $schema, title
+
+### Community 37 - "deliveries/response/example.json"
+Cohesion: 0.40
+Nodes (4): deliveries, $schema, total, unique
+
+### Community 38 - "list/example.json"
+Cohesion: 0.50
+Nodes (3): orders, $schema, total
+
+### Community 39 - "payments/response/example.json"
+Cohesion: 0.50
+Nodes (3): orders, $schema, total
+
+### Community 41 - "meta"
+Cohesion: 0.67
+Nodes (3): meta, sent_at, status
+
+### Community 45 - "GraphResponse"
+Cohesion: 0.13
+Nodes (5): post(), TestMetaRepositoryPostChoice, fake_post(), real_post(), GraphResponse
+
+### Community 46 - "SheetBuilder"
+Cohesion: 0.06
+Nodes (6): grid(), TestFetch, TestFetchByOrderNumber, TestUpdateOrder, view_model(), SheetBuilder
+
+### Community 47 - "CallSpy"
+Cohesion: 0.08
+Nodes (9): get(), ready_data_source(), Row, TestOrdersNotReady, TestOrdersRoute, TestOrdersSubfeatureRoutes, CallSpy, DataSourceStub (+1 more)
+
+### Community 48 - "ViaCepGetSpy"
+Cohesion: 0.08
+Nodes (8): TestViaCepRepositoryUnavailable, get_address(), TestAddressRouteErrors, TestAddressRouteState, TestAddressRouteSuccess, install_viacep_spy(), ViaCepGetSpy, ViaCepResponse
+
+### Community 49 - "_row"
+Cohesion: 0.13
+Nodes (3): _products(), _row(), TestOrderMapperOptionalFields
+
+### Community 50 - "ViaCepRepository"
+Cohesion: 0.11
+Nodes (5): ZipNotFoundError, ViaCepRepository, city_body(), TestViaCepRepositoryCall, TestViaCepRepositoryResponse
+
+### Community 51 - "BackendError"
+Cohesion: 0.09
+Nodes (9): BackendError, generic_mapper(), translate(), handle_backend_error(), handle_data_source_error(), handle_unexpected_error(), TestBackendErrorBody, TestGenericMapper (+1 more)
+
+### Community 52 - "address/service.py"
+Cohesion: 0.11
+Nodes (9): InvalidZipError, ZipAddress, get_address(), AddressMapper, AddressService, _text(), TestAddressMapper, TestAddressServiceAddress (+1 more)
+
+### Community 53 - "fake_viacep_get"
+Cohesion: 0.11
+Nodes (5): fail_next_viacep_get(), fake_viacep_get(), _FakeResponse, viacep_response(), TestFakeViaCepGet
+
+### Community 54 - "payload.py"
+Cohesion: 0.10
+Nodes (4): event_id_from_order_number(), event_time_from_payment_date(), TestEventId, TestEventTime
+
+### Community 55 - "build_user_data"
+Cohesion: 0.14
+Nodes (4): build_user_data(), sha(), TestBuildUserData, user_order()
+
+### Community 56 - "MetaService"
+Cohesion: 0.11
+Nodes (5): CredentialsFormatError, _is_filled(), MetaService, TestMetaServiceConnect, TestMetaServiceDisconnect
+
+### Community 59 - "conftest.py"
+Cohesion: 0.14
+Nodes (6): isolated_state(), meta_events(), meta_fault(), no_network(), observer(), viacep()
+
+### Community 62 - "TestViaCepRepositoryTransport"
+Cohesion: 0.19
+Nodes (3): _AdapterSpy, real_response(), TestViaCepRepositoryTransport
+
+### Community 63 - "payments/service.py"
+Cohesion: 0.08
+Nodes (7): PaymentsRepository, get_payments_pendent(), PaymentsMapper, PaymentsService, _service(), TestPaymentsMapper, TestPaymentsServicePendent
+
+### Community 64 - "ObserverSpy"
+Cohesion: 0.06
+Nodes (9): AppEvent, _NoOpObserver, Observer, _Runtime, ObserverSpy, TestRuntime, TestRuntimeConfiguredByServer, TestBackendServerUsageLog (+1 more)
+
+### Community 65 - "orders/test_service.py"
+Cohesion: 0.18
+Nodes (5): _row(), _service(), TestOrdersMapper, TestOrdersServiceByNumber, TestOrdersServiceByPeriod
+
+### Community 66 - "test_openapi.py"
+Cohesion: 0.12
+Nodes (8): all_subclasses(), error_classes(), flask_routes(), spec(), spec_error_examples(), spec_routes(), TestSpecErrors, TestSpecRoutes
+
+### Community 67 - "_FakeWorksheet"
+Cohesion: 0.15
+Nodes (5): raise_pending(), _FakeWorksheet, _trim(), CountingWorksheet, FailingWriteWorksheet
+
+### Community 68 - "test_utils.py"
+Cohesion: 0.11
+Nodes (4): TestDateRange, TestNormalizeDate, TestToDatetime, TestToRanges
+
+### Community 69 - "MockDataSource"
+Cohesion: 0.14
+Nodes (4): TestOrdersRepositoryNumber, TestOrdersRepositoryPeriod, _use(), MockDataSource
+
+### Community 71 - "maria_cacau_backend/testing/__init__.py"
+Cohesion: 0.14
+Nodes (8): fail_next_connect(), fail_next_read(), fail_next_meta_post(), fake_meta_post(), _FakeResponse, meta_error_response(), received_meta_events(), reset_meta_post()
+
+### Community 73 - "_sheets.py"
+Cohesion: 0.16
+Nodes (3): raise_pending_connect(), _FakeClient, _FakeSpreadsheet
+
+### Community 74 - "current_api_usage"
+Cohesion: 0.08
+Nodes (11): ApiUsage, current_api_usage(), start_api_usage(), log_usage(), start_usage_tracking(), FakeHttpClient, fresh_context(), TestApiUsageLifecycle (+3 more)
+
+### Community 75 - "orders/route.py"
+Cohesion: 0.23
+Nodes (4): check_connection(), get_order(), get_orders(), OrdersMapper
+
+### Community 77 - "data_source/errors/_errors.py"
+Cohesion: 0.09
+Nodes (25): ApiQuotaExceededError, ApiUnexpectedResponseError, CredentialsFileCorruptedError, CredentialsFileNotFoundError, CredentialsSaveError, DataSourceError, DataSourceNotReadyError, InvalidCredentialsError (+17 more)
+
+### Community 78 - "validate"
+Cohesion: 0.18
+Nodes (9): ConversionError, NoContactError, NoPaymentDateError, OrderIgnoredError, OutsideWindowError, ZeroTotalError, validate(), TestConversionServicePreconditions (+1 more)
+
+### Community 79 - "SheetSpy"
+Cohesion: 0.09
+Nodes (10): ConversionService, configured(), logged(), order(), sheet(), shop_clock(), TestConversionServiceAlreadySent, TestConversionServiceMetaErrors (+2 more)
+
+### Community 80 - "_utils.py"
+Cohesion: 0.15
+Nodes (7): date_range(), DateFormat, normalize_date(), normalize_header(), to_datetime(), to_dicts(), to_ranges()
+
+### Community 81 - "conversion/service.py"
+Cohesion: 0.11
+Nodes (6): ConversionEvent, SheetStatus, ConversionRepository, sheet(), TestConversionRepositoryGetByNumber, TestConversionRepositoryMark
+
+### Community 82 - "test_google_sheets.py"
 Cohesion: 0.17
-Nodes (12): AppError, certificado_limpo(), certificado_ok(), planilha_conectada(), planilha_ok(), Códigos de erro da aplicação com estrutura AppError., Confirmação de certificado configurado com sucesso., Confirmação de credenciais removidas com sucesso. (+4 more)
+Nodes (5): ClientFactorySpies, no_prewarm(), source(), spies(), TestCreateClient
 
-### Community 18 - "Community 18"
-Cohesion: 0.31
-Nodes (2): Backend de armazenamento seguro via arquivo protegido no diretório do usuário., SecurityStorage
+### Community 85 - "_google_sheets.py"
+Cohesion: 0.10
+Nodes (8): _create_client(), track_api_usage(), Environment, create_sheets_client(), FakeReply, FakeSession, TestSheetOpeningFailures, use_sheet()
 
-### Community 19 - "Community 19"
-Cohesion: 0.5
-Nodes (1): AppSession
+### Community 86 - "test_viacep.py"
+Cohesion: 0.15
+Nodes (6): reset_faults(), reset_viacep_get(), _reset_doubles(), _BadBody, clean_faults(), TestResetViaCepGet
 
-### Community 20 - "Community 20"
-Cohesion: 0.5
-Nodes (3): normalize_decimal(), Utilitários de formatação numérica., Converte número no formato brasileiro para o formato inglês.      Remove o separ
+### Community 87 - "normalizer.py"
+Cohesion: 0.17
+Nodes (3): _hash(), normalize_zip(), TestNormalizeZip
 
-### Community 21 - "Community 21"
-Cohesion: 1.0
-Nodes (1): r"""Indica se a resposta foi bem sucedida (status code 2xx).
+### Community 88 - "test_sheet_mapper.py"
+Cohesion: 0.10
+Nodes (3): TestSheetCols, TestSheetConstants, TestSlotColumns
 
-### Community 22 - "Community 22"
-Cohesion: 1.0
-Nodes (1): O tipo precisa aceitar **kwargs (dataclass ou similar).
+### Community 90 - "FakeSheet"
+Cohesion: 0.14
+Nodes (5): FakeSheet, FakeTab, TestDifferences, TestFill, fill()
 
-### Community 31 - "Community 31"
-Cohesion: 1.0
-Nodes (1): Lê o JSON do backend; cai em http_error genérico se o corpo não for JSON válido.
+### Community 94 - "BackendServer"
+Cohesion: 0.12
+Nodes (6): HTTPRequest, BackendServer, list_orders(), post_auth(), TestAuthRoute, TestSheetRoute
 
-### Community 44 - "Community 44"
-Cohesion: 1.0
-Nodes (1): Renomeia a coluna que segue prod3 para prod4, independente do header atual.
+### Community 95 - "PostSpy"
+Cohesion: 0.21
+Nodes (3): configure(), TestMetaRepositorySendEvent, PostSpy
 
-### Community 45 - "Community 45"
-Cohesion: 1.0
-Nodes (1): Busca pedidos por datas usando dois passes para minimizar chamadas à API.
+### Community 96 - "sheet_order"
+Cohesion: 0.07
+Nodes (7): TestValidateContact, TestValidateIgnored, TestValidateShopTimezone, TestValidateTotal, TestValidateWindow, days_ago(), sheet_order()
 
-### Community 48 - "Community 48"
-Cohesion: 1.0
-Nodes (1): Converte list[dict] em DataFrame com cast numérico de todas as colunas de valor.
+### Community 98 - "sheet/orders.py"
+Cohesion: 0.15
+Nodes (7): rows(), meta_rows(), column(), TestOrders, _extra(), grid(), table()
 
-### Community 49 - "Community 49"
-Cohesion: 1.0
-Nodes (1): Faz cast numérico de uma coluna se ela existir no DataFrame.
+### Community 99 - "_meta_orders.py"
+Cohesion: 0.35
+Nodes (7): _meta_order(), _orders(), _paid(), _Item, _money(), _Order, _row()
 
-### Community 51 - "Community 51"
-Cohesion: 1.0
-Nodes (1): Converte list[dict] em DataFrame com cast numérico de todas as colunas de valor.
+### Community 100 - "test_access.py"
+Cohesion: 0.23
+Nodes (4): empty_keychain(), encoded(), TestConnect, TestCredentials
 
-### Community 52 - "Community 52"
-Cohesion: 1.0
-Nodes (1): Faz cast numérico de uma coluna se ela existir no DataFrame.
+### Community 101 - "frozen_datetime"
+Cohesion: 0.17
+Nodes (3): frozen_datetime(), _load_at(), test_seven_days_old_order_is_still_valid_after_midnight()
 
-### Community 56 - "Community 56"
-Cohesion: 1.0
-Nodes (1): Converte uma linha do DataFrame (vinda do SheetsRepository) em um Order.
+### Community 102 - "main"
+Cohesion: 0.16
+Nodes (6): sheets(), TestCertificate, TestFillAndCheck, TestTable, sheet_ids(), main()
 
-### Community 57 - "Community 57"
-Cohesion: 1.0
-Nodes (1): Monta um Order completo a partir de uma linha do DataFrame.
+### Community 103 - "pytest"
+Cohesion: 0.08
+Nodes (8): HTTPMethod, HTTPResponse, BackendEvent, delete_meta(), put_meta(), TestMetaRouteDelete, TestHTTPResponseIsSuccess, TestHTTPResponseJson
 
-### Community 58 - "Community 58"
-Cohesion: 1.0
-Nodes (1): Normaliza uma data para DD/MM/YYYY aceitando os formatos DD/MM/YY e DD/MM/YYYY.
+### Community 111 - "maria_cacau_backend/utils/__init__.py"
+Cohesion: 0.15
+Nodes (4): DateFormat, to_datetime(), normalize_decimal(), TestNormalizeDecimal
 
-### Community 59 - "Community 59"
-Cohesion: 1.0
-Nodes (1): Converte linhas da planilha em lista de dicts usando o cabeçalho como chaves (lo
+### Community 114 - "test_handler.py"
+Cohesion: 0.18
+Nodes (3): api_error(), FakeResponse, read()
 
-### Community 60 - "Community 60"
-Cohesion: 1.0
-Nodes (1): Agrupa números de linha consecutivos em ranges A1 notation e divide em batches d
+### Community 137 - "_run"
+Cohesion: 0.33
+Nodes (3): connect(), open_sheet(), _run()
 
-### Community 61 - "Community 61"
-Cohesion: 1.0
-Nodes (1): Retorna o conjunto de todas as datas (DD/MM/YYYY) entre start e end, inclusive.
-
-### Community 62 - "Community 62"
-Cohesion: 1.0
-Nodes (1): Serializa o resultado do OrdersService para dict JSON-ready.
-
-### Community 63 - "Community 63"
-Cohesion: 1.0
-Nodes (1): Busca e monta os pedidos de um período.
-
-### Community 64 - "Community 64"
-Cohesion: 1.0
-Nodes (1): Retorna todos os pedidos do período informado.
+### Community 144 - "MetaRepository"
+Cohesion: 0.19
+Nodes (7): MetaAuthError, MetaNotConfiguredError, MetaRejectedError, MetaUnavailableError, MetaRepository, _post(), TestMetaRepositoryTestMode
 
 ## Knowledge Gaps
-- **115 isolated node(s):** `Metadados centralizados do pacote maria-cacau.`, `Resolve um path relativo à pasta assets, funciona em dev e no .exe compilado.`, `Entry point da aplicação. Execute com: python -m maria_cacau`, `Observabilidade centralizada do app.`, `Erros mapeados usados no módulo` (+110 more)
-  These have ≤1 connection - possible missing edges or undocumented components.
-- **Thin community `Community 18`** (9 nodes): `Backend de armazenamento seguro via arquivo protegido no diretório do usuário.`, `SecurityStorage`, `.clean_all()`, `.delete()`, `.__init__()`, `._path()`, `.retrieve()`, `.save()`, `security.py`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 19`** (4 nodes): `AppSession`, `.__init__()`, `__init__.py`, `session.py`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 21`** (1 nodes): `r"""Indica se a resposta foi bem sucedida (status code 2xx).`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 22`** (1 nodes): `O tipo precisa aceitar **kwargs (dataclass ou similar).`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 31`** (1 nodes): `Lê o JSON do backend; cai em http_error genérico se o corpo não for JSON válido.`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 44`** (1 nodes): `Renomeia a coluna que segue prod3 para prod4, independente do header atual.`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 45`** (1 nodes): `Busca pedidos por datas usando dois passes para minimizar chamadas à API.`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 48`** (1 nodes): `Converte list[dict] em DataFrame com cast numérico de todas as colunas de valor.`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 49`** (1 nodes): `Faz cast numérico de uma coluna se ela existir no DataFrame.`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 51`** (1 nodes): `Converte list[dict] em DataFrame com cast numérico de todas as colunas de valor.`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 52`** (1 nodes): `Faz cast numérico de uma coluna se ela existir no DataFrame.`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 56`** (1 nodes): `Converte uma linha do DataFrame (vinda do SheetsRepository) em um Order.`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 57`** (1 nodes): `Monta um Order completo a partir de uma linha do DataFrame.`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 58`** (1 nodes): `Normaliza uma data para DD/MM/YYYY aceitando os formatos DD/MM/YY e DD/MM/YYYY.`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 59`** (1 nodes): `Converte linhas da planilha em lista de dicts usando o cabeçalho como chaves (lo`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 60`** (1 nodes): `Agrupa números de linha consecutivos em ranges A1 notation e divide em batches d`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 61`** (1 nodes): `Retorna o conjunto de todas as datas (DD/MM/YYYY) entre start e end, inclusive.`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 62`** (1 nodes): `Serializa o resultado do OrdersService para dict JSON-ready.`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 63`** (1 nodes): `Busca e monta os pedidos de um período.`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 64`** (1 nodes): `Retorna todos os pedidos do período informado.`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
+- **1 isolated node(s):** `maria-cacau-backend`
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1029 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **59 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `connect()` connect `Community 3` to `Community 1`, `Community 7`, `Community 8`, `Community 10`, `Community 11`, `Community 12`, `Community 14`?**
-  _High betweenness centrality (0.100) - this node is a cross-community bridge._
-- **Why does `from_response()` connect `Community 6` to `Community 9`, `Community 2`, `Community 4`, `Community 1`?**
-  _High betweenness centrality (0.100) - this node is a cross-community bridge._
-- **Why does `SheetsController` connect `Community 3` to `Community 1`, `Community 5`, `Community 7`, `Community 10`, `Community 13`?**
-  _High betweenness centrality (0.098) - this node is a cross-community bridge._
-- **Are the 19 inferred relationships involving `connect()` (e.g. with `.__init__()` and `._create_features_menu()`) actually correct?**
-  _`connect()` has 19 INFERRED edges - model-reasoned connections that need verification._
-- **Are the 4 inferred relationships involving `SheetsController` (e.g. with `FeatureEvents` and `SheetModel`) actually correct?**
-  _`SheetsController` has 4 INFERRED edges - model-reasoned connections that need verification._
-- **Are the 2 inferred relationships involving `DSChart` (e.g. with `._setup_components()` and `._setup_components()`) actually correct?**
-  _`DSChart` has 2 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `Metadados centralizados do pacote maria-cacau.`, `Resolve um path relativo à pasta assets, funciona em dev e no .exe compilado.`, `Entry point da aplicação. Execute com: python -m maria_cacau` to the rest of the system?**
-  _115 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Why does `GoogleSheetsDataSource` connect `GoogleSheetsDataSource` to `maria_cacau_backend/data_source/__init__.py`, `TestUpdateOrder`, `test_google_sheets.py`, `RecordingVM`, `_google_sheets.py`, `TestFetch`?**
+  _High betweenness centrality (0.037) - this node is a cross-community bridge._
+- **Are the 11 inferred relationships involving `ViaCepGetSpy` (e.g. with `viacep()` and `TestViaCepRepositoryCall`) actually correct?**
+  _`ViaCepGetSpy` has 11 INFERRED edges - model-reasoned connections that need verification._
+- **What connects `maria-cacau-backend` to the rest of the system?**
+  _1 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `MetaCredentials` be split into smaller, more focused modules?**
+  _Cohesion score 0.13054187192118227 - nodes in this community are weakly interconnected._
+- **Why does `ViaCepGetSpy` connect `ViaCepGetSpy` to `test_server.py`, `address/test_repository.py`, `ViaCepRepository`, `address/service.py`, `conftest.py`, `TestViaCepRepositoryTransport`?**
+  _High betweenness centrality (0.031) - this node is a cross-community bridge._
+- **Are the 5 inferred relationships involving `SheetBuilder` (e.g. with `TestFetch` and `TestFetch`) actually correct?**
+  _`SheetBuilder` has 5 INFERRED edges - model-reasoned connections that need verification._
+- **Should `maria_cacau_backend/data_source/__init__.py` be split into smaller, more focused modules?**
+  _Cohesion score 0.14153846153846153 - nodes in this community are weakly interconnected._

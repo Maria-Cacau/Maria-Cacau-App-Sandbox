@@ -1,0 +1,14 @@
+{
+    "$schema": "./schema.json",
+    "zip": "01001000",
+    "street": "Praça da Sé",
+    "complement": "lado ímpar",
+    "unit": "",
+    "neighborhood": "Sé",
+    "city": "São Paulo",
+    "state": "SP",
+    "state_name": "São Paulo",
+    "region": "Sudeste",
+    "ibge_code": "3550308",
+    "area_code": "11"
+}

@@ -1,33 +1,45 @@
 [build-system]
-requires = ["setuptools>=61"]
-build-backend = "setuptools.build_meta"
+requires = ["hatchling", "hatch-vcs"]
+build-backend = "hatchling.build"
 
 [project]
-name = "maria-cacau"
-version = "5.2.1"
-description = "Ferramenta de consultas operacionais Maria Cacau"
+name = "maria-cacau-backend"
+dynamic = ["version"]
+description = "Backend of the Maria Cacau app: in-process API with an OpenAPI description."
+readme = "README.md"
+requires-python = ">=3.13"
+license = "CC-BY-NC-4.0"
+license-files = ["LICENSE"]
 authors = [{name = "Gui Reis", email = "gui.sreis25@gmail.com"}]
+classifiers = [
+    "Programming Language :: Python :: 3.13",
+    "Typing :: Typed",
+]
 dependencies = [
-    "PyQt6",
-    "pandas",
-    "openpyxl",
+    "flask",
     "gspread",
-    "matplotlib",
-    "seaborn",
-    "flask"
+    "google-auth",
+    "pandas",
+    "requests",
+    "tzdata; sys_platform == 'win32'",
 ]
 
-[project.scripts]
-maria-cacau = "maria_cacau.__main__:main"
+[project.urls]
+Repository = "https://github.com/Maria-Cacau/MC-Backend"
 
 [project.optional-dependencies]
-build = ["nuitka", "zstandard"]
-dev   = ["isort"]
+test = ["pytest", "pyyaml"]
 
-[tool.setuptools.packages.find]
-where = ["."]
-include = ["maria_cacau*"]
+[tool.hatch.version]
+source = "vcs"
 
-[tool.maria-cacau]
-year    = "2026"
-company = "KINGS"
+# Pre-release tags (X.Y.Z-dev.N from a dev release) are not versions: without this, every build after
+# a dev release fails with "choosing custom numbers for the .devX distance is not supported".
+[tool.hatch.version.raw-options]
+git_describe_command = ["git", "describe", "--dirty", "--tags", "--long", "--match", "[0-9]*.[0-9]*.[0-9]*", "--exclude", "*-*"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/maria_cacau_backend"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

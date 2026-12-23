@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Maria Cacau — Backend (Swagger)</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0/swagger-ui.css" />
+    <style>
+      body { margin: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="api-reference"></div>
+    <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0/swagger-ui-bundle.js"></script>
+    <script>
+      SwaggerUIBundle({
+        url: "../openapi.yaml",
+        dom_id: "#api-reference",
+        deepLinking: true,
+        supportedSubmitMethods: [],
+        defaultModelsExpandDepth: 0,
+      });
+    </script>
+  </body>
+</html>

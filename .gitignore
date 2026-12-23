@@ -1,94 +1,17 @@
-# AI
-*.claude
-
-# Arquivos MAC
-*.DS_Store
-
-# Planilha com dados (usada para teste)
-arquivos/zTestes/
-
-# Arquivos da Interface Gráfica
-arquivos/gui
-
-# Outros
-*.psd
-
-# Executável:
-*.exe
-
-
-### Arquivos Python ###
-
-# Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
-*$py.class
-
-# C extensions
-*.so
-
-# Distribution / packaging
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-MANIFEST
-
-# PyInstaller
-#  Usually these files are written by a python script from a template
-#  before PyInstaller builds the exe, so as to inject date/other infos into it.
-*.manifest
-*.spec
-
-# Installer logs
-pip-log.txt
-pip-delete-this-directory.txt
-
-
-# Translations
-*.mo
-*.pot
-
-
-# PyBuilder
-target/
-
-# Jupyter Notebook
-.ipynb_checkpoints
-
-# Environments
-.env
-.venv
-env/
+.venv/
 venv/
-ENV/
-env.bak/
-venv.bak/
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.DS_Store
 
-
-# Graphify
-# optional: commit for shared extraction speed, skip to keep repo small
-graphify-out/cache/
-
-# mtime-based, invalid after git clone - always gitignore this
-graphify-out/manifest.json
-
-# local token tracking, not useful to share
-graphify-out/cost.json
-
-graphify-out/graph.html
-
-# Obsidian
-*/obsidian
+# Graphify: only graph.json and GRAPH_REPORT.md are versioned
+graphify-out/*
+!graphify-out/graph.json
+!graphify-out/GRAPH_REPORT.md
