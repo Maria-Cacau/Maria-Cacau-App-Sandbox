@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
-      - uses: Kings-Platform/KingsActions/actions/python-lock@d5626f6cb9aff9ce55f5b61889d88e4cea5c68cf
+      - uses: Kings-Platform/KingsActions/actions/python-lock@beede4cfaa15a9a9da0d455ed8669beda976c2f8
         with:
           working-directory: lock-test/${{ matrix.project }}
       - run: python -m pip install -e ".[test]"
@@ -41,12 +41,12 @@ jobs:
         with:
           python-version: '3.13'
       - id: none
-        uses: Kings-Platform/KingsActions/actions/python-lock@d5626f6cb9aff9ce55f5b61889d88e4cea5c68cf
+        uses: Kings-Platform/KingsActions/actions/python-lock@beede4cfaa15a9a9da0d455ed8669beda976c2f8
         with:
           working-directory: lock-test/none
       - id: stale
         continue-on-error: true
-        uses: Kings-Platform/KingsActions/actions/python-lock@d5626f6cb9aff9ce55f5b61889d88e4cea5c68cf
+        uses: Kings-Platform/KingsActions/actions/python-lock@beede4cfaa15a9a9da0d455ed8669beda976c2f8
         with:
           working-directory: lock-test/stale
       - run: test "$NONE" = false && test "$STALE" = failure
