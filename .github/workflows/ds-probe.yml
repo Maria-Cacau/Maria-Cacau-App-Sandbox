@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 15
     env:
       APP_REPO: Maria-Cacau/Maria-Cacau-App
-      APP_TAG: 6.0.0-dev.1
+      APP_TAG: 6.1.0-dev.2
       MC_DS_PROBE: ${{ github.workspace }}\probe
     steps:
       - name: Baixar e instalar
