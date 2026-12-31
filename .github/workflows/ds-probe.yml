@@ -1,42 +1,17 @@
 name: ds-probe
-
-# Abre o app empacotado no Windows e grava o que o design system desenha. Roda só na sandbox.
 on:
   push:
     branches: ['probe/**']
-
 permissions: {}
-
 jobs:
-  probe:
+  fonts:
     runs-on: windows-latest
-    timeout-minutes: 15
-    env:
-      APP_REPO: Maria-Cacau/Maria-Cacau-App
-      APP_TAG: 6.1.0-dev.2
-      MC_DS_PROBE: ${{ github.workspace }}\probe
+    timeout-minutes: 5
     steps:
-      - name: Baixar e instalar
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - shell: pwsh
         run: |
-          gh release download $env:APP_TAG -R $env:APP_REPO -p '*.zip' -D dist
-          Expand-Archive (Get-ChildItem dist -Filter *.zip)[0].FullName -DestinationPath dist\app
-          $setup = (Get-ChildItem dist\app -Recurse -Filter *.exe)[0].FullName
-          $target = "$env:RUNNER_TEMP\mc"
-          $p = Start-Process $setup "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$target`"" -PassThru
-          if (-not $p.WaitForExit(180000)) { throw 'O instalador não terminou' }
-          Get-ChildItem $target -Recurse -Include *webp*, *gif* | Select-Object -Expand FullName
-      - name: Abrir o app
-        shell: pwsh
-        run: |
-          $exe = Get-ChildItem "$env:RUNNER_TEMP\mc" -Filter *.exe | Where-Object Name -NotLike 'unins*' | Select-Object -First 1
-          $p = Start-Process $exe.FullName -PassThru
-          if (-not $p.WaitForExit(90000)) { $p.Kill(); throw 'O app não encerrou sozinho' }
-          Get-Content "$env:MC_DS_PROBE\result.json"
-      - if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: probe
-          path: probe
+          Add-Type -AssemblyName System.Drawing
+          $all = (New-Object System.Drawing.Text.InstalledFontCollection).Families.Name
+          "TOTAL $($all.Count)"
+          $all | Where-Object { $_ -match 'Segoe|Cascadia|Consolas|Courier' } | ForEach-Object { "FONTE $_" }
+          Get-ChildItem C:\Windows\Fonts -Include SegUIVar*,Cascadia* -Recurse | ForEach-Object { "ARQUIVO $($_.Name)" }
